@@ -292,7 +292,7 @@ automations: []
     # Confluence Cloud — create a postmortem page using a storage-format template
     # Template !ib-inject-duration uses total hours, e.g. 49h15m for a multi-day incident.
     # Scoped credentials need read:space:confluence, read:page:confluence, write:page:confluence.
-    # Requires env vars: ATLASSIAN_API_URL, ATLASSIAN_API_USERNAME, ATLASSIAN_API_TOKEN
+    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
     #
     # confluence:
     #   enabled: true
@@ -302,7 +302,7 @@ automations: []
     #   template_id: 12345   # Numeric ID of the Confluence postmortem template page
 
     # Jira — automatically create and sync issues for each incident
-    # Requires env vars: ATLASSIAN_API_URL, ATLASSIAN_API_USERNAME, ATLASSIAN_API_TOKEN
+    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
     #
     # jira:
     #   enabled: true
