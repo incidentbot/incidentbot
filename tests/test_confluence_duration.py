@@ -21,18 +21,21 @@ def test_generated_postmortem_duration_includes_whole_days(elapsed, expected):
     )
     api = MagicMock()
     api.fetch_template.return_value = SimpleNamespace(body="<p>!ib-inject-duration</p>")
-    api.api.get_page_by_id.side_effect = [
-        {"_links": {"base": "https://example.atlassian.net", "webui": "/wiki/page"}},
-        {"title": "Incident log", "body": {"storage": {"value": "<p>Timeline</p>"}}},
-    ]
+    api.get_page_id.return_value = "200"
+    api.create_page.return_value = {"id": "300", "_links": {"webui": "/spaces/PE/pages/300"}}
+    api.get_page_by_id.return_value = {
+        "id": "300", "title": "Incident log", "version": {"number": 1},
+        "body": {"storage": {"value": "<p>Timeline</p>"}},
+    }
     with (
         patch("incidentbot.confluence.postmortem.settings") as settings,
         patch("incidentbot.confluence.postmortem.ConfluenceApi", return_value=api),
         patch("incidentbot.confluence.postmortem.datetime.datetime") as clock,
     ):
+        settings.ATLASSIAN_API_URL = "https://example.atlassian.net"
         settings.integrations.atlassian.confluence.parent = "Incidents"
         settings.integrations.atlassian.confluence.space = "PE"
         clock.now.return_value = now
         postmortem = IncidentPostmortem(incident, [], [], "Incident log")
-        assert postmortem.create() == "https://example.atlassian.net/wiki/page"
-    assert api.api.create_page.call_args.args[2] == f"<p>{expected}</p>"
+        assert postmortem.create() == "https://example.atlassian.net/wiki/spaces/PE/pages/300"
+    assert api.create_page.call_args.args[1] == f"<p>{expected}</p>"
