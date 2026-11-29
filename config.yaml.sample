@@ -32,8 +32,8 @@ root_slash_command: /incidentbot
 
 # ── Pinned Content ────────────────────────────────────────────────────────────
 
-# Whether to pin images shared in incident channels to the channel's pin list.
-# Note: may not work on free Slack plans (files.sharedPublicURL restriction).
+# Copy image attachments into the incident timeline when capturing pinned content.
+# Downloads use SLACK_BOT_TOKEN with files:read and preserve file sharing settings.
 enable_pinned_images: true
 
 # Emoji reaction that triggers message pinning when added to a post.
@@ -271,7 +271,7 @@ automations: []
 # integrations:
 
   # ── Zoom ──────────────────────────────────────────────────────────────────
-  # Automatically creates a Zoom meeting when an incident is opened.
+  # Creates a Zoom meeting when an incident is opened; failures leave no meeting link.
   # Requires env vars: ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET
   #
   # zoom:
@@ -289,7 +289,9 @@ automations: []
 
   # atlassian:
 
-    # Confluence — automatically create a postmortem page per incident
+    # Confluence Cloud — create a postmortem page using a storage-format template
+    # Template !ib-inject-duration uses total hours, e.g. 49h15m for a multi-day incident.
+    # Scoped credentials need read:space:confluence, read:page:confluence, write:page:confluence.
     # Requires env vars: ATLASSIAN_API_URL, ATLASSIAN_API_USERNAME, ATLASSIAN_API_TOKEN
     #
     # confluence:

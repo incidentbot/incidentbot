@@ -74,9 +74,14 @@ def test_postmortem_browser_link_uses_site_url(atlassian_settings, monkeypatch, 
 
     api = MagicMock()
     api.fetch_template.return_value = SimpleNamespace(body="<p>Incident log</p>")
-    api.api.get_page_by_id.return_value = {
-        "title": "Incident log", "body": {"storage": {"value": "<p>Incident log</p>"}},
+    api.get_page_id.return_value = "123"
+    api.create_page.return_value = {
+        "id": "456",
         "_links": {"base": f"https://api.atlassian.com/ex/confluence/{CLOUD_ID}/wiki", "webui": webui},
+    }
+    api.get_page_by_id.return_value = {
+        "id": "456", "title": "Incident log", "version": {"number": 1},
+        "body": {"storage": {"value": "<p>Incident log</p>"}},
     }
     atlassian_settings.integrations = SimpleNamespace(atlassian=SimpleNamespace(confluence=SimpleNamespace(
         parent="Incidents", space="ENG", template_id=123,
