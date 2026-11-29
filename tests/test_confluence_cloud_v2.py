@@ -13,6 +13,7 @@ def cloud(monkeypatch, requests_mock):
         ATLASSIAN_API_URL="https://example.atlassian.net",
         ATLASSIAN_API_USERNAME="bot@example.com",
         ATLASSIAN_API_TOKEN="test-token",
+        ATLASSIAN_CLOUD_ID=None,
         integrations=SimpleNamespace(atlassian=SimpleNamespace(confluence=SimpleNamespace(
             space="PE", parent="Incidents", template_id=123,
         ))),

@@ -24,6 +24,7 @@ An incident management framework centralized around a ChatOps bot to allow your 
   - [Features](#features)
   - [Quick Start](#quick-start)
     - [Confluence Cloud](#confluence-cloud)
+    - [Atlassian credentials](#atlassian-credentials)
   - [Contributing](#contributing)
   - [Feedback](#feedback)
 
@@ -69,6 +70,14 @@ Enable `integrations.atlassian.confluence` in your configuration, then set its s
 Scoped credentials need `read:space:confluence`, `read:page:confluence`, and `write:page:confluence` for page operations. Retain the scopes needed to read templates and upload attachments. See the [page API](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/) and [.env.sample](.env.sample) for authentication settings.
 
 For service-account credentials, changing scopes requires creating a replacement credential and restarting the bot with its new details. Existing scopes for the older content endpoints do not replace the v2 scopes above.
+
+### Atlassian credentials
+
+Set `ATLASSIAN_API_URL` to your site URL, such as `https://example.atlassian.net`, and supply `ATLASSIAN_API_USERNAME` and `ATLASSIAN_API_TOKEN`.
+
+For scoped API tokens, also set `ATLASSIAN_CLOUD_ID` to the site's cloud ID. Find it at `https://<site>.atlassian.net/_edge/tenant_info`. IncidentBot routes Jira and Confluence API requests through `api.atlassian.com`; keep the site URL in `ATLASSIAN_API_URL` for browser links. Without a cloud ID, requests use the site URL.
+
+The credential's scopes and the account's project/space permissions must both allow the requested operations. See [.env.sample](.env.sample) for the environment variable names.
 
 ## Contributing
 
