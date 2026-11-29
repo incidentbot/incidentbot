@@ -84,6 +84,7 @@ class TestPhareMonitors(unittest.TestCase):
             "https://api.phare.io/uptime/monitors",
             headers={"Authorization": "Bearer test-api-key", "X-Phare-Project-Id": "proj-123"},
             params={"page": 1, "per_page": 100},
+            timeout=(5, 30),
         )
         self.assertEqual(pm.list_of_names, ["API", "Web"])
         self.assertEqual(pm.list_of_dict_name_ids, [{"API": 1}, {"Web": 2}])
@@ -166,12 +167,14 @@ class TestPhareIncident(unittest.TestCase):
                 "monitors": [42],
                 "exclude_from_downtime": False,
             },
+            timeout=(5, 30),
         ))
         # Second POST publishes initial investigating state
         self.assertEqual(mock_post.call_args_list[1], call(
             "https://api.phare.io/uptime/incidents/99/updates",
             headers={"Authorization": "Bearer test-api-key", "X-Phare-Project-Id": "proj-123"},
             json={"state": "investigating", "content": "Incident is being investigated."},
+            timeout=(5, 30),
         ))
         self.assertEqual(ts, "111.222")
         ctx.add.assert_called_once()
@@ -211,6 +214,7 @@ class TestPhareIncidentUpdateUpdate(unittest.TestCase):
             "https://api.phare.io/uptime/incidents/99/updates",
             headers={"Authorization": "Bearer test-api-key", "X-Phare-Project-Id": "proj-123"},
             json={"state": "identified", "content": "Root cause found"},
+            timeout=(5, 30),
         )
         self.assertEqual(len(record.updates), 1)
         self.assertEqual(record.updates[0]["state"], "identified")
@@ -231,6 +235,7 @@ class TestPhareIncidentUpdateUpdate(unittest.TestCase):
         mock_post.assert_called_once_with(
             "https://api.phare.io/uptime/incidents/99/recover",
             headers={"Authorization": "Bearer test-api-key", "X-Phare-Project-Id": "proj-123"},
+            timeout=(5, 30),
         )
 
     @patch("incidentbot.phare.handler.slack_web_client")
@@ -266,6 +271,7 @@ class TestPhareIncidentUpdateImpact(unittest.TestCase):
             "https://api.phare.io/uptime/incidents/99",
             headers={"Authorization": "Bearer test-api-key", "X-Phare-Project-Id": "proj-123"},
             json={"impact": "partial_outage"},
+            timeout=(5, 30),
         )
 
     @patch("incidentbot.phare.handler.Session")

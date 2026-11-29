@@ -33,6 +33,7 @@ class PhareMonitors:
                 f"{api}/uptime/monitors",
                 headers=_headers(),
                 params={"page": page, "per_page": 100},
+                timeout=(5, 30),
             )
             resp.raise_for_status()
             body = resp.json()
@@ -88,6 +89,7 @@ class PhareIncident:
                 f"{api}/uptime/incidents",
                 headers=_headers(),
                 json=self.payload,
+                timeout=(5, 30),
             )
             resp.raise_for_status()
             self.info = resp.json()
@@ -97,6 +99,7 @@ class PhareIncident:
                 f"{api}/uptime/incidents/{self.info['id']}/updates",
                 headers=_headers(),
                 json={"state": "investigating", "content": "Incident is being investigated."},
+                timeout=(5, 30),
             ).raise_for_status()
 
             incident_data = IncidentDatabaseInterface.get_one(channel_id=channel_id)
@@ -156,6 +159,7 @@ class PhareIncidentUpdate:
                     f"{api}/uptime/incidents/{record.upstream_id}",
                     headers=_headers(),
                     json={"impact": impact},
+                    timeout=(5, 30),
                 )
                 resp.raise_for_status()
             except Exception as error:
@@ -186,6 +190,7 @@ class PhareIncidentUpdate:
                     resp = requests.post(
                         f"{api}/uptime/incidents/{record.upstream_id}/recover",
                         headers=_headers(),
+                        timeout=(5, 30),
                     )
                     resp.raise_for_status()
                 else:
@@ -193,6 +198,7 @@ class PhareIncidentUpdate:
                         f"{api}/uptime/incidents/{record.upstream_id}/updates",
                         headers=_headers(),
                         json={"state": state, "content": content},
+                        timeout=(5, 30),
                     )
                     resp.raise_for_status()
                     updates = list(record.updates or [])
