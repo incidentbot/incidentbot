@@ -19,7 +19,7 @@ pydantic = {extras = ["email"], version = "^2.12.5"}
 pydantic-settings = {extras = ["yaml"], version = "^2.12.0"}
 pyjwt = "^2.15.1"
 python-dotenv = "^1.2.1"
-python-gitlab = {extras = ["graphql"], version = "^7.0.0"}
+python-gitlab = {extras = ["graphql"], version = "^9.0.0"}
 requests = "^2.33.0"
 matrix-nio = "^0.26"
 slack-bolt = "^1.27.0"
