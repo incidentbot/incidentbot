@@ -15,9 +15,9 @@ RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry python
     ln -s /opt/poetry/bin/poetry && \
     poetry config virtualenvs.create false
 
-COPY ./pyproject.toml ./poetry.lock* /app/
+COPY ./pyproject.toml ./poetry.lock /app/
 
-RUN poetry lock && poetry install --no-root
+RUN poetry install --no-root --no-interaction
 
 COPY ./alembic.ini /app
 COPY ./alembic/ /app/alembic/

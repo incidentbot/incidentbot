@@ -61,6 +61,7 @@ class StatuspageIncident:
                 f"{api}/pages/{settings.STATUSPAGE_PAGE_ID}/incidents",
                 headers=headers,
                 json=self.payload,
+                timeout=(5, 30),
             )
 
             self.info = json.loads(resp.text)
@@ -163,6 +164,7 @@ class StatuspageIncidentUpdate:
                 f"{api}/pages/{settings.STATUSPAGE_PAGE_ID}/incidents/{record.upstream_id}",
                 headers=headers,
                 json=payload,
+                timeout=(5, 30),
             )
 
             record.status = status
@@ -326,6 +328,7 @@ class StatuspageComponents:
         components_raw = requests.get(
             f"{api}/pages/{settings.STATUSPAGE_PAGE_ID}/components",
             headers=headers,
+            timeout=(5, 30),
         )
 
         self.resp = json.loads(components_raw.text)
@@ -369,6 +372,7 @@ class StatuspageObjects:
         incidents_raw = requests.get(
             f"{api}/pages/{settings.STATUSPAGE_PAGE_ID}/incidents",
             headers=headers,
+            timeout=(5, 30),
         )
         self.open_incidents = json.loads(incidents_raw.text)
 
