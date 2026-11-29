@@ -284,13 +284,10 @@ class GitLabApi:
         }
 
         try:
-            response = self.gitlabgql.execute(query, variables)
+            response = self.gitlabgql.execute(query, variable_values=variables)
 
-            errors = (
-                response.get("data", {})
-                .get("issueSetSeverity", {})
-                .get("errors", [])
-            )
+            # GraphQL.execute returns the "data" object itself, not the envelope
+            errors = (response.get("issueSetSeverity") or {}).get("errors", [])
             if errors:
                 logger.error(
                     "graphql error setting issue severity", iid=issue_iid, errors=errors
@@ -345,12 +342,10 @@ class GitLabApi:
         }
 
         try:
-            response = self.gitlabgql.execute(mutation, variables)
+            response = self.gitlabgql.execute(mutation, variable_values=variables)
 
-            errors = (
-                response.get("data", {})
-                .get("issuableResourceLinkCreate", {})
-                .get("errors", [])
+            errors = (response.get("issuableResourceLinkCreate") or {}).get(
+                "errors", []
             )
             if errors:
                 logger.error(
