@@ -46,10 +46,33 @@ def main() -> int:
             r'(?m)^target-version = "py\d+"$',
             f'target-version = "{ruff_target}"',
         ),
+        (
+            "ruff.toml",
+            r"(?m)^# Assume Python \d+\.\d+$",
+            f"# Assume Python {major}.{minor}",
+        ),
+        (
+            "CONTRIBUTING.md",
+            r"Use Python \d+\.\d+\.\d+ ",
+            f"Use Python {python_version} ",
+        ),
     ]
 
     for rel, pattern, replacement in updates:
         _replace_once(root / rel, pattern, replacement)
+
+    # The CI workflow pins the version once per job, so replace every match.
+    ci = root / ".github/workflows/ci.yml"
+    content = ci.read_text(encoding="utf-8")
+    updated, count = re.subn(
+        r'(?m)^(\s*python-version: )"\d+\.\d+\.\d+"$',
+        rf'\g<1>"{python_version}"',
+        content,
+    )
+    if count == 0:
+        raise RuntimeError(f"expected at least one python-version in {ci}")
+    ci.write_text(updated, encoding="utf-8")
+    print(f"updated {ci} ({count} jobs)")
     return 0
 
 

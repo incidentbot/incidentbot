@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG PYTHON_VERSION=3.14.5
+ARG PYTHON_VERSION=3.15.2
 ARG ALPINE_VERSION=3.23
 
 # ── base: shared Poetry install + dependency layer ────────────────────────────

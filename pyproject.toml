@@ -7,7 +7,7 @@ license = "MIT"
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.14.5"
+python = "^3.15.2"
 alembic = "^1.17.2"
 apscheduler = "^3.11.2"
 atlassian-python-api = "^4.0.7"
