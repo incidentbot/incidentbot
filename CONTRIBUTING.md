@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Use Python 3.14.5 and [Poetry](https://python-poetry.org/) to install dependencies:
+Use Python 3.15.2 and [Poetry](https://python-poetry.org/) to install dependencies:
 
 ```sh
 poetry install
