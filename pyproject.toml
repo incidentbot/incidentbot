@@ -38,7 +38,7 @@ pytest-env = "^1.6.0"
 pytest-mock = "^3.15.1"
 pytest-sqlalchemy-mock = "^0.1.7"
 requests-mock = "^1.12.1"
-ruff = "^0.15.15"
+ruff = ">=0.15.15,<0.18.0"
 pytest-cov = "^7.1.0"
 
 [build-system]
