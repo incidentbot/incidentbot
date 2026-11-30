@@ -25,7 +25,7 @@ matrix-nio = "^0.26"
 slack-bolt = "^1.27.0"
 slack-sdk = "^3.39.0"
 sqlmodel = "^0.0.28"
-structlog = "^25.5.0"
+structlog = ">=25.5,<27.0"
 granian = "^2.0"
 sqlalchemy = "^2.0.50"
 
