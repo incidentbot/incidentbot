@@ -87,6 +87,10 @@ options:
   # If false (default), updates are threaded under the original incident message.
   updates_in_threads: false
 
+  # If true, include private channels the bot is a member of when looking up
+  # channels such as the digest channel. Requires the groups:read bot scope.
+  # include_private_channels: false
+
   # User-agents to suppress from API access logs (e.g. to silence health probes).
   # skip_logs_for_user_agent:
   #   - kube-probe

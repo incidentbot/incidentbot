@@ -39,6 +39,7 @@ An incident management framework centralized around a ChatOps bot to allow your 
 - Completely customizable status, severity, and role definitions to control all stages of incident response
 - Communicate with the bot using ephemeral messages to keep clutter out of your channels
 - Keep the rest of your organization informed with an incident digest channel that explains the state of all incidents
+- If your digest channel is private, set `options.include_private_channels: true` in your `config.yaml` and invite the bot to the digest channel.
 - Integrate with tools you already use like Confluence, Jira, GitLab, Statuspage, PagerDuty, Zoom, and Phare
 - Automatically build a postmortem document base to save time
 - Embeddable incident status widgets via the built-in API
