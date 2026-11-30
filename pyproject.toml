@@ -13,7 +13,7 @@ apscheduler = "^3.11.2"
 atlassian-python-api = "^4.0.7"
 fastapi = "^0.165.0"
 jinja2 = "^3.1.6"
-pagerduty = "^6.1.0"
+pagerduty = ">=6.1,<8.0"
 psycopg2-binary = "^2.9.11"
 pydantic = {extras = ["email"], version = "^2.12.5"}
 pydantic-settings = {extras = ["yaml"], version = "^2.12.0"}
