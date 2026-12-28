@@ -54,14 +54,16 @@ def test_confluence_routes_templates_and_pages(atlassian_settings, requests_mock
         f"{base}/rest/api/template/123",
         json={"name": "Postmortem", "body": {"storage": {"value": "<p>Template</p>"}}},
     )
+    requests_mock.get(f"{base}/api/v2/spaces?keys=PE", json={"results": [{"id": "9"}]})
     requests_mock.get(
-        f"{base}/rest/api/content", json={"results": [{"id": "456"}]}
+        f"{base}/api/v2/pages?space-id=9&title=Incidents&status=current",
+        json={"results": [{"id": "456"}]},
     )
 
     client = confluence_api.ConfluenceApi()
     assert client.fetch_template(123).body == "<p>Template</p>"
-    assert client.api.get_page_id("PE", "Incidents") == "456"
-    assert client.api.page_exists("PE", "Incidents")
+    assert client.get_page_id("PE", "Incidents") == "456"
+    assert client.page_exists("PE", "Incidents")
     assert requests_mock.last_request.headers["Authorization"].startswith("Basic ")
 
 

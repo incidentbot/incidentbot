@@ -74,14 +74,14 @@ ensure-venv: ensure-poetry-config ensure-python
 	VP="$$(poetry env info --path 2>/dev/null || true)"; \
 	if [ -z "$$VP" ] || [ ! -d "$$VP" ]; then \
 		echo "🐍 creating project venv and installing deps..."; \
-		poetry install --no-root; \
+		poetry install --no-root --all-extras; \
 	fi
 
 bootstrap: ensure-venv ## One-shot: configure Poetry, pin Python version, create venv, install deps
 	@true
 
 setup: ## Install / sync project dependencies into existing venv
-	@poetry install --no-root
+	@poetry install --no-root --all-extras
 
 update: ## Update all dependencies to latest versions and rewrite pyproject.toml constraints
 	@poetry self show plugins 2>/dev/null | grep -q poetry-plugin-up || poetry self add poetry-plugin-up
@@ -108,7 +108,7 @@ PGUSER           ?= postgres
 PGPASSWORD       ?= postgres
 PG_BOOTSTRAP_SQL ?= scripts/bootstrap_local_pg.sql
 
-# App-level DB credentials used by Alembic (matches docker-compose.dev.yml defaults)
+# App-level DB credentials used by Alembic (matches docker-compose.yml defaults)
 # Override any of these on the command line or via env vars for non-dev targets.
 POSTGRES_HOST     ?= localhost
 POSTGRES_PORT     ?= 5432
@@ -152,8 +152,7 @@ migrations: ## Apply Alembic migrations to head (uses POSTGRES_* vars, defaults 
 
 ci: ## Mirror PR CI: lint then tests (matches GitHub Actions jobs exactly)
 	@$(MAKE) lint
-	@IS_TEST_ENVIRONMENT=true BOLT_PYTHON_MOCK_SERVER_MODE=threading \
-		poetry run pytest tests/ -q
+	@poetry run pytest tests/ -q -n auto
 
 check-deps: ## Check for unused, missing, or transitive dependencies
 	@poetry run deptry .
@@ -168,15 +167,14 @@ lint: ## Lint with ruff (check only, no writes)
 	@poetry run ruff check
 
 tests: ## Run the pytest suite
-	@poetry run pytest -v tests/
+	@poetry run pytest tests/ -n auto
 
 # Minimum coverage % a file must reach before it is considered an "offender".
 # Override on the command line: make coverage-gaps COVERAGE_MIN=90
 COVERAGE_MIN ?= 80
 
 coverage: ## Run tests with coverage (term-missing + HTML + XML reports)
-	@IS_TEST_ENVIRONMENT=true BOLT_PYTHON_MOCK_SERVER_MODE=threading \
-		poetry run pytest tests/ -q \
+	@poetry run pytest tests/ -q -n auto \
 		--cov=incidentbot \
 		--cov-report=term-missing \
 		--cov-report=html \
@@ -201,7 +199,7 @@ coverage-gaps: ## List files below COVERAGE_MIN% (default 80). Run 'make coverag
 # Docker — local dev stack
 # ---------------------------------------------------------------------------
 
-COMPOSE_FILE ?= docker-compose.dev.yml
+COMPOSE_FILE ?= docker-compose.yml
 
 up: ## Start local dev stack (db + bot), rebuilding the image if needed
 	@docker compose -f $(COMPOSE_FILE) up -d --build

@@ -3,37 +3,37 @@
 ARG PYTHON_VERSION=3.15.2
 ARG ALPINE_VERSION=3.23
 
-# ── base: shared Poetry install + dependency layer ────────────────────────────
-FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS base
+# ── build: resolve locked dependencies into a virtualenv ──────────────────────
+FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS build
 
 WORKDIR /app
+ENV POETRY_VIRTUALENVS_IN_PROJECT=true
 
-RUN apk add --update curl && rm -rf /var/cache/apk/*
+RUN pip install --no-cache-dir "poetry>=2.5,<3"
 
-RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry python && \
-    cd /usr/local/bin && \
-    ln -s /opt/poetry/bin/poetry && \
-    poetry config virtualenvs.create false
+COPY pyproject.toml poetry.lock ./
+RUN poetry install --only main --all-extras --no-root --no-interaction
 
-COPY ./pyproject.toml ./poetry.lock /app/
+# ── app: runtime image, without build tools or dev dependencies ───────────────
+FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS app
 
-RUN poetry install --no-root --no-interaction
+WORKDIR /app
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1
 
-COPY ./alembic.ini /app
-COPY ./alembic/ /app/alembic/
+RUN adduser -D -H -u 10001 incidentbot
 
-# ── app: full application ─────────────────────────────────────────────────────
-FROM base AS app
+COPY --from=build /app/.venv /app/.venv
+COPY alembic.ini main.py entrypoint.sh ./
+COPY alembic ./alembic
+COPY incidentbot ./incidentbot
+RUN chmod +x entrypoint.sh
 
-COPY ./incidentbot /app/incidentbot
-COPY ./main.py /app
-COPY ./entrypoint.sh /app/entrypoint.sh
-
-RUN chmod +x /app/entrypoint.sh
-
-# Bake the build-time version string into the image.
-# Set via --build-arg APP_VERSION=... in CI; defaults to "dev" for local builds.
+# Set via --build-arg APP_VERSION=... in CI; "dev" for local builds.
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
+
+USER incidentbot
+EXPOSE 3000
 
 CMD ["/app/entrypoint.sh"]

@@ -1,5 +1,5 @@
-from atlassian import Confluence
 from atlassian.errors import ApiError
+from atlassian.rest_client import AtlassianRestAPI
 from incidentbot.atlassian_auth import client_auth
 from incidentbot.configuration.settings import settings
 from incidentbot.logging import logger
@@ -20,18 +20,20 @@ class TemplateResponse(BaseModel):
 
 class ConfluenceApi:
     def __init__(self):
-        self.confluence = Confluence(
+        # The base client, not `Confluence`: that class picks an implementation
+        # from the URL, and the gateway one has no templates.
+        self.confluence = AtlassianRestAPI(
             url=(
                 f"https://api.atlassian.com/ex/confluence/{settings.ATLASSIAN_CLOUD_ID}/wiki"
                 if settings.ATLASSIAN_CLOUD_ID
-                else settings.ATLASSIAN_API_URL
+                else f"{settings.ATLASSIAN_API_URL.rstrip('/').removesuffix('/wiki')}/wiki"
             ),
             cloud=True,
             **client_auth(settings),
         )
 
     @property
-    def api(self) -> Confluence:
+    def api(self) -> AtlassianRestAPI:
         return self.confluence
 
     def get_page_id(self, space: str, title: str) -> str | None:
@@ -93,7 +95,7 @@ class ConfluenceApi:
         """
 
         try:
-            response = self.confluence.get_content_template(template_id)
+            response = self.confluence.get(f"rest/api/template/{template_id}")
         except ApiError as error:
             logger.exception(
                 f"Could not find Confluence template with ID {template_id}: {error}"

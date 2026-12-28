@@ -80,7 +80,7 @@ class IncidentRecord(SQLModel, table=True):
     )
     description: str | None = None
     digest_message_ts: str | None = None
-    events: list[IncidentEvent] = Relationship(
+    events: list["IncidentEvent"] = Relationship(
         back_populates="incident",
         sa_relationship_kwargs={
             "primaryjoin": "IncidentEvent.parent == IncidentRecord.id",
