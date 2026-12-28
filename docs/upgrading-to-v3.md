@@ -77,5 +77,4 @@ A misspelled setting is now an error instead of being ignored.
 ## Images and versions
 
 - Pushes to `main` publish `edge`. Releases publish `3.0.0`, `3.0` and `3`.
-- The image runs as a user without root rights, and listens on port 3000 as before.
 - Running from source needs Python 3.13 or newer. Client libraries for add-ons are extras: `poetry install --extras "atlassian mcp"`, or `--all-extras`.
