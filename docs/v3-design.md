@@ -52,6 +52,7 @@ v3 makes the bot equally useful to people who work through an AI client and peop
 | --- | --- |
 | Read incidents its person can see | allowed |
 | Add notes, findings and timeline entries | allowed |
+| Report a problem | allowed. It only reaches the people who review reports, as a proposal would. |
 | Open an incident; change status, severity or details; assign roles; record a workaround; post an update; page; create tickets or postmortems | becomes a proposal |
 | Approve, edit or discard a proposal; owner settings; tokens | refused |
 
@@ -72,7 +73,7 @@ Anyone eligible can run `/incidentbot report` or use App Home. They get a confir
 Both are off until an owner turns them on, and both call the core.
 
 - `/api/v3`: `incidents`, `incidents/{id}/timeline`, `incidents/{id}/roles`, `reports`, `proposals`, `services`, `me`. One error shape, cursor pagination, and an `Idempotency-Key` header on writes. A write that needs approval returns `202` with the proposal.
-- MCP at `/mcp`, with task-shaped tools: find incidents, get an incident brief, record a finding or note, propose a change, draft an update, check a proposal, report a problem.
+- MCP at `/mcp`, with nine task-shaped tools instead of one per endpoint. See [API and AI clients](api-and-mcp.md).
 - Text written by people is returned in marked fields as untrusted data, with a note not to follow instructions in it.
 - **Sign-in:** OAuth with PKCE, using Sign in with Slack to identify the person. This needs a public URL. Without one, a person can create a personal token from App Home. Owners can create scoped, expiring automation tokens. Tokens are stored hashed and can be revoked.
 - CORS allows no origin unless one is configured. `API_KEY` is removed, because a shared key cannot show who acted.
@@ -80,21 +81,24 @@ Both are off until an owner turns them on, and both call the core.
 ## Add-ons
 
 ```python
-class Addon:
+class Addon(Subscriber):
     name: str
-    Config: type[BaseModel]        # its section under `addons:`
-    env: tuple[str, ...]           # variables it needs when enabled
+    title: str
+    Env: type[AddonEnv]            # secrets, read only when it is on
+    events: frozenset[str]         # handled by on_<event>(event, incident, delivery)
 
-    def check(self) -> list[Problem]: ...
-    def on_event(self, event, incident) -> None: ...
-    def actions(self) -> list[Action]: ...
+    def missing(self) -> list[str]: ...       # secrets that are not set
+    def check(self) -> list[Problem]: ...     # tries the connection
+    def actions(self) -> list[Action]: ...    # forms and buttons, for chat, API and MCP
 ```
 
-Optional capabilities are small and separate: provide a meeting link, create a postmortem, page a team, render Slack controls. The registry imports an add-on's module only when it is enabled. Jira, Confluence, GitLab, PagerDuty, Statuspage, Phare, Zoom and Matrix all move onto this, and each runs the same contract tests. Third-party client libraries become optional extras; the official image includes them all.
+Each module has an `addon(section)` function that checks its own part of the config. [Add-ons](addons.md) shows how to write one.
+
+Two optional abilities are separate: writing postmortems and providing a meeting link. An action describes its form without any chat platform's format, so every way in can offer it. The registry imports an add-on's module only when it is enabled. Jira, Confluence, GitLab, PagerDuty, Statuspage, Phare, Zoom and Matrix all move onto this, and each runs the same contract tests. Third-party client libraries become optional extras; the official image includes them all.
 
 ## Outgoing events and context lookup
 
-A generic add-on sends events as JSON signed with HMAC-SHA256 over a timestamp and body, with a stable event ID. A second, optional setting looks up related context over HTTP when an incident opens. A shared-memory service such as Fastbrain is one configuration of these.
+Two generic add-ons. `webhooks` sends events as JSON, signed as in Standard Webhooks (HMAC-SHA256 over ID, timestamp and body), with an ID that stays the same when it is sent again. `context_lookup` asks another system for related context when an incident opens, over HTTP or by calling one tool on an MCP server. A shared-memory service needs no code here: it is a configuration of these two.
 
 Sending is off until an owner turns it on. Security incidents and private channels are excluded unless an owner includes them. Since channels are private by default in v3, "private" here means an incident someone marked private.
 
@@ -129,7 +133,7 @@ Today every push to `main` publishes `latest`, and the Helm chart pulls `latest`
 
 ## What gets removed
 
-- `incident/actions.py`, replaced by the core and a Slack subscriber.
+- `incident/actions.py`, replaced by the core and a chat subscriber.
 - Handlers that could never work, repeated block-building code, and unused settings such as `SLACK_USER_TOKEN`.
 - `API_KEY`, `/api/v1` and open CORS.
 
