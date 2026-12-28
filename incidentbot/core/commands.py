@@ -16,6 +16,7 @@ ShortText = Annotated[Text, StringConstraints(max_length=500)]
 # The most a Slack form can hold, so whoever approves it can also edit it.
 LongText = Annotated[Text, StringConstraints(max_length=3000)]
 Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=3000)]
+People = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
 
 
 def _plausible(moment: datetime) -> datetime:
@@ -61,9 +62,9 @@ class OpenIncident(Command):
     service_id: int | None = None
     workaround_status: WorkaroundStatus = "unknown"
     workaround: Optional | None = None
-    logs: Optional | None = None
-    release: Optional | None = None
-    rollback: Optional | None = None
+    logs: People | None = None
+    release: People | None = None
+    rollback: People | None = None
     report_id: int | None = None
 
 
@@ -81,7 +82,7 @@ class UpdateDetails(IncidentCommand):
     summary: ClassVar = "change the incident's details"
     description: ShortText | None = None
     components: ShortText | None = None
-    impact: LongText | None = None
+    impact: Optional | None = None  # empty text clears it
     service_id: int | None = None
 
 
@@ -105,18 +106,20 @@ class RecordWorkaround(IncidentCommand):
 
 class SetReleaseContacts(IncidentCommand):
     summary: ClassVar = "record who can view logs, release and roll back"
-    logs: Optional | None = None
-    release: Optional | None = None
-    rollback: Optional | None = None
+    # Empty text clears one.
+    logs: People | None = None
+    release: People | None = None
+    rollback: People | None = None
 
 
 class PostUpdate(IncidentCommand):
     summary: ClassVar = "post an update"
     message: LongText
     # Kept apart so readers can tell what is known from what is likely.
-    confirmed: Optional | None = None
-    suspected: Optional | None = None
-    impacted_resources: Optional | None = None
+    # Shorter, because Slack also limits a message as a whole.
+    confirmed: Annotated[Optional, StringConstraints(max_length=2000)] | None = None
+    suspected: Annotated[Optional, StringConstraints(max_length=2000)] | None = None
+    impacted_resources: People | None = None
 
 
 # ── Timeline ──────────────────────────────────────────────────────────────────

@@ -333,3 +333,16 @@ def test_the_system_cannot_change_settings(workspace, open_incident):
         execute(c.ChangePreferences(changes={"api_enabled": True}), robot)
     with pytest.raises(Denied):
         execute(c.SetStatus(incident_id=open_incident(), status="resolved"), robot)
+
+
+def test_a_group_that_cannot_be_read_does_not_stop_reports(workspace, monkeypatch):
+    grant = c.GrantAccess(subject_type="group", subject_id="S0GONE", level="manager")
+    execute(grant, OWNER)
+
+    def broken(group_id):
+        raise RuntimeError("no_such_subteam")
+
+    monkeypatch.setattr(workspace, "group_members", broken)
+    assert execute(c.SubmitReport(description="Slow"), NOBODY).status == "done"
+    with pytest.raises(Denied):
+        execute(c.OpenIncident(description="Slow", components="Web"), NOBODY)

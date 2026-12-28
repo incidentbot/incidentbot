@@ -8,9 +8,17 @@ from pathlib import Path
 import pytest
 import yaml
 
+from incidentbot import checks
 from incidentbot.addons import registry
 from incidentbot.configuration.convert import convert, convert_file, leftovers
-from incidentbot.configuration.settings import OldConfig, Settings, refuse_v2
+from incidentbot.configuration.settings import (
+    OldConfig,
+    Settings,
+    UnknownSetting,
+    refuse_unknown,
+    refuse_v2,
+    settings,
+)
 from tests.addons.samples import SAMPLES
 
 ROOT = Path(__file__).parents[2]
@@ -228,3 +236,28 @@ def test_the_check_survives_settings_that_do_not_load(tmp_path):
     assert done.returncode == 1
     assert "POSTGRES_PORT" in done.stdout
     assert "Traceback" not in done.stdout + done.stderr
+
+
+@pytest.mark.parametrize(
+    ("line", "hint"),
+    [
+        ("digest_chanel: ops", "Did you mean digest_channel"),
+        ("adons: {}", "Did you mean addons"),
+        ("POSTGRES_HOST: db", "go in the environment"),
+    ],
+)
+def test_an_unknown_section_is_an_error(tmp_path, line, hint):
+    file = tmp_path / "config.yaml"
+    file.write_text(line)
+    with pytest.raises(UnknownSetting, match=hint):
+        refuse_unknown(str(file))
+
+
+def test_a_leftover_matrix_section_stays_off_on_slack():
+    new, _ = convert({"matrix": {"homeserver": "https://matrix.example.com"}})
+    assert new["addons"]["matrix"]["enabled"] is False
+
+
+def test_the_example_secret_from_v2_is_refused(monkeypatch):
+    monkeypatch.setattr(settings, "SECRET_KEY", "change-me-to-a-stable-secret")
+    assert any("SECRET_KEY" in p.what and p.stops for p in checks.needed())

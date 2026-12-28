@@ -65,9 +65,18 @@ def _level(session: Session, person: directory.Person) -> Level:
         for g in grants
         if g.subject_type == "group" and g.level == "manager"
     ]
-    if any(person.id in directory.current().group_members(id) for id in groups):
+    if any(_in_group(person.id, group) for group in groups):
         return Level.MANAGER
     return Level.REPORTER
+
+
+def _in_group(user_id: str, group_id: str) -> bool:
+    try:
+        return user_id in directory.current().group_members(group_id)
+    except Exception as error:
+        # Gives nobody access, but must not keep everyone from reporting problems.
+        logger.exception("could not read a group", group=group_id, error=error)
+        return False
 
 
 def owners(session: Session) -> set[str]:

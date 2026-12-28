@@ -137,12 +137,13 @@ class Driver:
         value: str | None = None,
         selected: str | None = None,
         ts: str = "1700000000.000001",
+        block: str = "b",
         **extra,
     ):
         action: dict[str, Any] = {
             "type": "button",
             "action_id": action_id,
-            "block_id": "b",
+            "block_id": block,
             "action_ts": f"17000001{self._sequence:02d}.000000",
         }
         if value is not None:

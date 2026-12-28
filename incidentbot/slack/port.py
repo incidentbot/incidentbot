@@ -21,6 +21,7 @@ from incidentbot.slack.client import (
     find_channel,
     identity,
     pages,
+    user_groups,
 )
 from incidentbot.slack.directory import SlackDirectory
 
@@ -205,7 +206,7 @@ class SlackPort:
     # ── Reading ───────────────────────────────────────────────────────────────
 
     def group_by_name(self, name: str) -> list[str]:
-        for group in client.usergroups_list().get("usergroups") or []:
+        for group in user_groups():
             if name in {group["handle"], group["id"]}:
                 return sorted(self._directory.group_members(group["id"]))
         return []

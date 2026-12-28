@@ -72,8 +72,10 @@ def topic(incident: IncidentRecord, participants: list[IncidentParticipant]) -> 
         f"Severity: {incident.severity.upper()}",
         f"Status: {incident.status.title()}",
     ]
-    lead = next((p for p in participants if p.is_lead), None)
-    if lead:
+    # Whoever took over last, if the one before did not leave the role.
+    if lead := max(
+        (p for p in participants if p.is_lead), key=lambda p: p.id, default=None
+    ):
         parts.append(f"{title(lead.role)}: {mention(lead.user_id, lead.user_name)}")
     return " | ".join(parts)
 
@@ -583,8 +585,10 @@ def proposal_lines(item: Proposal, subjects: dict[str, str]) -> list[str]:
     if item.command == c.RunAddonAction.__name__:
         payload = payload.get("params") or {}
     for key, value in payload.items():
-        if key in _HIDDEN or value in (None, "", False, []):
+        if key in _HIDDEN or value in (None, False, []):
             continue
+        if value == "":
+            value = "nothing"  # it will be cleared
         value = subjects.get(key, value)
         if isinstance(value, list):
             value = ", ".join(map(str, value))

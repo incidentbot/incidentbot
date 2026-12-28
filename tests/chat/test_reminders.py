@@ -50,6 +50,13 @@ def test_a_reminder_repeats(chat, open_incident):
     assert row("comms_reminder").active
 
 
+def test_nobody_is_asked_for_updates_that_are_never_sent(chat, open_incident):
+    open_incident(is_security_incident=True)
+    due("comms_reminder")
+    assert reminders.send_due() == 0
+    assert row("comms_reminder").active is False
+
+
 def test_the_role_reminder_stops_when_someone_takes_a_role(chat, open_incident):
     incident = open_incident()
     execute(

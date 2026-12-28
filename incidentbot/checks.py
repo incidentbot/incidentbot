@@ -5,12 +5,12 @@ from importlib.util import find_spec
 from urllib.parse import urlsplit
 
 from sqlalchemy import inspect, text
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from incidentbot.addons import registry
 from incidentbot.addons.base import Problem
 from incidentbot.configuration.settings import settings
-from incidentbot.core import access, outbox, preferences
+from incidentbot.core import access, directory, outbox, preferences
 from incidentbot.logging import logger
 from incidentbot.models import database as db
 
@@ -44,6 +44,14 @@ def needed() -> list[Problem]:
                         stops=True,
                     )
                 )
+    if settings.SECRET_KEY == "change-me-to-a-stable-secret":
+        problems.append(
+            Problem(
+                "SECRET_KEY is the example from v2, which anyone can look up.",
+                "Set it to the output of `openssl rand -hex 32`.",
+                stops=True,
+            )
+        )
     if settings.PUBLIC_URL and not _is_origin(settings.PUBLIC_URL):
         problems.append(
             Problem(
@@ -94,7 +102,7 @@ def database() -> list[Problem]:
 def ownership() -> list[Problem]:
     with Session(db.engine) as session:
         if access.owners(session):
-            return []
+            return _groups(session)
     how = (
         "Have a Slack workspace owner open the bot's App Home and choose Set Up "
         "Incident Bot, or set OWNER_USER_IDS to a Slack user ID."
@@ -102,6 +110,25 @@ def ownership() -> list[Problem]:
         else "Set OWNER_USER_IDS to a full Matrix ID, such as @alice:example.com."
     )
     return [Problem("Incident Bot has no owner, so nobody can manage incidents.", how)]
+
+
+def _groups(session: Session) -> list[Problem]:
+    problems = []
+    for grant in session.exec(
+        select(db.AccessGrant).where(db.AccessGrant.subject_type == "group")
+    ):
+        try:
+            why = "" if directory.current().group_members(grant.subject_id) else "empty"
+        except Exception as error:
+            why = f"not readable ({error})"
+        if why:
+            problems.append(
+                Problem(
+                    f"The group {grant.subject_id} has access to incidents, but is {why}.",
+                    "Fix the group, or take it out under Who has access.",
+                )
+            )
+    return problems
 
 
 def slack() -> list[Problem]:

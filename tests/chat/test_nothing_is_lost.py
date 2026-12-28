@@ -139,8 +139,9 @@ def test_asking_twice_writes_one_postmortem(chat, open_incident):
 def test_a_long_draft_is_shown_whole(chat, open_incident):
     incident = open_incident()
     long = " ".join(f"word{n}&" for n in range(330))
+    short = " ".join(f"word{n}&" for n in range(130, 330))
     draft = c.PostUpdate(
-        incident_id=incident.id, message=long, confirmed=long, suspected=long
+        incident_id=incident.id, message=long, confirmed=short, suspected=short
     )
     execute(draft, client("U0ALICE"))
     shown = chat.said_in(incident.channel_id)[-1].replace("\n", " ")
@@ -233,3 +234,27 @@ def test_reminders_for_incidents_from_v2(chat, open_incident):
     execute(c.SetStatus(incident_id=incident.id, status="resolved"), ALICE)
     adopt_open_incidents()
     assert not any(r.active for r in rows(db.IncidentReminder))
+
+
+def test_a_long_report_does_not_push_the_reply_out(chat, review):
+    execute(c.SubmitReport(description="word " * 590), NOBODY)
+    execute(c.CloseReport(report_id=1, reply="Already fixed"), ALICE)
+    (answer,) = told(chat, "U0NOBODY")
+    assert "Already fixed" in answer and len(answer) < 1000
+
+
+def test_the_whole_report_is_in_the_timeline(chat):
+    report = "It broke. " * 50 + "Only for Safari."
+    execute(c.SubmitReport(description=report), NOBODY)
+    execute(c.OpenIncident(description="Slow", components="Web", report_id=1), ALICE)
+    assert any("Only for Safari." in e.text for e in rows(db.IncidentEvent))
+
+
+def test_clearing_something_is_shown_and_done(chat, open_incident):
+    incident = open_incident(impact="Orders fail", logs="Ann")
+    execute(c.UpdateDetails(incident_id=incident.id, impact=""), client("U0ALICE"))
+    assert "*Impact:* nothing" in chat.said_in(incident.channel_id)[-1]
+    execute(c.UpdateDetails(incident_id=incident.id, impact=""), ALICE)
+    execute(c.SetReleaseContacts(incident_id=incident.id, logs=""), ALICE)
+    after = load(incident.id)
+    assert after.impact is None and after.release_contacts == {}

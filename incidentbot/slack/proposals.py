@@ -78,8 +78,12 @@ def discard(it: Interaction) -> None:
         _show(it, number)
 
 
-def _choices(name: str) -> list[tuple[str, str]] | None:
+def _choices(command: str, name: str) -> list[tuple[str, str]] | None:
     match name:
+        case "workaround_status":
+            return WORKAROUNDS
+        case "status" if command == c.RecordWorkaround.__name__:
+            return WORKAROUNDS
         case "status":
             return [(s, s.title()) for s in settings.statuses]
         case "severity":
@@ -94,6 +98,12 @@ def _choices(name: str) -> list[tuple[str, str]] | None:
             ]
     return None
 
+
+WORKAROUNDS = [
+    ("available", "There is one"),
+    ("none", "There is none"),
+    ("unknown", "Not known yet"),
+]
 
 # Shown in the message, but not something to retype.
 _FIXED = {
@@ -120,7 +130,7 @@ def show_edit(it: Interaction) -> None:
         if name in _FIXED:
             continue
         label = views.LABELS.get(name, name.replace("_", " ").capitalize())
-        if choices := _choices(name):
+        if choices := _choices(proposal.command, name):
             blocks.append(forms.select(name, label, choices, initial=value))
         elif name == "user_id":
             blocks.append(forms.person(name, label, initial=value))

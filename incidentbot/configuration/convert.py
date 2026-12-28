@@ -61,6 +61,9 @@ def convert(old: Data) -> tuple[Data, list[str]]:
     ):
         if section:
             addons[name] = change(dict(_without_none(section)), notes)
+    if "matrix" in addons and old.get("platform") != "matrix":
+        # v2 ignored it on Slack. v3 would ask for its access token.
+        addons["matrix"]["enabled"] = False
     if addons:
         new["addons"] = addons
 

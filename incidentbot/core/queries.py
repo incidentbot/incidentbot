@@ -62,6 +62,7 @@ def incidents(
     search: str | None = None,
     severity: str | None = None,
     service_id: int | None = None,
+    private: bool = True,
     limit: int = 20,
     cursor: str | None = None,
 ) -> Page:
@@ -73,6 +74,8 @@ def incidents(
     if open is not None:
         closed = col(i.status).in_(final)
         query = query.where(~closed if open else closed)
+    if not private:
+        query = query.where(~i.restricted, ~i.is_security_incident)
     if severity:
         query = query.where(i.severity == severity)
     if service_id:

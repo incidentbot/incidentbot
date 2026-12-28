@@ -324,3 +324,105 @@ def test_the_fake_fails_like_slack(workspace):
     workspace.fail = {"chat.postMessage": "is_archived"}
     with pytest.raises(SlackApiError):
         client.chat_postMessage(channel="C0GENERAL", text="x")
+
+
+# ── Which incident a click is about ───────────────────────────────────────────
+
+
+def _blocks(slack) -> list[dict]:
+    return [b for call in slack.take() for b in call["args"].get("blocks") or []]
+
+
+def test_a_menu_shown_elsewhere_acts_on_the_incident_it_named(bot, workspace, incident):
+    first, _ = incident()
+    second, other = incident(description="Search is down")
+    workspace.take()
+    bot.command(f"inc-{first} this", ALICE, other)
+    menu = _blocks(workspace)
+    block = next(
+        b["block_id"]
+        for b in menu
+        for e in b.get("elements", [])
+        if e.get("action_id") == "incident.archive_incident_channel"
+    )
+    bot.click("incident.archive_incident_channel", ALICE, other, block=block)
+    asked = [e for e in rows(db.OutboxEvent) if e.name == "channel.archive_requested"]
+    assert [e.incident_id for e in asked] == [first]
+
+
+def test_naming_an_incident_does_not_get_around_access(bot, workspace, incident):
+    number, _ = incident(is_security_incident=True)
+    workspace.take()
+    bot.click(
+        "incident.describe_this_incident", BOB, block=f"about-incident-{number}-1"
+    )
+    assert "do not have access" in said(workspace)[-1]
+
+
+def test_a_private_incident_does_not_offer_updates(bot, workspace, incident):
+    _, channel = incident(restricted=True)
+    incident(description="Search is down")
+    workspace.take()
+    bot.click("incident_update_modal", ALICE, channel)
+    assert "This incident is private" in said(workspace)[-1]
+
+
+def test_someone_can_be_taken_out_of_a_role(bot, workspace, incident):
+    number, channel = incident()
+    assign = c.AssignRole(incident_id=number, role="scribe", user_id=BOB)
+    execute(assign, person(ALICE))
+    bot.click("incident.remove_from_role", ALICE, channel, value=f"{BOB}:scribe")
+    assert rows(db.IncidentParticipant) == []
+
+
+def test_a_proposed_workaround_can_be_edited(bot, workspace, incident):
+    number, channel = incident()
+    asked = client_asks(c.RecordWorkaround(incident_id=number, text="Use the old page"))
+    bot.click("proposal.edit", ALICE, channel, value=asked)
+    bot.submit(bot.opened_modal(), ALICE, {"text": "Use the new page"})
+    assert rows(db.Proposal)[0].payload["text"] == "Use the new page"
+
+
+# ── Slack plans and settings ──────────────────────────────────────────────────
+
+
+def test_access_can_be_given_without_user_groups(bot, workspace):
+    workspace.fail["usergroups.list"] = "plan_upgrade_required"
+    bot.click("setup.access", OWNER)
+    bot.submit(bot.opened_modal(), OWNER, {"managers": [ALICE, BOB, CAROL]})
+    assert CAROL in {g.subject_id for g in rows(db.AccessGrant)}
+
+
+def test_a_channel_the_owner_cannot_see_is_not_cleared_by_accident(bot, workspace):
+    choose(review_channel="C0REVIEW")
+    assert OWNER not in workspace.channels["C0REVIEW"]["members"]
+    bot.click("setup.settings", OWNER)
+    bot.submit(bot.opened_modal(), OWNER, {"review_channel": None})
+    assert preferences.load().review_channel == "C0REVIEW"
+
+
+def test_every_token_can_be_revoked(bot, workspace):
+    choose(api_enabled=True)
+    for number in range(12):
+        execute(
+            c.CreateToken(
+                client_name=f"Client {number}", days=30, scopes=["incidents:read"]
+            ),
+            person(ALICE),
+        )
+    assert "See All 12" in home(bot, workspace, ALICE)
+    bot.click("token.all", ALICE)
+    assert str(bot.opened_modal()).count("'token.revoke'") == 12
+
+
+def test_the_topic_names_whoever_took_the_lead_last(bot, workspace, incident):
+    number, _ = incident()
+    for user in (ALICE, BOB):
+        lead = c.AssignRole(incident_id=number, role="incident_commander", user_id=user)
+        execute(lead, person(ALICE))
+    topics = [
+        call["args"]["topic"]
+        for call in workspace.take()
+        if call["method"] == "conversations.setTopic"
+    ]
+    assert BOB in topics[-1] and ALICE not in topics[-1]

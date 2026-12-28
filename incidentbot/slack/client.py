@@ -85,6 +85,16 @@ def identity() -> dict[str, str]:
     }
 
 
+def user_groups() -> list[dict[str, Any]]:
+    """Empty on Slack plans that do not have them."""
+    try:
+        return client.usergroups_list().get("usergroups") or []
+    except SlackApiError as error:
+        if error_code(error) in {"plan_upgrade_required", "paid_teams_only"}:
+            return []
+        raise
+
+
 _channels = Cache(300)
 
 

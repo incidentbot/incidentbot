@@ -48,7 +48,13 @@ def _claim():
         definition = next((d for d in settings.reminders if d.id == row.key), None)
         known = row.message is not None or (definition and definition.enabled)
         message = None
-        if is_final(incident.status) or not known:
+        # Updates about private incidents are not sent, so do not ask for them.
+        pointless = (
+            definition
+            and is_private(incident)
+            and any(a.type == "send_update" for a in definition.actions)
+        )
+        if is_final(incident.status) or not known or pointless:
             row.active = False
         else:
             row.next_at = now() + timedelta(minutes=row.interval_minutes)

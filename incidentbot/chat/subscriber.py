@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlmodel import Session
 
 from incidentbot.chat import postmortem, views
-from incidentbot.chat.message import Message, esc
+from incidentbot.chat.message import Message, clip, esc
 from incidentbot.chat.port import current
 from incidentbot.configuration.settings import settings
 from incidentbot.core import (
@@ -592,11 +592,12 @@ class ChatSubscriber(Subscriber):
                     ),
                     repeatable=True,
                 )
+            what = clip(" ".join(report.description.split()), 500)
             self._tell(
                 delivery,
                 "reporter",
                 report.reporter_id,
-                text.format(reply=esc(report.reply), what=esc(report.description)),
+                text.format(reply=esc(report.reply), what=esc(what)),
             )
 
     def on_report_opened(self, event, delivery, incident) -> None:

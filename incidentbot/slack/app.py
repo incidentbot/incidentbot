@@ -26,6 +26,7 @@ from incidentbot.core import commands as c
 from incidentbot.core.access import Level
 from incidentbot.core.actor import Actor
 from incidentbot.core.errors import CoreError, Denied, Invalid, NotFound
+from incidentbot.core.outbox import Permanent
 from incidentbot.core.proposals import explain
 from incidentbot.core.service import Result, execute
 from incidentbot.logging import logger
@@ -124,24 +125,29 @@ class Interaction:
     def reply(self, answer: str | Message) -> None:
         """Say something only this person sees."""
         message = Message(answer) if isinstance(answer, str) else answer
+        content = render.message(message)
+        if self.incident and self.incident.channel_id != self.channel_id:
+            content["blocks"] = _marked(content.get("blocks", []), self.incident)
         if url := self.body.get("response_url"):
             # Works in channels the bot is not in, and in direct messages.
-            WebhookClient(url).send_dict(
-                render.message(message)
-                | {"response_type": "ephemeral", "replace_original": False}
-            )
+            how = {"response_type": "ephemeral", "replace_original": False}
+            answered = WebhookClient(url).send_dict(content | how)
+            if answered.status_code != 200:
+                logger.error("Slack refused an answer", reason=answered.body)
+                refused = "Slack did not accept the answer. The bot's logs say more."
+                WebhookClient(url).send_dict({"text": refused} | how)
         elif self.channel_id:
             call(
                 client.chat_postEphemeral,
                 channel=self.channel_id,
                 user=self.user_id,
-                **render.message(message),
+                **content,
             )
         else:
             call(
                 client.chat_postMessage,
                 channel=self.user_id,
-                **render.message(message),
+                **content,
             )
 
     def open(self, view: dict[str, Any]):
@@ -219,9 +225,30 @@ def notice(title: str, text: str) -> dict[str, Any]:
 Handler = Callable[[Interaction], Any]
 
 
+_ABOUT = re.compile(r"about-incident-(\d+)-\d+")
+
+
+def _marked(blocks: list[dict], incident: db.IncidentRecord) -> list[dict]:
+    """
+    Name the incident on everything that can be clicked. An answer shown outside the
+    incident's channel must not act on whichever incident that other channel is for.
+    """
+    return [
+        block | {"block_id": f"about-incident-{incident.id}-{number}"}
+        if block["type"] == "actions" or "accessory" in block
+        else block
+        for number, block in enumerate(blocks)
+    ]
+
+
+def _named(it: Interaction) -> int | None:
+    found = _ABOUT.fullmatch(it.action.get("block_id") or "")
+    return int(found[1]) if found else None
+
+
 def _incident_for(it: Interaction, session: Session) -> db.IncidentRecord:
-    """Find the incident from the modal, or else from the channel. Check access."""
-    wanted = it.meta.get("incident")
+    """Find the incident from the modal, the message or the channel. Check access."""
+    wanted = it.meta.get("incident") or _named(it)
     if wanted is None:
         found = queries.incident_in(session, it.channel_id)
         if found is None:
@@ -237,7 +264,7 @@ def _admit(kind: str, body: dict[str, Any], level: Level, incident: bool):
         it.level = access.level_of(session, it.user_id)
         if it.level < level:
             raise Denied(_refusal(level, it.level))
-        if incident:
+        if incident or _named(it):
             it.incident = _incident_for(it, session)
     return it
 
@@ -258,6 +285,9 @@ def problem(error: Exception) -> str:
         return str(error)
     if isinstance(error, ValidationError):
         return explain(error)
+    if isinstance(error, Permanent):
+        logger.warning("Slack refused something", error=str(error))
+        return f"That did not work. {error}."
     logger.exception("a Slack interaction failed", error=error)
     return FAILED
 
@@ -403,7 +433,13 @@ def _unexpected(error):
     logger.exception("Slack sent something the bot could not handle", error=error)
 
 
-@app.action(re.compile(r"^(link\.|view_postmortem$|incident\.(join_meeting|clicked_))"))
+@app.action(
+    re.compile(
+        r"^(link\.|view_postmortem$|view_upstream_incident$"
+        r"|(jira|gitlab)\.view_issue$|(phare|statuspage)\.(open|view_incident)$"
+        r"|incident\.(join_meeting|clicked_|add_on_call_to_channel$))"
+    )
+)
 def _link(ack):
     """Slack reports clicks on links too. There is nothing to do."""
     ack()

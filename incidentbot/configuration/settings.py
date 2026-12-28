@@ -8,6 +8,7 @@ it is turned on. Choices owners make in the app live in the database instead, se
 
 import os
 import secrets
+from difflib import get_close_matches
 from pathlib import Path
 from typing import Any, Literal
 
@@ -138,6 +139,11 @@ class Settings(BaseSettings):
         "resolved": {"final": True},
     }
 
+    @property
+    def config_file(self) -> str | None:
+        file = Path(self.model_config["yaml_file"])
+        return str(file) if file.is_file() else None
+
     # ── In the environment ────────────────────────────────────────────────────
 
     # Signs widget links and sign-in state. Set it, or both stop working on restart.
@@ -228,4 +234,25 @@ class Settings(BaseSettings):
         )
 
 
+class UnknownSetting(Exception):
+    """The config file has something in it that means nothing."""
+
+
+def refuse_unknown(path: str | None = None) -> None:
+    """Ignoring a misspelled section would quietly run on the defaults."""
+    file = Path(path or os.getenv("CONFIG_FILE_PATH", "config.yaml"))
+    if not file.is_file():
+        return
+    known = {name for name in Settings.model_fields if name.islower()}
+    for name in yaml.safe_load(file.read_text()) or {}:
+        if name in known:
+            continue
+        near = get_close_matches(str(name), known, 1)
+        hint = f" Did you mean {near[0]}?" if near else ""
+        if str(name).isupper():
+            hint = " Secrets and connections go in the environment or .env."
+        raise UnknownSetting(f"{file} has an unknown setting: {name}.{hint}")
+
+
+refuse_unknown()
 settings = Settings()

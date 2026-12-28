@@ -18,7 +18,7 @@ from incidentbot.chat.message import (
     esc,
 )
 from incidentbot.chat.port import current
-from incidentbot.chat.subscriber import clock, local_time
+from incidentbot.chat.subscriber import clock, is_private, local_time
 from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
 from incidentbot.core import extensions, queries
@@ -437,6 +437,8 @@ def submit_details(it: Interaction) -> None:
     fields = dict(it.fields)
     if fields.get("service_id"):
         fields["service_id"] = int(fields["service_id"])
+    if it.incident.impact and not fields.get("impact"):
+        fields["impact"] = ""  # they emptied it
     it.run(c.UpdateDetails(incident_id=it.incident.id, **fields))
 
 
@@ -461,6 +463,12 @@ def leave(it: Interaction) -> None:
     )
     if not done.data["changed"]:
         it.reply(f"You are not *{title(role)}* for this incident.")
+
+
+@action("incident.remove_from_role", incident=True)
+def remove_from_role(it: Interaction) -> None:
+    user, _, role = it.value.partition(":")
+    it.run(c.RemoveRole(incident_id=it.incident.id, role=role, user_id=user))
 
 
 @action("incident.assign_role", incident=True)
@@ -508,7 +516,11 @@ def responders(it: Interaction) -> None:
                     f"leave_this_incident_as_{person.role}",
                 )
                 if mine
-                else None,
+                else Button(
+                    "Remove",
+                    "incident.remove_from_role",
+                    f"{person.user_id}:{person.role}",
+                ),
             )
         )
     it.reply(Message("Responders list.", parts))
@@ -581,7 +593,11 @@ def show_contacts(it: Interaction) -> None:
 
 @view("incident.release_contacts", incident=True)
 def submit_contacts(it: Interaction) -> None:
-    it.run(c.SetReleaseContacts(incident_id=it.incident.id, **it.fields))
+    known = it.incident.release_contacts or {}
+    # None means unchanged, so say which ones they emptied.
+    fields = {k: v or ("" if known.get(k) else None) for k, v in it.fields.items()}
+    if any(v is not None for v in fields.values()):
+        it.run(c.SetReleaseContacts(incident_id=it.incident.id, **fields))
 
 
 # ── Timeline ──────────────────────────────────────────────────────────────────
@@ -689,7 +705,8 @@ def show_events(it: Interaction) -> None:
             approved = (
                 f", approved by {esc(entry.approved_by)}" if entry.approved_by else ""
             )
-            body = clip(entry.text or entry.title or "no description", 1500)
+            # Slack limits a message as a whole too. Change shows all of it.
+            body = clip(entry.text or entry.title or "no description", 400)
             parts.append(
                 Text(
                     f"*{clock(queries.happened_at(entry))}*{by}{approved} "
@@ -791,20 +808,22 @@ def pin(it: Interaction) -> None:
 
 
 def _update_form(it: Interaction, draft: bool) -> None:
+    here = it.incident
     with it.session() as session:
-        found = queries.incidents(session, it.actor, open=True, limit=100).items
-    choices = [
-        (str(i.id), f"{i.slug.upper()}: {i.description}")
-        for i in found
-        if not (i.restricted or i.is_security_incident)
-    ]
+        if here is None:
+            here = queries.incident_in(session, it.channel_id)
+        if here and is_private(here):
+            raise Invalid(
+                "This incident is private, so updates are not sent to the digest "
+                "channel. Tell the people who need to know yourself."
+            )
+        found = queries.incidents(
+            session, it.actor, open=True, private=False, limit=100
+        ).items
+    choices = [(str(i.id), f"{i.slug.upper()}: {i.description}") for i in found]
     if not choices:
         it.reply("There are currently no open incidents to send an update about.")
         return
-    here = it.incident
-    if here is None:
-        with it.session() as session:
-            here = queries.incident_in(session, it.channel_id)
     it.open(
         forms.modal(
             "incident_update_modal",

@@ -176,7 +176,8 @@ def open_incident(ctx: Context, command: c.OpenIncident) -> dict[str, Any]:
         report.decided_by = (ctx.approver or ctx.actor).user_id
         report.decided_at = now()
         ctx.session.add(report)
-        ctx.log(f"Opened from a report by {report.reporter_name}")
+        # In full, because the description is short.
+        ctx.log(f"Opened from a report by {report.reporter_name}: {report.description}")
         # Not tied to the incident, so thanking someone never holds up its channel.
         emit(
             ctx.session,
@@ -267,11 +268,11 @@ def _check_details(ctx: Context, command: c.UpdateDetails) -> None:
 def update_details(ctx: Context, command: c.UpdateDetails) -> dict[str, Any]:
     _check_details(ctx, command)
     wanted = command.model_dump(exclude={"incident_id"}, exclude_none=True)
-    changed = [k for k, v in wanted.items() if getattr(ctx.incident, k) != v]
+    changed = [k for k, v in wanted.items() if (getattr(ctx.incident, k) or "") != v]
     if not changed:
         return {"changed": []}
     for name in changed:
-        setattr(ctx.incident, name, wanted[name])
+        setattr(ctx.incident, name, wanted[name] or None)
     ctx.touch()
     for name in changed:
         if name == "service_id":
@@ -279,7 +280,7 @@ def update_details(ctx: Context, command: c.UpdateDetails) -> dict[str, Any]:
                 f"The service was set to {_service(ctx.session, wanted[name]).name}"
             )
         else:
-            ctx.log(f"The incident {name} was updated to {wanted[name]}")
+            ctx.log(f"The incident {name} was updated to {wanted[name] or 'nothing'}")
     ctx.emit("incident.details_changed", {"fields": changed})
     return {"changed": changed}
 
@@ -378,7 +379,7 @@ def record_workaround(ctx: Context, command: c.RecordWorkaround) -> dict[str, An
 
 @validates(c.SetReleaseContacts)
 def _check_contacts(ctx: Context, command: c.SetReleaseContacts) -> None:
-    if not (command.logs or command.release or command.rollback):
+    if (command.logs, command.release, command.rollback) == (None, None, None):
         raise Invalid("Name at least one person.")
 
 
@@ -386,11 +387,12 @@ def _check_contacts(ctx: Context, command: c.SetReleaseContacts) -> None:
 def set_release_contacts(ctx: Context, command: c.SetReleaseContacts) -> dict[str, Any]:
     _check_contacts(ctx, command)
     contacts = command.model_dump(exclude={"incident_id"}, exclude_none=True)
-    ctx.incident.release_contacts = (ctx.incident.release_contacts or {}) | contacts
+    known = (ctx.incident.release_contacts or {}) | contacts
+    ctx.incident.release_contacts = {k: v for k, v in known.items() if v}
     ctx.touch()
     names = {"logs": "view logs", "release": "release", "rollback": "roll back"}
     for key, people in contacts.items():
-        ctx.log(f"Can {names[key]}: {people}")
+        ctx.log(f"Can {names[key]}: {people or 'nobody named'}")
     ctx.emit("incident.contacts_changed")
     return {"release_contacts": dict(ctx.incident.release_contacts)}
 

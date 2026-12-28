@@ -38,6 +38,16 @@
      "type": "section"
     },
     {
+     "accessory": {
+      "action_id": "incident.remove_from_role",
+      "text": {
+       "emoji": true,
+       "text": "Remove",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "U0BOB:scribe"
+     },
      "text": {
       "text": "> <@U0BOB> is currently *Scribe*",
       "type": "mrkdwn"

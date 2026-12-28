@@ -33,7 +33,7 @@ from incidentbot.slack.app import (
     notice,
     view,
 )
-from incidentbot.slack.client import client, error_code
+from incidentbot.slack.client import client, error_code, user_groups
 from incidentbot.slack.incidents import declare_view, incident_list
 from incidentbot.version import APP_VERSION
 
@@ -288,7 +288,7 @@ def _owner(session, chosen: preferences.Preferences) -> list[Part]:
 
 
 def _user_groups() -> list[tuple[str, str]]:
-    groups = client.usergroups_list().get("usergroups") or []
+    groups = user_groups()
     return [(g["id"], f"@{g['handle']} ({g['name']})") for g in groups]
 
 
@@ -424,9 +424,24 @@ def submit_settings(it: Interaction) -> None:
             raise Invalid(why, field=name)
     on = set(fields["switches"] or [])
     changes = {name: name in on for name, _ in _switches()}
-    changes |= {n: fields[n] for n in ("review_channel", "digest_channel")}
+    with it.session() as session:
+        before = preferences.load(session)
+    for name in ("review_channel", "digest_channel"):
+        old = getattr(before, name)
+        if fields[name] is None and old and _cannot_see(it.user_id, old):
+            continue  # Slack shows it empty to them, so they did not clear it
+        changes[name] = fields[name]
     it.run(c.ChangePreferences(changes=changes))
     it.afterwards(lambda: publish(it))
+
+
+def _cannot_see(user_id: str, channel_id: str) -> bool:
+    try:
+        return setup.unfit(
+            channel_id, private=True
+        ) is None and user_id not in directory.channel_members(channel_id)
+    except Exception:
+        return True
 
 
 # ── Services ──────────────────────────────────────────────────────────────────

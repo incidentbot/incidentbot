@@ -1,7 +1,5 @@
 """Puts the pieces together, and takes them apart again."""
 
-import sys
-
 from incidentbot import checks, jobs
 from incidentbot.addons import registry
 from incidentbot.chat.automations import Automations
@@ -10,6 +8,10 @@ from incidentbot.configuration.settings import settings
 from incidentbot.core import handlers, outbox
 from incidentbot.logging import logger
 from incidentbot.version import APP_VERSION
+
+
+class CannotStart(RuntimeError):
+    """What is wrong has been logged, with how to fix it."""
 
 
 def load() -> None:
@@ -33,7 +35,8 @@ def _stop_for(problems: list[checks.Problem]) -> None:
     for problem in problems:
         logger.fatal(problem.what, fix=problem.fix)
     if problems:
-        sys.exit(1)
+        # Not sys.exit: in the server's start-up thread, that would hang it.
+        raise CannotStart
 
 
 def _platform():
@@ -66,6 +69,7 @@ def start() -> None:
         platform=settings.platform,
         addons=sorted(registry.current().addons),
         timezone=settings.options.timezone,
+        config_file=settings.config_file or "none, using the defaults",
     )
 
 
