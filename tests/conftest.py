@@ -21,6 +21,10 @@ from sqlmodel import create_engine, SQLModel
 # Register all table metadata by importing the models package.
 import incidentbot.models.database  # noqa: F401
 
+# Loaded here with real settings, before any test file swaps settings for a mock.
+import incidentbot.core.queries  # noqa: E402, F401
+import incidentbot.core.service  # noqa: E402, F401
+
 
 def make_test_engine():
     """Return a fresh SQLite in-memory engine with all tables created."""

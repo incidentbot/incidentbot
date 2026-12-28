@@ -162,6 +162,14 @@ class Settings(BaseSettings):
     GITLAB_URL: str | None = None
     GITLAB_API_TOKEN: str | None = None
 
+    # Chat user IDs that always own the bot, separated by commas. For first setup
+    # and for recovery when an owner leaves.
+    OWNER_USER_IDS: str = ""
+
+    @property
+    def owner_user_ids(self) -> frozenset[str]:
+        return frozenset(i.strip() for i in self.OWNER_USER_IDS.split(",") if i.strip())
+
     API_KEY: str | None = None
     ENABLE_API_DOCS: bool = False
 

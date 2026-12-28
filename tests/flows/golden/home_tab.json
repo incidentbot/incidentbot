@@ -42,7 +42,7 @@
      },
      {
       "text": {
-       "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* _Open Since_ *<TIME>+00:00*",
+       "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* _Open Since_ *<TIME>*",
        "type": "mrkdwn"
       },
       "type": "section"
