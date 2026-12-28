@@ -4,13 +4,13 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": "INC-1",
       "type": "plain_text"
      },
      "type": "header"
     },
     {
-     "block_id": "digest_channel_description",
      "text": {
       "text": "Checkout is slow",
       "type": "mrkdwn"
@@ -21,15 +21,6 @@
      "type": "divider"
     },
     {
-     "block_id": "digest_channel_link",
-     "text": {
-      "text": ":slack: *Channel:* <#C0NEW003>",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_components_impact",
      "fields": [
       {
        "text": ":jigsaw: *Components:*\nCheckout API",
@@ -43,7 +34,6 @@
      "type": "section"
     },
     {
-     "block_id": "digest_channel_status_severity",
      "fields": [
       {
        "text": ":fire_extinguisher: *Status:*\nInvestigating",
@@ -57,18 +47,17 @@
      "type": "section"
     },
     {
-     "elements": [
-      {
-       "text": "This message is a current description of this incident sent at user request.",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "context"
+     "text": {
+      "text": "*Workaround:* Not known yet",
+      "type": "mrkdwn"
+     },
+     "type": "section"
     }
    ],
    "channel": "C0NEW003",
-   "text": "Describe incident."
+   "text": "INC-1: Checkout is slow",
+   "user": "U0ALICE"
   },
-  "method": "chat.postMessage"
+  "method": "chat.postEphemeral"
  }
 ]

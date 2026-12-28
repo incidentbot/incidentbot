@@ -1,0 +1,158 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "users": "U0BOB"
+  },
+  "method": "conversations.invite"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": ":bust_in_silhouette: Role Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "<@U0BOB> has joined this incident as *Scribe*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "<@U0BOB> has joined this incident as *Scribe*.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "text": "You have joined this incident as Scribe. The purpose of the Scribe is to maintain a timeline of key events during an incident, documenting actions, and keeping track of any follow-up items that will need to be addressed.\n\nMore information: https://response.pagerduty.com/training/scribe/",
+   "user": "U0BOB"
+  },
+  "method": "chat.postEphemeral"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udc65  Roles \u2014 INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_incident_commander",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_incident_commander"
+     },
+     "text": {
+      "text": "*Incident Commander*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_scribe",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_scribe"
+     },
+     "text": {
+      "text": "*Scribe*\n<@U0BOB>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.leave_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Leave Scribe",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "leave_this_incident_as_scribe"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_subject_matter_expert",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_subject_matter_expert"
+     },
+     "text": {
+      "text": "*Subject Matter Expert*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_communications_liaison",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_communications_liaison"
+     },
+     "text": {
+      "text": "*Communications Liaison*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "text": "Click *Join* to claim a role. *Leave* only applies to roles you currently hold.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Role assignments for this incident.",
+   "ts": "1700000000.000075"
+  },
+  "method": "chat.update"
+ }
+]

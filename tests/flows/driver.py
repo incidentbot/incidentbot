@@ -1,5 +1,6 @@
 """Drives the real Bolt app the way Slack does: commands, clicks and modals."""
 
+import json
 from concurrent.futures import Future
 from typing import Any
 
@@ -85,6 +86,7 @@ class Driver:
         self.app = app
         self.slack = slack
         self._sequence = 0
+        self._submissions = 0
         app.listener_runner.listener_executor = InlineExecutor()
 
     def _send(self, body: dict[str, Any]):
@@ -166,8 +168,18 @@ class Driver:
                 return call["args"]["view"]
         raise AssertionError("the bot did not open a modal")
 
-    def submit(self, view: dict, user: str, values: dict[str, Any], **extra):
-        """Fill in a modal the bot opened. Unknown fields fail the test."""
+    def submit(
+        self,
+        view: dict,
+        user: str,
+        values: dict[str, Any],
+        repeat: bool = False,
+        **extra,
+    ):
+        """
+        Fill in a modal the bot opened. Unknown fields fail the test. ``repeat`` sends
+        it as Slack does when it did not hear back.
+        """
         inputs = blocks_with_inputs(view["blocks"])
         unknown = set(values) - set(inputs)
         assert not unknown, f"the modal has no field {sorted(unknown)}"
@@ -182,19 +194,35 @@ class Driver:
                 continue
             state.setdefault(block_id, {})[action_id] = element_state(element, value)
 
+        self._submissions += not repeat
         return self._send(
             self._envelope(
                 user,
                 type="view_submission",
                 view=view
                 | {
-                    "id": f"V-submit-{self._sequence}",
+                    "id": f"V-submit-{self._submissions}",
                     "team_id": "T0EXAMPLE",
                     "hash": "h",
                     "state": {"values": state},
                 },
             )
             | extra
+        )
+
+    def submit_raw(self, callback_id: str, user: str, meta: dict[str, Any]):
+        """A submission that nobody was shown a form for, as a forger would send."""
+        view = {
+            "type": "modal",
+            "callback_id": callback_id,
+            "private_metadata": json.dumps(meta),
+            "blocks": [],
+        }
+        return self.submit(view, user, {})
+
+    def shortcut(self, callback_id: str, user: str):
+        return self._send(
+            self._envelope(user, type="shortcut", callback_id=callback_id)
         )
 
     def event(self, event: dict[str, Any], **extra):

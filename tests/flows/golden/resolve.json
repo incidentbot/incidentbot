@@ -4,46 +4,13 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": "INC-1 [Resolved] :tada:",
       "type": "plain_text"
      },
      "type": "header"
     },
     {
-     "block_id": "digest_channel_description",
-     "text": {
-      "text": "Checkout is slow",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    },
-    {
-     "block_id": "digest_channel_link",
-     "text": {
-      "text": ":slack: *Channel:* <#C0NEW003>",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_components_impact",
-     "fields": [
-      {
-       "text": ":jigsaw: *Components:*\nCheckout API",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_status_severity",
      "fields": [
       {
        "text": ":fire_extinguisher: *Status:*\nResolved :white_check_mark:",
@@ -57,20 +24,38 @@
      "type": "section"
     },
     {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      }
+     ],
+     "type": "actions"
+    },
+    {
      "type": "divider"
     }
    ],
    "channel": "C0DIGEST",
-   "text": "The digest message has been updated.",
+   "text": "A new incident has been declared!",
    "ts": "1700000000.000004"
   },
   "method": "chat.update"
- },
- {
-  "args": {
-   "channel": "C0NEW003"
-  },
-  "method": "conversations.info"
  },
  {
   "args": {
@@ -84,6 +69,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":fire_extinguisher: Status Update",
       "type": "plain_text"
      },
@@ -98,7 +84,8 @@
     }
    ],
    "channel": "C0NEW003",
-   "text": "The incident status has been changed to resolved."
+   "text": "The incident status has been changed to resolved.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  },
@@ -107,6 +94,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":white_check_mark: Incident Resolved",
       "type": "plain_text"
      },
@@ -127,12 +115,12 @@
      "type": "section"
     },
     {
-     "block_id": "resolution_postmortem_buttons",
      "elements": [
       {
        "action_id": "incident.generate_postmortem",
        "style": "primary",
        "text": {
+        "emoji": true,
         "text": "Generate Postmortem",
         "type": "plain_text"
        },
@@ -142,12 +130,12 @@
      "type": "actions"
     },
     {
-     "block_id": "resolution_buttons",
      "elements": [
       {
        "action_id": "incident.export_chat_logs",
        "style": "primary",
        "text": {
+        "emoji": true,
         "text": "Export Chat Logs",
         "type": "plain_text"
        },
@@ -155,8 +143,31 @@
       },
       {
        "action_id": "incident.archive_incident_channel",
+       "confirm": {
+        "confirm": {
+         "emoji": true,
+         "text": "Archive",
+         "type": "plain_text"
+        },
+        "deny": {
+         "emoji": true,
+         "text": "Cancel",
+         "type": "plain_text"
+        },
+        "style": "danger",
+        "text": {
+         "text": "This will archive the incident channel. Make sure the incident is resolved and a postmortem has been created if needed.",
+         "type": "mrkdwn"
+        },
+        "title": {
+         "emoji": true,
+         "text": "Archive this channel?",
+         "type": "plain_text"
+        }
+       },
        "style": "danger",
        "text": {
+        "emoji": true,
         "text": "Archive Channel",
         "type": "plain_text"
        },
@@ -167,7 +178,8 @@
     }
    ],
    "channel": "C0NEW003",
-   "text": "The incident has been resolved."
+   "text": "The incident has been resolved.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

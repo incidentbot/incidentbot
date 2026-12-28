@@ -4,6 +4,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":fire: Responders for INC-1",
       "type": "plain_text"
      },
@@ -20,26 +21,21 @@
      "type": "section"
     },
     {
+     "accessory": {
+      "action_id": "incident.leave_this_incident",
+      "text": {
+       "emoji": true,
+       "text": "Leave",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "leave_this_incident_as_incident_commander"
+     },
      "text": {
       "text": "> <@U0ALICE> is currently *Incident Commander*",
       "type": "mrkdwn"
      },
      "type": "section"
-    },
-    {
-     "elements": [
-      {
-       "action_id": "incident.leave_this_incident",
-       "text": {
-        "emoji": true,
-        "text": "Leave",
-        "type": "plain_text"
-       },
-       "type": "button",
-       "value": "leave_this_incident_as_incident_commander"
-      }
-     ],
-     "type": "actions"
     },
     {
      "text": {

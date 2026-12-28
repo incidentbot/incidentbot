@@ -21,8 +21,16 @@
          "text": "Declare Incident",
          "type": "plain_text"
         },
-        "type": "button",
-        "value": "show_declare_incident_modal"
+        "type": "button"
+       },
+       {
+        "action_id": "report.form",
+        "text": {
+         "emoji": true,
+         "text": "Report a Problem",
+         "type": "plain_text"
+        },
+        "type": "button"
        }
       ],
       "type": "actions"
@@ -32,7 +40,8 @@
      },
      {
       "text": {
-       "text": ":fire: Incidents",
+       "emoji": true,
+       "text": ":fire: Open incidents",
        "type": "plain_text"
       },
       "type": "header"
@@ -41,20 +50,21 @@
       "type": "divider"
      },
      {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      },
       "text": {
-       "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* _Open Since_ *<TIME>*",
+       "text": "*INC-1* Checkout is slow\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW003>",
        "type": "mrkdwn"
       },
       "type": "section"
-     },
-     {
-      "elements": [
-       {
-        "text": "This list is truncated to the last 5 most recent incidents.",
-        "type": "mrkdwn"
-       }
-      ],
-      "type": "context"
      },
      {
       "elements": [

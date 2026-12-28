@@ -4,6 +4,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":incoming_envelope: Incident Update",
       "type": "plain_text"
      },
@@ -16,7 +17,7 @@
        "type": "mrkdwn"
       },
       {
-       "text": "*Posted At:*\n <TIME>",
+       "text": "*Posted At:*\n <TIME> UTC",
        "type": "mrkdwn"
       },
       {
@@ -48,7 +49,8 @@
     }
    ],
    "channel": "C0DIGEST",
-   "text": "Incident update for incident <#C0NEW003>: We found the cause."
+   "text": "Incident update for <#C0NEW003>: We found the cause.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

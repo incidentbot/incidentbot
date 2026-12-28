@@ -1,0 +1,133 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-61",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "description",
+      "element": {
+       "action_id": "description",
+       "max_length": 3000,
+       "multiline": true,
+       "placeholder": {
+        "emoji": true,
+        "text": "What did you see, and when did it start?",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What is wrong?",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "impact",
+      "element": {
+       "action_id": "impact",
+       "max_length": 1000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Who does it affect, and how badly?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     }
+    ],
+    "callback_id": "report.form",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "submit": {
+     "emoji": true,
+     "text": "Send report",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Report a problem",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ },
+ {
+  "args": {
+   "channel": "C0REVIEW"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udce3 Report #1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "Invoices show &lt;the wrong&gt; total",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Reported by <@U0CAROL>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "report.open_incident",
+       "style": "danger",
+       "text": {
+        "emoji": true,
+        "text": "Open Incident",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      },
+      {
+       "action_id": "report.close",
+       "text": {
+        "emoji": true,
+        "text": "Close with a Reply",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0REVIEW",
+   "text": "New report from <@U0CAROL>",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

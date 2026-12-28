@@ -2,7 +2,8 @@
  {
   "args": {
    "channel": "C0GENERAL",
-   "text": "pong"
+   "text": "pong",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

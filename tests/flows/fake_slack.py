@@ -12,7 +12,11 @@ USERS = {
     "U0OWNER": {"name": "olive", "real_name": "Olive Owner", "is_owner": True},
     "U0ALICE": {"name": "alice", "real_name": "Alice Ash"},
     "U0BOB": {"name": "bob", "real_name": "Bob Birch"},
+    "U0CAROL": {"name": "carol", "real_name": "Carol Cole"},
     "U0GUEST": {"name": "gail", "real_name": "Gail Guest", "is_restricted": True},
+    "U0EXT": {"name": "ed", "real_name": "Ed External", "team_id": "T0OTHER"},
+    "U0GONE": {"name": "gus", "real_name": "Gus Gone", "deleted": True},
+    "U0BOT": {"name": "incidentbot", "real_name": "Incident Bot", "is_bot": True},
 }
 
 
@@ -25,17 +29,20 @@ class FakeSlack:
         self.channels: dict[str, dict[str, Any]] = {
             "C0DIGEST": self._channel("C0DIGEST", "incidents"),
             "C0GENERAL": self._channel("C0GENERAL", "general"),
+            "C0REVIEW": self._channel("C0REVIEW", "incident-review", True, ["U0BOT"]),
         }
         self._counter = 0
 
     @staticmethod
-    def _channel(id: str, name: str, private: bool = False) -> dict[str, Any]:
+    def _channel(
+        id: str, name: str, private: bool = False, members: list[str] | None = None
+    ) -> dict[str, Any]:
         return {
             "id": id,
             "name": name,
             "is_private": private,
             "topic": {"value": ""},
-            "members": [],
+            "members": members or [],
             "messages": [],
         }
 
@@ -108,7 +115,10 @@ class FakeSlack:
     def conversations_create(self, args):
         id = f"C0NEW{self.next_id():03d}"
         self.channels[id] = self._channel(
-            id, args["name"], str(args.get("is_private")).lower() in {"true", "1"}
+            id,
+            args["name"],
+            str(args.get("is_private")).lower() in {"true", "1"},
+            ["U0BOT"],
         )
         return {"channel": self._public(self.channels[id])}
 
@@ -132,6 +142,9 @@ class FakeSlack:
 
     def conversations_open(self, args):
         return {"channel": {"id": f"D0{args['users']}"}}
+
+    def conversations_join(self, args):
+        self.channels[args["channel"]]["members"].append("U0BOT")
 
     def conversations_rename(self, args):
         self.channels[args["channel"]]["name"] = args["name"]
@@ -185,7 +198,8 @@ class FakeSlack:
 
     @staticmethod
     def _public(channel: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in channel.items() if k not in {"members", "messages"}}
+        shown = {k: v for k, v in channel.items() if k not in {"members", "messages"}}
+        return shown | {"is_member": "U0BOT" in channel["members"]}
 
     # ── What tests ask about ──────────────────────────────────────────────────
 

@@ -1,0 +1,207 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udcdd Test client for <@U0ALICE> wants to post an update on *INC-5*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Message:* Cards work again.\n*Confirmed:* The key was replaced",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Why:* The error rate is zero",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "proposal.approve",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Approve",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1:"
+      },
+      {
+       "action_id": "proposal.edit",
+       "text": {
+        "emoji": true,
+        "text": "Edit",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      },
+      {
+       "action_id": "proposal.discard",
+       "text": {
+        "emoji": true,
+        "text": "Discard",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Test client for <@U0ALICE> wants to post an update on *INC-5*",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": ":incoming_envelope: Incident Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": "*Incident:*\n :slack: <#C0NEW069>",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Posted At:*\n <TIME> UTC",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Sent By:*\n Test client for <@U0ALICE>, approved by <@U0ALICE>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Current Status*\n Cards work again.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*What we know*\n The key was replaced",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "This update was provided by the incident management team in response to an ongoing incident.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "Incident update for <#C0NEW069>: Cards work again.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udcdd Test client for <@U0ALICE> wants to post an update on *INC-5*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Message:* Cards work again.\n*Confirmed:* The key was replaced",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Why:* The error rate is zero",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Approved by <@U0ALICE>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Test client for <@U0ALICE> wants to post an update on *INC-5*",
+   "ts": "1700000000.000087"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udcdd Test client for <@U0ALICE> wants to post an update on *INC-5*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Message:* Cards work again.\n*Confirmed:* The key was replaced",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Why:* The error rate is zero",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Approved by <@U0ALICE>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Test client for <@U0ALICE> wants to post an update on *INC-5*",
+   "ts": "1700000000.000001"
+  },
+  "method": "chat.update"
+ }
+]

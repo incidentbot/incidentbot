@@ -1,0 +1,397 @@
+[
+ {
+  "args": {
+   "is_private": true,
+   "name": "inc-5-cards-declined"
+  },
+  "method": "conversations.create"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "limit": 1000
+  },
+  "method": "conversations.members"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "users": "U0ALICE"
+  },
+  "method": "conversations.invite"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nInvestigating",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV4",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "5"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "A new incident has been declared!",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "topic": "Severity: SEV4 | Status: Investigating"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "type": "divider"
+    },
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "Cards declined",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nPayments",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nNone",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Service:* Checkout\n*Workaround:* Not known yet\n*Can view logs:* Bob\n*Can release:* Alice, Bob\n*Can roll back:* Alice",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.edit_details",
+       "text": {
+        "emoji": true,
+        "text": "Edit Details",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "5"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Incident details have been posted to an incident channel.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udcc7 Checkout",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "*Contacts:* The payments team\n*Can view logs:* Bob\n*Can release:* Alice, Bob\n*Can roll back:* Alice\n*Known workarounds:* Orders can be taken by phone",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "What we know about Checkout",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "*Is there a workaround?* People may be able to carry on right now.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.workaround",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Record a workaround",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.no_workaround",
+       "text": {
+        "emoji": true,
+        "text": "There is none",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Two questions to settle first.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "A new incident is active. *Claim a role* to coordinate the response.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_this_incident_incident_commander",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Incident Commander",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_incident_commander"
+      },
+      {
+       "action_id": "incident.join_this_incident_scribe",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Scribe",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_scribe"
+      },
+      {
+       "action_id": "incident.join_this_incident_subject_matter_expert",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Subject Matter Expert",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_subject_matter_expert"
+      },
+      {
+       "action_id": "incident.join_this_incident_communications_liaison",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Communications Liaison",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_communications_liaison"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.get_help_for_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udedf Get Help",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Welcome to this incident channel.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udc65  Roles \u2014 INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_incident_commander",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_incident_commander"
+     },
+     "text": {
+      "text": "*Incident Commander*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_scribe",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_scribe"
+     },
+     "text": {
+      "text": "*Scribe*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_subject_matter_expert",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_subject_matter_expert"
+     },
+     "text": {
+      "text": "*Subject Matter Expert*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_communications_liaison",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_communications_liaison"
+     },
+     "text": {
+      "text": "*Communications Liaison*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "text": "Click *Join* to claim a role. *Leave* only applies to roles you currently hold.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Role assignments for this incident.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

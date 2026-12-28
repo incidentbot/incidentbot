@@ -2,7 +2,8 @@
  {
   "args": {
    "channel": "C0NEW003",
-   "text": ":white_check_mark: Got it. I won't send any more reminders for this incident."
+   "text": ":white_check_mark: Got it. I've stopped this reminder.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  },

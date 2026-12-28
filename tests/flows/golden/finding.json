@@ -1,0 +1,36 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "> *<TIME> UTC* Finding (confirmed): The bank rejects our key\n_Added by Alice Ash_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Finding added: The bank rejects our key",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "> *<TIME> UTC* Finding (suspected): It may have expired\n_Added by Alice Ash_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Finding added: It may have expired",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

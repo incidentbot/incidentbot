@@ -4,46 +4,13 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": "INC-1",
       "type": "plain_text"
      },
      "type": "header"
     },
     {
-     "block_id": "digest_channel_description",
-     "text": {
-      "text": "Checkout is slow",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    },
-    {
-     "block_id": "digest_channel_link",
-     "text": {
-      "text": ":slack: *Channel:* <#C0NEW003>",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_components_impact",
-     "fields": [
-      {
-       "text": ":jigsaw: *Components:*\nCheckout API",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_status_severity",
      "fields": [
       {
        "text": ":fire_extinguisher: *Status:*\nInvestigating",
@@ -57,11 +24,35 @@
      "type": "section"
     },
     {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      }
+     ],
+     "type": "actions"
+    },
+    {
      "type": "divider"
     }
    ],
    "channel": "C0DIGEST",
-   "text": "Digest message has been updated.",
+   "text": "A new incident has been declared!",
    "ts": "1700000000.000004"
   },
   "method": "chat.update"
@@ -71,6 +62,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":rotating_light: Severity Update",
       "type": "plain_text"
      },
@@ -85,15 +77,10 @@
     }
    ],
    "channel": "C0NEW003",
-   "text": "The incident severity has been changed to sev1."
+   "text": "The incident severity has been changed to sev1.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
- },
- {
-  "args": {
-   "channel": "C0NEW003"
-  },
-  "method": "conversations.info"
  },
  {
   "args": {

@@ -11,8 +11,7 @@
         "text": "Describe",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "describe_this_incident"
+       "type": "button"
       },
       {
        "action_id": "incident.set_this_severity_modal",
@@ -21,8 +20,7 @@
         "text": "Set Severity",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "this_incident_set_severity_modal"
+       "type": "button"
       },
       {
        "action_id": "incident.set_this_status_modal",
@@ -31,8 +29,7 @@
         "text": "Set Status",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "this_incident_set_this_status_modal"
+       "type": "button"
       },
       {
        "action_id": "incident.view_responders",
@@ -41,8 +38,66 @@
         "text": "Responders",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "this_incident_view_responders"
+       "type": "button"
+      },
+      {
+       "action_id": "incident.assign_role",
+       "text": {
+        "emoji": true,
+        "text": "Assign Role",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.workaround",
+       "text": {
+        "emoji": true,
+        "text": "Record Workaround",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.add_finding",
+       "text": {
+        "emoji": true,
+        "text": "Add Finding",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.release_contacts",
+       "text": {
+        "emoji": true,
+        "text": "Release Contacts",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident_update_modal",
+       "text": {
+        "emoji": true,
+        "text": "Send Update",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.set_reminder",
+       "text": {
+        "emoji": true,
+        "text": "Set Reminder",
+        "type": "plain_text"
+       },
+       "type": "button"
       }
      ],
      "type": "actions"
@@ -56,8 +111,7 @@
         "text": "Events",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "view_incident_events"
+       "type": "button"
       },
       {
        "action_id": "incident.sync_or_create_postmortem",
@@ -66,24 +120,13 @@
         "text": "Postmortem",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "sync_or_create_postmortem"
+       "type": "button"
       },
       {
        "action_id": "incident.get_help_for_this_incident",
        "text": {
         "emoji": true,
         "text": "Get Help",
-        "type": "plain_text"
-       },
-       "type": "button",
-       "value": "get_help_for_this_incident"
-      },
-      {
-       "action_id": "pager",
-       "text": {
-        "emoji": true,
-        "text": "Page On-call",
         "type": "plain_text"
        },
        "type": "button"
@@ -100,10 +143,12 @@
        "action_id": "incident.archive_incident_channel",
        "confirm": {
         "confirm": {
+         "emoji": true,
          "text": "Archive",
          "type": "plain_text"
         },
         "deny": {
+         "emoji": true,
          "text": "Cancel",
          "type": "plain_text"
         },
@@ -113,6 +158,7 @@
          "type": "mrkdwn"
         },
         "title": {
+         "emoji": true,
          "text": "Archive this channel?",
          "type": "plain_text"
         }
@@ -123,8 +169,7 @@
         "text": "Archive Channel",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "archive_incident_channel"
+       "type": "button"
       }
      ],
      "type": "actions"

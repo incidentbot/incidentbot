@@ -1,9 +1,16 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # incidentbot — sample configuration
 #
-# Copy this file to config.yaml and adjust as needed.
-# Values shown are defaults unless a comment says otherwise.
-# All sections are optional — omitting a section uses the built-in defaults.
+# The bot runs without this file. Copy it to config.yaml to change its wording, roles,
+# severities, reminders or automations, or to turn on add-ons. Every section is
+# optional, and the values shown are the defaults unless a comment says otherwise.
+#
+# Not in here:
+# - Secrets, which come from the environment. See .env.sample.
+# - Who has access, the review channel, and what is turned on (API, MCP, webhooks).
+#   Owners choose those in the bot's App Home in Slack.
+#
+# Coming from v2? Run: python -m incidentbot convert-config config.yaml
 # ──────────────────────────────────────────────────────────────────────────────
 
 # ── Platform ──────────────────────────────────────────────────────────────────
@@ -11,17 +18,11 @@
 # Which chat platform to connect to. Valid values: slack, matrix
 platform: slack
 
-# ── API ───────────────────────────────────────────────────────────────────────
-
-# Enables the lightweight API that serves the optional web UI and incident
-# status widgets. Only needed if you are running the web interface.
-api:
-  enabled: false
-
 # ── Digest Channel ────────────────────────────────────────────────────────────
 
-# Channel where incident summaries and updates are posted.
-# Use the channel name without the # prefix.
+# Channel where incidents are announced and updates are posted, by name without the #
+# or by ID. An owner can choose another in App Home. In a public channel, posts leave out
+# the details unless an owner allows them.
 digest_channel: incidents
 
 # ── Slash Command ─────────────────────────────────────────────────────────────
@@ -67,7 +68,7 @@ options:
   channel_name_use_date_prefix: false
 
   # A static meeting URL to attach to every incident.
-  # Leave unset when using the Zoom integration (meetings are created automatically).
+  # Leave unset when using the zoom add-on, which creates one for each incident.
   # meeting_link: https://meet.example.com/oncall
 
   # Pin the meeting link inside the incident channel when the incident is opened.
@@ -77,23 +78,12 @@ options:
   # Keep this low — Slack limits the number of blocks in a single view.
   show_most_recent_incidents_app_home_limit: 5
 
-  # Number of items per page in paginated Slack list views.
-  slack_items_pagination_per_page: 5
-
   # Application timezone. Used for scheduling and all displayed timestamps.
   timezone: UTC
 
-  # If true, status updates are posted directly to the digest channel.
-  # If false (default), updates are threaded under the original incident message.
+  # Post updates in a thread under the incident's announcement, instead of directly in
+  # the digest channel.
   updates_in_threads: false
-
-  # If true, include private channels the bot is a member of when looking up
-  # channels such as the digest channel. Requires the groups:read bot scope.
-  # include_private_channels: false
-
-  # User-agents to suppress from API access logs (e.g. to silence health probes).
-  # skip_logs_for_user_agent:
-  #   - kube-probe
 
 # ── Roles ─────────────────────────────────────────────────────────────────────
 
@@ -152,17 +142,6 @@ options:
 #     # Statuses excluded from the aging check.
 #     # ignore_statuses:
 #     #   - monitoring
-#
-#   update_slack_cache:
-#     enabled: true
-#     # How often (in minutes) to refresh the local copy of Slack channels and users.
-#     interval_minutes: 15
-#
-#   update_pagerduty_oc_data:
-#     enabled: true
-#     # How often (in minutes) to refresh on-call schedule data from PagerDuty.
-#     # Only active when the PagerDuty integration is enabled.
-#     interval_minutes: 30
 
 # ── Reminders ─────────────────────────────────────────────────────────────────
 
@@ -232,8 +211,8 @@ reminders:
 # Action types:
 #   invite_group    — invite a Slack user group into the incident channel
 #     name: slack-group-handle
-#   page_pagerduty  — trigger a PagerDuty escalation (requires PD integration)
-#     escalation_policy: POLICY_ID
+#   page_pagerduty  — page an escalation policy (needs the pagerduty add-on)
+#     escalation_policy: PXXXXXX  # its ID or name
 #     priority: high  # low (default) | high
 #   post_message    — post a plain-text message to the incident channel
 #     message: "Some message text."
@@ -291,98 +270,84 @@ automations: []
 #       - type: post_message
 #         message: "Incident resolved. Please open a postmortem within 48 hours."
 
-# ── Integrations ──────────────────────────────────────────────────────────────
+# ── Add-ons ───────────────────────────────────────────────────────────────────
 
-# integrations:
+# Each add-on loads only when enabled. See docs/addons.md for what each one does, the
+# environment variables it needs, and how to write your own.
+#
+# `python -m incidentbot check` tries the connection of every add-on that is on.
 
-  # ── Zoom ──────────────────────────────────────────────────────────────────
-  # Creates a Zoom meeting when an incident is opened; failures leave no meeting link.
-  # Requires env vars: ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET
-  #
-  # zoom:
-  #   enabled: true
-  #   auto_creating_meeting: true
+addons: {}
 
-  # ── PagerDuty ─────────────────────────────────────────────────────────────
-  # Enables on-call lookup and manual/automatic paging from incident channels.
-  # Requires env vars: PAGERDUTY_API_TOKEN, PAGERDUTY_API_USERNAME
-  #
-  # pagerduty:
-  #   enabled: true
-
-  # ── Atlassian ─────────────────────────────────────────────────────────────
-
-  # atlassian:
-
-    # Confluence Cloud — create a postmortem page using a storage-format template
-    # Template !ib-inject-duration uses total hours, e.g. 49h15m for a multi-day incident.
-    # Scoped credentials need read:space:confluence, read:page:confluence, write:page:confluence.
-    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
-    #
-    # confluence:
-    #   enabled: true
-    #   auto_create_postmortem: true
-    #   space: ENG           # Confluence space key
-    #   parent: Postmortems  # Title of the parent page under which to create pages
-    #   template_id: 12345   # Numeric ID of the Confluence postmortem template page
-
-    # Jira — automatically create and sync issues for each incident
-    # Requires ATLASSIAN_API_URL and an authentication method from .env.sample.
-    #
-    # jira:
-    #   enabled: true
-    #   auto_create_issue: true
-    #   auto_create_issue_type: Bug  # optional; defaults to issue_types[0]
-    #   project: OPS
-    #   issue_types: [Bug, Task, Incident]
-    #   labels: [incident]           # optional labels applied to created issues
-    #   priorities: [High, Medium, Low]  # optional; surfaced in the Jira modal
-    #   status_mapping:              # maps incident statuses → Jira statuses
-    #     - investigating: In Progress
-    #     - identified: In Progress
-    #     - monitoring: In Review
-    #     - resolved: Done
-
-    # Statuspage (Atlassian) — manage a status page from incident channels
-    # Requires env vars: STATUSPAGE_API_KEY, STATUSPAGE_PAGE_ID
-    #
-    # statuspage:
-    #   enabled: true
-    #   url: https://status.example.com
-    #   permissions:              # optional: restrict access to these Slack groups
-    #     groups: [sre, leadership]
-
-  # ── GitLab ────────────────────────────────────────────────────────────────
-  # Automatically create GitLab incidents or issues and sync status/severity.
-  # Requires env vars: GITLAB_URL, GITLAB_API_TOKEN
-  #
-  # gitlab:
-  #   enabled: true
-  #   project_id: 42
-  #   issue_type: incident      # incident | issue
-  #   auto_create_incident: true
-  #   auto_create_postmortem: false
-  #   incident_confidential: false
-  #   labels: [incident]        # optional labels applied to created issues
-  #   security_labels: [security]  # optional; applied only to confidential incidents
-  #   priorities: [high, medium, low]  # optional; surfaced in the GitLab modal
-  #   label_template: null      # optional Jinja2 template for dynamic label generation
-  #   status_mapping:           # maps incident statuses → GitLab label values
-  #     - investigating: "status::investigating"
-  #     - identified: "status::identified"
-  #     - monitoring: "status::monitoring"
-  #     - resolved: "status::resolved"
-  #   severity_mapping:         # maps severities → GitLab severity values
-  #     - sev1: critical
-  #     - sev2: high
-  #     - sev3: medium
-  #     - sev4: low
-
-  # ── Phare ─────────────────────────────────────────────────────────────────
-  # Manage a Phare status page from incident channels.
-  # Requires env vars: PHARE_API_KEY, PHARE_PROJECT_ID
-  #
-  # phare:
-  #   enabled: true
-  #   permissions:              # optional: restrict access to these Slack groups
-  #     groups: [sre]
+# Examples:
+#
+# addons:
+#   confluence:
+#     enabled: true
+#     space: ENG                       # space key
+#     parent: Postmortems              # title of the page to put them under
+#     template_id: 12345
+#     auto_create_postmortem: true     # when an incident is resolved
+#     include_private_incidents: false # also for private and security incidents
+#
+#   context_lookup:                    # an owner also has to turn this on
+#     enabled: true
+#     type: mcp                        # or http
+#     url: https://knowledge.example.com/mcp
+#     tool: search                     # the MCP tool to call
+#
+#   gitlab:
+#     enabled: true
+#     project_id: 42
+#     issue_type: incident             # or issue
+#     auto_create_incident: true
+#     auto_create_postmortem: false    # as a note on the issue
+#     include_private_incidents: false # as confidential issues
+#     labels: [incident]
+#     security_labels: [security]
+#     status_mapping:
+#       - incident_status: investigating
+#         gitlab_labels: ["status::investigating"]
+#       - incident_status: resolved
+#         gitlab_labels: ["status::resolved"]
+#         gitlab_status: close         # or reopen
+#     severity_mapping:
+#       - incident_severity: sev1
+#         gitlab_severity: CRITICAL    # HIGH, MEDIUM, LOW or UNKNOWN
+#
+#   jira:
+#     enabled: true
+#     project: OPS
+#     auto_create_issue: true
+#     auto_create_issue_type: Bug      # defaults to the first of issue_types
+#     include_private_incidents: false
+#     issue_types: [Bug, Task]
+#     priorities: [High, Medium, Low]  # leave out if the project has none
+#     labels: [incident]
+#     status_mapping:
+#       - incident_status: resolved
+#         jira_status: Done
+#
+#   pagerduty:
+#     enabled: true
+#     auto_page_policies: [PXXXXXX]    # paged for every new incident, by ID or name
+#     permissions:
+#       groups: [sre]                  # only these Slack groups may page
+#
+#   phare:
+#     enabled: true
+#
+#   statuspage:
+#     enabled: true
+#     url: https://status.example.com
+#
+#   webhooks:                          # an owner also has to turn this on
+#     enabled: true
+#     endpoints:
+#       - name: archive
+#         url: https://hooks.example.com/incidents
+#         secret_env: WEBHOOK_SECRET
+#         events: [incident.opened, incident.status_changed]  # leave out for all
+#
+#   zoom:
+#     enabled: true

@@ -1,0 +1,723 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-67",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "description",
+      "element": {
+       "action_id": "description",
+       "initial_value": "I cannot log in",
+       "max_length": 200,
+       "multiline": false,
+       "placeholder": {
+        "emoji": true,
+        "text": "A brief description of the problem.",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Description",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "components",
+      "element": {
+       "action_id": "components",
+       "max_length": 200,
+       "multiline": false,
+       "placeholder": {
+        "emoji": true,
+        "text": "Components impacted by the problem. (comma-separated)",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Components",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "impact",
+      "element": {
+       "action_id": "impact",
+       "max_length": 1000,
+       "multiline": true,
+       "placeholder": {
+        "emoji": true,
+        "text": "Any known impact the problem is causing for users.",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Impact",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "severity",
+      "element": {
+       "action_id": "severity",
+       "initial_option": {
+        "text": {
+         "emoji": true,
+         "text": "SEV4: an ongoing investigation. This incident has not been promoted to SEV\u2026",
+         "type": "plain_text"
+        },
+        "value": "sev4"
+       },
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV1: a critical production scenario that impacts most or all users with a\u2026",
+          "type": "plain_text"
+         },
+         "value": "sev1"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV2: a significant production degradation scenario impacting a large port\u2026",
+          "type": "plain_text"
+         },
+         "value": "sev2"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV3: a minor production scenario that may or may not result in degradatio\u2026",
+          "type": "plain_text"
+         },
+         "value": "sev3"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV4: an ongoing investigation. This incident has not been promoted to SEV\u2026",
+          "type": "plain_text"
+         },
+         "value": "sev4"
+        }
+       ],
+       "type": "static_select"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Severity",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "workaround_status",
+      "element": {
+       "action_id": "workaround_status",
+       "initial_option": {
+        "text": {
+         "emoji": true,
+         "text": "Not known yet",
+         "type": "plain_text"
+        },
+        "value": "unknown"
+       },
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Not known yet",
+          "type": "plain_text"
+         },
+         "value": "unknown"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Yes, described below",
+          "type": "plain_text"
+         },
+         "value": "available"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "No",
+          "type": "plain_text"
+         },
+         "value": "none"
+        }
+       ],
+       "type": "static_select"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Is there a workaround?",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "workaround",
+      "element": {
+       "action_id": "workaround",
+       "max_length": 2000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Workaround",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "service_id",
+      "element": {
+       "action_id": "service_id",
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Checkout",
+          "type": "plain_text"
+         },
+         "value": "1"
+        }
+       ],
+       "type": "static_select"
+      },
+      "hint": {
+       "emoji": true,
+       "text": "Fills in who can view logs, release and roll back.",
+       "type": "plain_text"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Service or customer",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "options",
+      "element": {
+       "action_id": "options",
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "This is a security incident",
+          "type": "plain_text"
+         },
+         "value": "is_security_incident"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Only show it to people in its channel",
+          "type": "plain_text"
+         },
+         "value": "restricted"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Create an additional comms channel",
+          "type": "plain_text"
+         },
+         "value": "additional_comms_channel"
+        }
+       ],
+       "type": "checkboxes"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Options",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     }
+    ],
+    "callback_id": "declare_incident_modal",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{\"report\": 2}",
+    "submit": {
+     "emoji": true,
+     "text": "Start",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Declare Incident",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udce3 Report #2",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "I cannot log in",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Reported by <@U0CAROL>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "text": {
+      "text": ":white_check_mark: <@U0ALICE> opened *INC-4* from this.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0REVIEW",
+   "text": "New report from <@U0CAROL>",
+   "ts": "1700000000.000059"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "U0CAROL",
+   "text": "Thank you for your report. The team is working on it.\n>I cannot log in",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "is_private": true,
+   "name": "inc-4-i-cannot-log-in"
+  },
+  "method": "conversations.create"
+ },
+ {
+  "args": {
+   "channel": "C0NEW062",
+   "limit": 1000
+  },
+  "method": "conversations.members"
+ },
+ {
+  "args": {
+   "channel": "C0NEW062",
+   "users": "U0ALICE"
+  },
+  "method": "conversations.invite"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-4",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nInvestigating",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV4",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "4"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "A new incident has been declared!",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW062",
+   "topic": "Severity: SEV4 | Status: Investigating"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "type": "divider"
+    },
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-4",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "I cannot log in",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nLogin",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nNone",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Workaround:* Not known yet",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.edit_details",
+       "text": {
+        "emoji": true,
+        "text": "Edit Details",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "4"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0NEW062",
+   "text": "Incident details have been posted to an incident channel.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "*Is there a workaround?* People may be able to carry on right now.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.workaround",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Record a workaround",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.no_workaround",
+       "text": {
+        "emoji": true,
+        "text": "There is none",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "text": {
+      "text": "*Who can view logs, release and roll back?* Find out before you need them.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.release_contacts",
+       "text": {
+        "emoji": true,
+        "text": "Name them",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW062",
+   "text": "Two questions to settle first.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "A new incident is active. *Claim a role* to coordinate the response.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_this_incident_incident_commander",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Incident Commander",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_incident_commander"
+      },
+      {
+       "action_id": "incident.join_this_incident_scribe",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Scribe",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_scribe"
+      },
+      {
+       "action_id": "incident.join_this_incident_subject_matter_expert",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Subject Matter Expert",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_subject_matter_expert"
+      },
+      {
+       "action_id": "incident.join_this_incident_communications_liaison",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udc64 Join as Communications Liaison",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "join_this_incident_communications_liaison"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.get_help_for_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "\ud83d\udedf Get Help",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW062",
+   "text": "Welcome to this incident channel.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udc65  Roles \u2014 INC-4",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_incident_commander",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_incident_commander"
+     },
+     "text": {
+      "text": "*Incident Commander*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_scribe",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_scribe"
+     },
+     "text": {
+      "text": "*Scribe*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_subject_matter_expert",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_subject_matter_expert"
+     },
+     "text": {
+      "text": "*Subject Matter Expert*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_communications_liaison",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_communications_liaison"
+     },
+     "text": {
+      "text": "*Communications Liaison*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "text": "Click *Join* to claim a role. *Leave* only applies to roles you currently hold.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW062",
+   "text": "Role assignments for this incident.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

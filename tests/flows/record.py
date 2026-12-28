@@ -15,7 +15,6 @@ SEQUENCE = [
     "menu_this_outside_incident",
     "unknown_command",
     "declare_modal",
-    "declare_modal_security",
     "declare_incident",
     "home_tab",
     "list_incidents",
@@ -50,10 +49,37 @@ SEQUENCE = [
     "declare_private_incident",
     "declare_security_incident",
     "slack_error_on_status_change",
+    # New in v3
+    "home_for_owner_before_setup",
+    "settings_form",
+    "access_form",
+    "service_form",
+    "home_for_owner",
+    "home_for_reporter",
+    "home_for_guest",
+    "reporter_menu",
+    "report_sent",
+    "report_closed",
+    "report_opened",
+    "open_with_service",
+    "workaround",
+    "release_contacts",
+    "finding",
+    "edit_details",
+    "set_reminder",
+    "assign_role",
+    "client_note",
+    "client_proposal",
+    "stale_proposal",
+    "edit_proposal",
+    "discard_proposal",
+    "draft_update",
+    "postmortem_file",
+    "refused_click",
+    "token_form",
 ]
 
-ALICE, BOB = "U0ALICE", "U0BOB"
-DECLARE = "incident.declare_incident_modal."
+OWNER, ALICE, BOB, CAROL = "U0OWNER", "U0ALICE", "U0BOB", "U0CAROL"
 
 
 def configure() -> None:
@@ -66,6 +92,8 @@ def configure() -> None:
         POSTGRES_PORT="5432",
         POSTGRES_USER="x",
         SLACK_BOT_TOKEN="xoxb-test",
+        SLACK_APP_TOKEN="xapp-test",
+        OWNER_USER_IDS="U0OWNER",
         LOG_LEVEL="ERROR",
     )
 
@@ -75,6 +103,7 @@ def normalise(value):
     text = json.dumps(value, sort_keys=True)
     text = re.sub(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d)?(\.\d+)?", "<TIME>", text)
     text = re.sub(r"\d{10}\.\d{7,}", "<EPOCH>", text)
+    text = re.sub(r'"initial_(date|time)": "[^"]+"', r'"initial_\1": "<NOW>"', text)
     text = re.sub(
         r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<UUID>", text
     )
@@ -88,8 +117,8 @@ class Scenarios:
         self.slack = slack
         self.channel = ""
 
-    def _open(self, action: str, **kwargs) -> dict:
-        self.bot.click(action, ALICE, **kwargs)
+    def _open(self, action: str, user: str = ALICE, **kwargs) -> dict:
+        self.bot.click(action, user, **kwargs)
         view = self.bot.opened_modal()
         self.slack.take()
         return view
@@ -101,12 +130,12 @@ class Scenarios:
             view,
             ALICE,
             {
-                DECLARE + "set_description": description,
-                DECLARE + "set_components": "Checkout API",
-                DECLARE + "set_impact": "Some orders fail",
-                DECLARE + "set_severity": "sev2",
+                "description": description,
+                "components": "Checkout API",
+                "impact": "Some orders fail",
+                "severity": "sev2",
             }
-            | {DECLARE + key: value for key, value in values.items()},
+            | values,
         )
         return next(iter(set(self.slack.channels) - known))
 
@@ -121,14 +150,6 @@ class Scenarios:
 
     def declare_modal(self):
         self.bot.click("declare_incident_modal", ALICE)
-
-    def declare_modal_security(self):
-        self.bot.click(
-            DECLARE + "set_security_type",
-            ALICE,
-            selected="true",
-            view={"id": "V1", "hash": "h"},
-        )
 
     def declare_incident(self):
         self.channel = self._declare("Checkout is slow")
@@ -178,7 +199,7 @@ class Scenarios:
 
     def _severity(self, severity: str):
         view = self._open("incident.set_this_severity_modal", channel=self.channel)
-        self.bot.submit(view, ALICE, {"incident.set_this_severity": severity})
+        self.bot.submit(view, ALICE, {"severity": severity})
 
     def set_severity(self):
         self._severity("sev1")
@@ -191,7 +212,7 @@ class Scenarios:
 
     def _status(self, status: str):
         view = self._open("incident.set_this_status_modal", channel=self.channel)
-        self.bot.submit(view, ALICE, {"incident.set_this_status": status})
+        self.bot.submit(view, ALICE, {"status": status})
 
     def set_status(self):
         self._status("identified")
@@ -205,9 +226,9 @@ class Scenarios:
             view,
             ALICE,
             {
-                "add_event_date": "2030-01-02",
-                "add_event_time": "03:04",
-                "add_event_text": "Turned off the new cache",
+                "date": "2030-01-02",
+                "time": "03:04",
+                "text": "Turned off the new cache",
             },
         )
 
@@ -245,9 +266,9 @@ class Scenarios:
             view,
             ALICE,
             {
-                "incident.update_modal.select_incident": f"<#{self.channel}>",
-                "incident.update_modal.set_impacted_resources": "Checkout API",
-                "incident.update_modal.set_message": "We found the cause.",
+                "incident_id": "1",
+                "impacted_resources": "Checkout API",
+                "message": "We found the cause.",
             },
         )
 
@@ -255,10 +276,10 @@ class Scenarios:
         self.bot.click("incident.get_help_for_this_incident", ALICE, self.channel)
 
     def reminder_fires(self):
-        from incidentbot.incident.reminders import run_reminder
+        from incidentbot.chat.reminders import send_due
 
-        run_reminder(self.channel, "comms_reminder")
-        run_reminder(self.channel, "role_watcher")
+        make_reminders_due()
+        send_due()
 
     def reminder_snooze(self):
         self.bot.click("reminder.snooze.comms_reminder.60", ALICE, self.channel)
@@ -296,15 +317,201 @@ class Scenarios:
         self.bot.click("incident.archive_incident_channel", ALICE, self.channel)
 
     def declare_private_incident(self):
-        self._declare("Billing job stuck", set_private="true")
+        self._declare("Billing job stuck", options=["restricted"])
 
     def declare_security_incident(self):
-        self.channel = self._declare("Leaked test key", set_security_type="true")
+        self.channel = self._declare(
+            "Leaked test key", options=["is_security_incident"]
+        )
 
     def slack_error_on_status_change(self):
         self.slack.fail = {"chat.update": "message_not_found"}
         self._status("identified")
         self.slack.fail = {}
+
+    # ── New in v3 ─────────────────────────────────────────────────────────────
+
+    def _home(self, user: str):
+        self.bot.event({"type": "app_home_opened", "user": user, "tab": "home"})
+
+    def home_for_owner_before_setup(self):
+        self._home(OWNER)
+
+    def settings_form(self):
+        self.bot.click("setup.settings", OWNER)
+        view = self.bot.opened_modal()
+        values = {"review_channel": "C0REVIEW", "digest_channel": "C0DIGEST"}
+        self.bot.submit(view, OWNER, values | {"switches": ["api_enabled"]})
+
+    def access_form(self):
+        self.bot.click("setup.access", OWNER)
+        self.bot.submit(self.bot.opened_modal(), OWNER, {})
+
+    def service_form(self):
+        view = self._open("service.edit", OWNER, value="new")
+        self.bot.submit(
+            view,
+            OWNER,
+            {
+                "name": "Checkout",
+                "contacts": "The payments team",
+                "logs": "Bob",
+                "release": "Alice, Bob",
+                "rollback": "Alice",
+                "known_workarounds": "Orders can be taken by phone",
+            },
+        )
+        self.bot.click("service.list", OWNER)
+
+    def home_for_owner(self):
+        self.bot.click("setup.finish", OWNER)
+
+    def home_for_reporter(self):
+        self._home(CAROL)
+
+    def home_for_guest(self):
+        self._home("U0GUEST")
+
+    def reporter_menu(self):
+        self.bot.command("list", CAROL)
+        self.bot.command("status page is down", CAROL)
+
+    def _report(self, text: str):
+        self.bot.command("report", CAROL)
+        self.bot.submit(self.bot.opened_modal(), CAROL, {"description": text})
+
+    def report_sent(self):
+        self._report("Invoices show <the wrong> total")
+
+    def report_closed(self):
+        view = self._open("report.close", value="1")
+        self.bot.submit(view, ALICE, {"reply": "That is a preview, not an invoice."})
+
+    def report_opened(self):
+        self._report("I cannot log in")
+        self.slack.take()
+        self.bot.click("report.open_incident", ALICE, "C0REVIEW", value="2")
+        self.bot.submit(self.bot.opened_modal(), ALICE, {"components": "Login"})
+
+    def open_with_service(self):
+        known = set(self.slack.channels)
+        view = self._open("declare_incident_modal")
+        self.bot.submit(
+            view,
+            ALICE,
+            {"description": "Cards declined", "components": "Payments"}
+            | {"service_id": "1"},
+        )
+        self.channel = next(iter(set(self.slack.channels) - known))
+
+    def workaround(self):
+        self.bot.command("workaround Take orders by phone", ALICE, self.channel)
+
+    def release_contacts(self):
+        view = self._open("incident.release_contacts", channel=self.channel)
+        self.bot.submit(view, ALICE, {"release": "Carol"})
+
+    def finding(self):
+        self.bot.command(
+            "finding confirmed The bank rejects our key", ALICE, self.channel
+        )
+        self.bot.command("finding It may have expired", ALICE, self.channel)
+
+    def edit_details(self):
+        view = self._open("incident.edit_details", channel=self.channel)
+        self.bot.submit(view, ALICE, {"impact": "Nobody can pay by card"})
+
+    def set_reminder(self):
+        self.bot.command("remind 15 Check the error rate", ALICE, self.channel)
+
+    def assign_role(self):
+        view = self._open("incident.assign_role", channel=self.channel)
+        self.bot.submit(view, ALICE, {"role": "scribe", "user_id": BOB})
+
+    def _client(self, command, **options):
+        from incidentbot.core.actor import Actor
+        from incidentbot.core.policy import SCOPES
+        from incidentbot.core.service import execute
+
+        actor = Actor.for_client(
+            "Test client", ALICE, "Alice Ash", "mcp", frozenset(SCOPES)
+        )
+        return execute(command, actor, **options)
+
+    def client_note(self):
+        from incidentbot.core import commands as c
+
+        self._client(c.AddTimelineEntry(incident_id=5, text="Errors began at <noon>"))
+
+    def _propose(self, **fields) -> str:
+        from incidentbot.core import commands as c
+
+        fields = {"message": "Cards work again."} | fields
+        done = self._client(
+            c.PostUpdate(incident_id=5, **fields), reason="The error rate is zero"
+        )
+        return str(done.data["proposal_id"])
+
+    def client_proposal(self):
+        number = self._propose(confirmed="The key was replaced")
+        self.bot.click("proposal.approve", ALICE, self.channel, value=f"{number}:")
+
+    def stale_proposal(self):
+        age_timeline()
+        self.stale = self._propose()
+        self.bot.command("severity sev1", BOB, self.channel)
+        self.slack.take()
+        self.bot.click("proposal.approve", ALICE, self.channel, value=f"{self.stale}:")
+
+    def edit_proposal(self):
+        view = self._open("proposal.edit", channel=self.channel, value=self.stale)
+        self.bot.submit(view, ALICE, {"message": "Most cards work again."})
+
+    def discard_proposal(self):
+        self.bot.click("proposal.discard", ALICE, self.channel, value=self.stale)
+
+    def draft_update(self):
+        self.bot.command("draft", ALICE, self.channel)
+        self.bot.submit(
+            self.bot.opened_modal(), ALICE, {"message": "We are looking into it."}
+        )
+
+    def postmortem_file(self):
+        self.bot.command("postmortem", ALICE, self.channel)
+
+    def refused_click(self):
+        self.bot.click("incident.set_this_status_modal", CAROL, self.channel)
+
+    def token_form(self):
+        self.bot.click("token.create", ALICE)
+
+
+def age_timeline() -> None:
+    """Set what is recorded so far apart from what comes next. SQLite counts seconds."""
+    from datetime import timedelta
+
+    from sqlmodel import Session, select
+
+    from incidentbot.models import database as db
+
+    with Session(db.engine) as session:
+        for entry in session.exec(select(db.IncidentEvent)):
+            entry.created_at -= timedelta(hours=1)
+            session.add(entry)
+        session.commit()
+
+
+def make_reminders_due() -> None:
+    from sqlmodel import Session, select
+
+    from incidentbot.core.clock import now
+    from incidentbot.models import database as db
+
+    with Session(db.engine) as session:
+        for reminder in session.exec(select(db.IncidentReminder)):
+            reminder.next_at = now()
+            session.add(reminder)
+        session.commit()
 
 
 def main() -> None:
@@ -342,17 +549,22 @@ def main() -> None:
         patch.object(requests, "get", no_network),
         patch.object(requests, "post", no_network),
     ):
-        from incidentbot.startup import init_platform
-        from incidentbot.slack.client import (
-            store_slack_channel_list_db,
-            store_slack_user_list_db,
-        )
-        from incidentbot.slack.handler import app
+        from incidentbot import startup
+        from incidentbot.core import commands as c
+        from incidentbot.core.actor import Actor
+        from incidentbot.core.outbox import dispatcher
+        from incidentbot.core.service import execute
+        from incidentbot.slack import run
+        from incidentbot.slack.app import app
 
         SQLModel.metadata.create_all(engine)
-        store_slack_channel_list_db()
-        store_slack_user_list_db()
-        init_platform()
+        startup.load()
+        run.use()
+        dispatcher.inline = True
+        olive = Actor.person("U0OWNER", "Olive Owner", "slack")
+        for user in (ALICE, BOB):
+            grant = c.GrantAccess(subject_type="user", subject_id=user, level="manager")
+            execute(grant, olive)
 
         scenarios = Scenarios(Driver(app, slack), slack)
         slack.take()

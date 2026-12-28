@@ -1,9 +1,17 @@
 [
  {
   "args": {
+   "channel": "C0NEW003",
+   "users": "U0BOB"
+  },
+  "method": "conversations.invite"
+ },
+ {
+  "args": {
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":bust_in_silhouette: Role Update",
       "type": "plain_text"
      },
@@ -18,7 +26,8 @@
     }
    ],
    "channel": "C0NEW003",
-   "text": "<@id='U0BOB' username='bob' name='bob' team_id='T0EXAMPLE'> has joined this incident as *Scribe*."
+   "text": "<@U0BOB> has joined this incident as *Scribe*.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  },
@@ -35,6 +44,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": "\ud83d\udc65  Roles \u2014 INC-1",
       "type": "plain_text"
      },
@@ -156,7 +166,7 @@
    ],
    "channel": "C0NEW003",
    "text": "Role assignments for this incident.",
-   "ts": "1700000000.000007"
+   "ts": "1700000000.000008"
   },
   "method": "chat.update"
  }

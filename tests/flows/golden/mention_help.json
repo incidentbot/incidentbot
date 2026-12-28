@@ -2,7 +2,8 @@
  {
   "args": {
    "channel": "C0GENERAL",
-   "text": "Use my slash command! `/incidentbot`"
+   "text": "Use my slash command! `/incidentbot`",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

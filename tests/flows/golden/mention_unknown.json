@@ -2,7 +2,8 @@
  {
   "args": {
    "channel": "C0GENERAL",
-   "text": "Sorry, I don't know the command `dance please` yet."
+   "text": "I only answer to my slash command. Try `/incidentbot help`.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

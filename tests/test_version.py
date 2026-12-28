@@ -6,6 +6,7 @@ The module resolves the app version in priority order:
   2. git describe         (local dev)
   3. "dev"               (fallback)
 """
+
 import subprocess
 
 import incidentbot.version as version_mod

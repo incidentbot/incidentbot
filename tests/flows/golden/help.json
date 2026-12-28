@@ -4,23 +4,33 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":ring_buoy: Help",
       "type": "plain_text"
      },
      "type": "header"
     },
     {
-     "block_id": "help_message",
      "text": {
-      "text": "\n> To interact with this incident: `/incidentbot this`\n\n> To interact with the bot in general: `/incidentbot`\n\n",
+      "text": "`/incidentbot report` Report a problem. Anyone can.\n`/incidentbot open` Open an incident.\n`/incidentbot list` List open incidents.\n`/incidentbot this` Everything you can do with this incident.\n`/incidentbot status <status>` Change the status.\n`/incidentbot severity <severity>` Change the severity.\n`/incidentbot role` Take or give a role.\n`/incidentbot workaround <text>` Record a workaround.\n`/incidentbot finding <text>` Record what you suspect. Start with `confirmed` if you know.\n`/incidentbot note <text>` Add a note to the timeline.\n`/incidentbot update` Send an update to people outside the incident.\n`/incidentbot draft` Write an update for someone else to approve.\n`/incidentbot remind <minutes> <text>` Remind this channel.\n`/incidentbot resolve` Mark the incident as resolved.\n`/incidentbot postmortem` Create a postmortem.",
       "type": "mrkdwn"
      },
      "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Outside an incident's channel, name it first: `/incidentbot inc-12 status`.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
     }
    ],
    "channel": "C0NEW003",
-   "text": "To interact with an incident, use `/incidentbot this`"
+   "text": "How to use Incident Bot",
+   "user": "U0ALICE"
   },
-  "method": "chat.postMessage"
+  "method": "chat.postEphemeral"
  }
 ]

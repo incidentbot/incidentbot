@@ -4,14 +4,15 @@
    "blocks": [
     {
      "text": {
-      "text": "> *<TIME>* \u2014 Turned off the new cache _(added by <@U0ALICE>)_",
+      "text": "> *<TIME> UTC* Timeline: Turned off the new cache\n_Added by Alice Ash_",
       "type": "mrkdwn"
      },
      "type": "section"
     }
    ],
    "channel": "C0NEW003",
-   "text": "Timeline event added: <TIME> \u2014 Turned off the new cache"
+   "text": "Timeline added: Turned off the new cache",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

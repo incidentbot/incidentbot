@@ -5,64 +5,76 @@
    "view": {
     "blocks": [
      {
-      "block_id": "incident.declare_incident_modal.set_description",
+      "block_id": "description",
       "element": {
-       "action_id": "incident.declare_incident_modal.set_description",
-       "max_length": 40,
+       "action_id": "description",
+       "max_length": 200,
+       "multiline": false,
        "placeholder": {
+        "emoji": true,
         "text": "A brief description of the problem.",
         "type": "plain_text"
        },
        "type": "plain_text_input"
       },
       "label": {
+       "emoji": true,
        "text": "Description",
        "type": "plain_text"
       },
+      "optional": false,
       "type": "input"
      },
      {
-      "block_id": "incident.declare_incident_modal.set_components",
+      "block_id": "components",
       "element": {
-       "action_id": "incident.declare_incident_modal.set_components",
-       "max_length": 60,
+       "action_id": "components",
+       "max_length": 200,
+       "multiline": false,
        "placeholder": {
+        "emoji": true,
         "text": "Components impacted by the problem. (comma-separated)",
         "type": "plain_text"
        },
        "type": "plain_text_input"
       },
       "label": {
+       "emoji": true,
        "text": "Components",
        "type": "plain_text"
       },
+      "optional": false,
       "type": "input"
      },
      {
-      "block_id": "incident.declare_incident_modal.set_impact",
+      "block_id": "impact",
       "element": {
-       "action_id": "incident.declare_incident_modal.set_impact",
-       "initial_value": "None",
-       "max_length": 120,
-       "min_length": 0,
+       "action_id": "impact",
+       "max_length": 1000,
+       "multiline": true,
        "placeholder": {
+        "emoji": true,
         "text": "Any known impact the problem is causing for users.",
         "type": "plain_text"
        },
        "type": "plain_text_input"
       },
       "label": {
+       "emoji": true,
        "text": "Impact",
        "type": "plain_text"
       },
+      "optional": true,
       "type": "input"
      },
      {
-      "accessory": {
-       "action_id": "incident.declare_incident_modal.set_severity",
+      "block_id": "severity",
+      "element": {
+       "action_id": "severity",
        "initial_option": {
         "text": {
-         "text": "SEV4",
+         "emoji": true,
+         "text": "SEV4: an ongoing investigation. This incident has not been promoted to SEV\u2026",
          "type": "plain_text"
         },
         "value": "sev4"
@@ -71,7 +83,7 @@
         {
          "text": {
           "emoji": true,
-          "text": "SEV1",
+          "text": "SEV1: a critical production scenario that impacts most or all users with a\u2026",
           "type": "plain_text"
          },
          "value": "sev1"
@@ -79,7 +91,7 @@
         {
          "text": {
           "emoji": true,
-          "text": "SEV2",
+          "text": "SEV2: a significant production degradation scenario impacting a large port\u2026",
           "type": "plain_text"
          },
          "value": "sev2"
@@ -87,7 +99,7 @@
         {
          "text": {
           "emoji": true,
-          "text": "SEV3",
+          "text": "SEV3: a minor production scenario that may or may not result in degradatio\u2026",
           "type": "plain_text"
          },
          "value": "sev3"
@@ -95,150 +107,189 @@
         {
          "text": {
           "emoji": true,
-          "text": "SEV4",
+          "text": "SEV4: an ongoing investigation. This incident has not been promoted to SEV\u2026",
           "type": "plain_text"
          },
          "value": "sev4"
         }
        ],
-       "placeholder": {
-        "emoji": true,
-        "text": "Select a severity...",
-        "type": "plain_text"
-       },
        "type": "static_select"
       },
-      "block_id": "incident.declare_incident_modal.set_severity",
-      "text": {
-       "text": "*Severity*",
-       "type": "mrkdwn"
+      "label": {
+       "emoji": true,
+       "text": "Severity",
+       "type": "plain_text"
       },
-      "type": "section"
+      "optional": false,
+      "type": "input"
      },
      {
-      "accessory": {
-       "action_id": "incident.declare_incident_modal.set_additional_comms_channel",
+      "block_id": "workaround_status",
+      "element": {
+       "action_id": "workaround_status",
        "initial_option": {
         "text": {
-         "text": "No",
+         "emoji": true,
+         "text": "Not known yet",
          "type": "plain_text"
         },
-        "value": "false"
+        "value": "unknown"
        },
        "options": [
         {
          "text": {
-          "text": "Yes",
+          "emoji": true,
+          "text": "Not known yet",
           "type": "plain_text"
          },
-         "value": "true"
+         "value": "unknown"
         },
         {
          "text": {
+          "emoji": true,
+          "text": "Yes, described below",
+          "type": "plain_text"
+         },
+         "value": "available"
+        },
+        {
+         "text": {
+          "emoji": true,
           "text": "No",
           "type": "plain_text"
          },
-         "value": "false"
+         "value": "none"
         }
        ],
-       "placeholder": {
-        "text": "Select...",
-        "type": "plain_text"
-       },
        "type": "static_select"
       },
-      "block_id": "incident.declare_incident_modal.set_additional_comms_channel",
-      "text": {
-       "text": "*Create additional comms channel?*",
-       "type": "mrkdwn"
+      "label": {
+       "emoji": true,
+       "text": "Is there a workaround?",
+       "type": "plain_text"
       },
-      "type": "section"
+      "optional": false,
+      "type": "input"
      },
      {
-      "accessory": {
-       "action_id": "incident.declare_incident_modal.set_security_type",
-       "initial_option": {
-        "text": {
-         "text": "No",
-         "type": "plain_text"
-        },
-        "value": "false"
-       },
+      "block_id": "workaround",
+      "element": {
+       "action_id": "workaround",
+       "max_length": 2000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Workaround",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "logs",
+      "element": {
+       "action_id": "logs",
+       "max_length": 500,
+       "multiline": false,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Who can view logs?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "release",
+      "element": {
+       "action_id": "release",
+       "max_length": 500,
+       "multiline": false,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Who can release?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "rollback",
+      "element": {
+       "action_id": "rollback",
+       "max_length": 500,
+       "multiline": false,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Who can roll back?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "options",
+      "element": {
+       "action_id": "options",
        "options": [
         {
          "text": {
-          "text": "Yes",
+          "emoji": true,
+          "text": "This is a security incident",
           "type": "plain_text"
          },
-         "value": "true"
+         "value": "is_security_incident"
         },
         {
          "text": {
-          "text": "No",
+          "emoji": true,
+          "text": "Only show it to people in its channel",
           "type": "plain_text"
          },
-         "value": "false"
+         "value": "restricted"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Create an additional comms channel",
+          "type": "plain_text"
+         },
+         "value": "additional_comms_channel"
         }
        ],
-       "placeholder": {
-        "text": "Select...",
-        "type": "plain_text"
-       },
-       "type": "static_select"
+       "type": "checkboxes"
       },
-      "block_id": "is_security_incident",
-      "text": {
-       "text": "*Is this a security incident?*",
-       "type": "mrkdwn"
+      "label": {
+       "emoji": true,
+       "text": "Options",
+       "type": "plain_text"
       },
-      "type": "section"
-     },
-     {
-      "accessory": {
-       "action_id": "incident.declare_incident_modal.set_private",
-       "initial_option": {
-        "text": {
-         "text": "No",
-         "type": "plain_text"
-        },
-        "value": "false"
-       },
-       "options": [
-        {
-         "text": {
-          "text": "Yes",
-          "type": "plain_text"
-         },
-         "value": "true"
-        },
-        {
-         "text": {
-          "text": "No",
-          "type": "plain_text"
-         },
-         "value": "false"
-        }
-       ],
-       "placeholder": {
-        "text": "Select...",
-        "type": "plain_text"
-       },
-       "type": "static_select"
-      },
-      "block_id": "private_channel",
-      "text": {
-       "text": "*Make Slack channel private?*",
-       "type": "mrkdwn"
-      },
-      "type": "section"
+      "optional": true,
+      "type": "input"
      }
     ],
     "callback_id": "declare_incident_modal",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{\"report\": null}",
     "submit": {
+     "emoji": true,
      "text": "Start",
      "type": "plain_text"
     },
     "title": {
+     "emoji": true,
      "text": "Declare Incident",
      "type": "plain_text"
     },

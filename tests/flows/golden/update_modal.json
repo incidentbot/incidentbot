@@ -1,83 +1,149 @@
 [
  {
   "args": {
-   "trigger_id": "trigger-30",
+   "trigger_id": "trigger-29",
    "view": {
     "blocks": [
      {
       "text": {
-       "text": "This will send a message to <#C0DIGEST> in a thread under the selected incident's original announcement message. This is useful to keep users not directly involved in the incident up to date regarding its status.",
+       "text": "This goes to people outside the incident, in the digest channel. Check it against the latest messages first.",
        "type": "mrkdwn"
       },
       "type": "section"
      },
      {
-      "accessory": {
-       "action_id": "incident.update_modal.select_incident",
+      "block_id": "incident_id",
+      "element": {
+       "action_id": "incident_id",
        "options": [
         {
          "text": {
           "emoji": true,
-          "text": "<#C0NEW003>",
+          "text": "INC-1: Checkout is slow",
           "type": "plain_text"
          },
-         "value": "<#C0NEW003>"
+         "value": "1"
         }
        ],
-       "placeholder": {
-        "emoji": true,
-        "text": "Select an ongoing incident...",
-        "type": "plain_text"
-       },
        "type": "static_select"
       },
-      "block_id": "incident_update_modal_incident_channel",
-      "text": {
-       "text": "Associated Incident:",
-       "type": "mrkdwn"
+      "label": {
+       "emoji": true,
+       "text": "Incident",
+       "type": "plain_text"
       },
-      "type": "section"
+      "optional": false,
+      "type": "input"
      },
      {
-      "block_id": "incident_update_modal_impacted_resources",
+      "block_id": "message",
       "element": {
-       "action_id": "incident.update_modal.set_impacted_resources",
+       "action_id": "message",
+       "max_length": 3000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What should they know?",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "confirmed",
+      "element": {
+       "action_id": "confirmed",
+       "max_length": 2000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What do we know for sure?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "suspected",
+      "element": {
+       "action_id": "suspected",
+       "max_length": 2000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What do we only suspect?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "impacted_resources",
+      "element": {
+       "action_id": "impacted_resources",
+       "max_length": 300,
+       "multiline": false,
        "placeholder": {
+        "emoji": true,
         "text": "e.g. API, Authentication, Dashboards",
         "type": "plain_text"
        },
        "type": "plain_text_input"
       },
       "label": {
-       "text": "Impacted Resources:",
+       "emoji": true,
+       "text": "Impacted resources",
        "type": "plain_text"
       },
+      "optional": true,
       "type": "input"
      },
      {
-      "block_id": "incident_update_modal_message",
+      "block_id": "draft",
       "element": {
-       "action_id": "incident.update_modal.set_message",
-       "placeholder": {
-        "text": "A brief message to include with this update.",
-        "type": "plain_text"
-       },
-       "type": "plain_text_input"
+       "action_id": "draft",
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Save as a draft for someone to approve",
+          "type": "plain_text"
+         },
+         "value": "draft"
+        }
+       ],
+       "type": "checkboxes"
       },
       "label": {
-       "text": "Message to Include:",
+       "emoji": true,
+       "text": "Approval",
        "type": "plain_text"
       },
+      "optional": true,
       "type": "input"
      }
     ],
     "callback_id": "incident_update_modal",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
     "submit": {
-     "text": "Submit",
+     "emoji": true,
+     "text": "Send",
      "type": "plain_text"
     },
     "title": {
-     "text": "Provide incident update",
+     "emoji": true,
+     "text": "Send an update",
      "type": "plain_text"
     },
     "type": "modal"

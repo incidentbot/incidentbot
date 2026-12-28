@@ -1,0 +1,76 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "You do not have access to incidents. You can report a problem with `/incidentbot report`.",
+   "user": "U0CAROL"
+  },
+  "method": "chat.postEphemeral"
+ },
+ {
+  "args": {
+   "trigger_id": "trigger-60",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "description",
+      "element": {
+       "action_id": "description",
+       "initial_value": "status page is down",
+       "max_length": 3000,
+       "multiline": true,
+       "placeholder": {
+        "emoji": true,
+        "text": "What did you see, and when did it start?",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What is wrong?",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "impact",
+      "element": {
+       "action_id": "impact",
+       "max_length": 1000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Who does it affect, and how badly?",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     }
+    ],
+    "callback_id": "report.form",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "submit": {
+     "emoji": true,
+     "text": "Send report",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Report a problem",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

@@ -8,73 +8,21 @@
  },
  {
   "args": {
-   "blocks": [
-    {
-     "text": {
-      "text": "INC-2",
-      "type": "plain_text"
-     },
-     "type": "header"
-    },
-    {
-     "block_id": "digest_channel_description",
-     "text": {
-      "text": "Billing job stuck",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    },
-    {
-     "block_id": "digest_channel_link",
-     "text": {
-      "text": ":slack: *Channel:* <#C0NEW036>",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_components_impact",
-     "fields": [
-      {
-       "text": ":jigsaw: *Components:*\nCheckout API",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_status_severity",
-     "fields": [
-      {
-       "text": ":fire_extinguisher: *Status:*\nInvestigating",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":rotating_light: *Severity:*\nSEV2",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    }
-   ],
-   "channel": "incidents",
-   "text": "A new incident has been declared!"
+   "channel": "C0NEW035",
+   "limit": 1000
   },
-  "method": "chat.postMessage"
+  "method": "conversations.members"
  },
  {
   "args": {
-   "channel": "C0NEW036",
+   "channel": "C0NEW035",
+   "users": "U0ALICE"
+  },
+  "method": "conversations.invite"
+ },
+ {
+  "args": {
+   "channel": "C0NEW035",
    "topic": "Severity: SEV2 | Status: Investigating"
   },
   "method": "conversations.setTopic"
@@ -86,15 +34,14 @@
      "type": "divider"
     },
     {
-     "block_id": "header",
      "text": {
+      "emoji": true,
       "text": "INC-2",
       "type": "plain_text"
      },
      "type": "header"
     },
     {
-     "block_id": "digest_channel_description",
      "text": {
       "text": "Billing job stuck",
       "type": "mrkdwn"
@@ -102,7 +49,6 @@
      "type": "section"
     },
     {
-     "block_id": "digest_channel_components_impact",
      "fields": [
       {
        "text": ":jigsaw: *Components:*\nCheckout API",
@@ -116,11 +62,34 @@
      "type": "section"
     },
     {
+     "text": {
+      "text": "*Workaround:* Not known yet",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.edit_details",
+       "text": {
+        "emoji": true,
+        "text": "Edit Details",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      }
+     ],
+     "type": "actions"
+    },
+    {
      "type": "divider"
     }
    ],
-   "channel": "C0NEW036",
-   "text": "Incident details have been posted to an incident channel."
+   "channel": "C0NEW035",
+   "text": "Incident details have been posted to an incident channel.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  },
@@ -128,7 +97,68 @@
   "args": {
    "blocks": [
     {
-     "block_id": "welcome_message",
+     "text": {
+      "text": "*Is there a workaround?* People may be able to carry on right now.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.workaround",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Record a workaround",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.no_workaround",
+       "text": {
+        "emoji": true,
+        "text": "There is none",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "text": {
+      "text": "*Who can view logs, release and roll back?* Find out before you need them.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.release_contacts",
+       "text": {
+        "emoji": true,
+        "text": "Name them",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW035",
+   "text": "Two questions to settle first.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
      "text": {
       "text": "A new incident is active. *Claim a role* to coordinate the response.",
       "type": "mrkdwn"
@@ -136,7 +166,6 @@
      "type": "section"
     },
     {
-     "block_id": "welcome_role_actions",
      "elements": [
       {
        "action_id": "incident.join_this_incident_incident_commander",
@@ -182,7 +211,6 @@
      "type": "actions"
     },
     {
-     "block_id": "welcome_actions",
      "elements": [
       {
        "action_id": "incident.get_help_for_this_incident",
@@ -191,15 +219,15 @@
         "text": "\ud83d\udedf Get Help",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "get_help_for_this_incident"
+       "type": "button"
       }
      ],
      "type": "actions"
     }
    ],
-   "channel": "C0NEW036",
-   "text": "Welcome to this incident channel."
+   "channel": "C0NEW035",
+   "text": "Welcome to this incident channel.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  },
@@ -208,6 +236,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": "\ud83d\udc65  Roles \u2014 INC-2",
       "type": "plain_text"
      },
@@ -297,23 +326,10 @@
      "type": "context"
     }
    ],
-   "channel": "C0NEW036",
-   "text": "Role assignments for this incident."
+   "channel": "C0NEW035",
+   "text": "Role assignments for this incident.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
- },
- {
-  "args": {
-   "channel": "C0NEW036",
-   "limit": 200
-  },
-  "method": "conversations.members"
- },
- {
-  "args": {
-   "channel": "C0NEW036",
-   "users": "U0ALICE"
-  },
-  "method": "conversations.invite"
  }
 ]

@@ -1,0 +1,134 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nInvestigating",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV4",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "5"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "A new incident has been declared!",
+   "ts": "1700000000.000070"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "type": "divider"
+    },
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-5",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "Cards declined",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nPayments",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nNobody can pay by card",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Service:* Checkout\n*Workaround:* Take orders by phone\n*Can view logs:* Bob\n*Can release:* Carol\n*Can roll back:* Alice",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.edit_details",
+       "text": {
+        "emoji": true,
+        "text": "Edit Details",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "5"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Incident details have been posted to an incident channel.",
+   "ts": "1700000000.000071"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "text": "The incident impact was updated by <@U0ALICE>.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

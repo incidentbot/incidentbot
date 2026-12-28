@@ -1,80 +1,7 @@
 [
  {
   "args": {
-   "blocks": [
-    {
-     "text": {
-      "text": "INC-3",
-      "type": "plain_text"
-     },
-     "type": "header"
-    },
-    {
-     "block_id": "digest_channel_description",
-     "text": {
-      "text": "Leaked test key",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    },
-    {
-     "block_id": "digest_channel_link",
-     "text": {
-      "text": ":slack: *Channel:* <#C0NEW042>",
-      "type": "mrkdwn"
-     },
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_components_impact",
-     "fields": [
-      {
-       "text": ":jigsaw: *Components:*\nCheckout API",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "block_id": "digest_channel_status_severity",
-     "fields": [
-      {
-       "text": ":fire_extinguisher: *Status:*\nIdentified",
-       "type": "mrkdwn"
-      },
-      {
-       "text": ":rotating_light: *Severity:*\nSEV2",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "section"
-    },
-    {
-     "type": "divider"
-    }
-   ],
-   "channel": "C0DIGEST",
-   "text": "The digest message has been updated.",
-   "ts": "1700000000.000043"
-  },
-  "method": "chat.update"
- },
- {
-  "args": {
-   "channel": "C0NEW042"
-  },
-  "method": "conversations.info"
- },
- {
-  "args": {
-   "channel": "C0NEW042",
+   "channel": "C0NEW041",
    "topic": "Severity: SEV2 | Status: Identified"
   },
   "method": "conversations.setTopic"
@@ -84,6 +11,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":fire_extinguisher: Status Update",
       "type": "plain_text"
      },
@@ -97,8 +25,9 @@
      "type": "section"
     }
    ],
-   "channel": "C0NEW042",
-   "text": "The incident status has been changed to identified."
+   "channel": "C0NEW041",
+   "text": "The incident status has been changed to identified.",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

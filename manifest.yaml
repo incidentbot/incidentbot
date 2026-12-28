@@ -1,24 +1,28 @@
 display_information:
   name: Incident Bot
-  description: Incident Bot is an incident management framework.
+  description: Report problems and run incidents from Slack.
   background_color: '#000a47'
 features:
   app_home:
     home_tab_enabled: true
-    messages_tab_enabled: false
+    # The bot answers reports and sends notices in direct messages.
+    messages_tab_enabled: true
     messages_tab_read_only_enabled: true
   bot_user:
     display_name: Incident Bot
     always_online: true
+  shortcuts:
+    - name: Report a problem
+      type: global
+      callback_id: report_problem
+      description: Tell the incident team that something is wrong.
   slash_commands:
     - command: /incidentbot
-      description: Interact with Incident Bot.
-      usage_hint: '[maintenance this]'
+      description: Report a problem or manage an incident.
+      usage_hint: report | help
       should_escape: false
 oauth_config:
   scopes:
-    user:
-      - files:write
     bot:
       - app_mentions:read
       - bookmarks:write
@@ -33,22 +37,23 @@ oauth_config:
       - groups:history
       - groups:read
       - groups:write
-      - im:read
       - im:write
-      - mpim:read
-      - mpim:write
       - pins:write
       - reactions:read
       - reactions:write
       - usergroups:read
       - users:read
-      - users:read.email
+  # To let people sign in with Slack from an AI client, uncomment these and use the
+  # address in PUBLIC_URL.
+  #   user:
+  #     - openid
+  # redirect_urls:
+  #   - https://incidents.example.com/oauth/slack/callback
 settings:
   event_subscriptions:
     bot_events:
       - app_home_opened
       - app_mention
-      - message.channels
       - reaction_added
   interactivity:
     is_enabled: true

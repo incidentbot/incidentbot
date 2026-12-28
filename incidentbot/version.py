@@ -6,6 +6,7 @@ Resolution order:
   2. `git describe`       — useful during local development
   3. "dev"                — fallback when neither is available
 """
+
 import os
 import subprocess
 from functools import lru_cache

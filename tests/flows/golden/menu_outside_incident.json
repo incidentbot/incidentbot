@@ -19,8 +19,7 @@
         "text": "Declare Incident",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "show_declare_incident_modal"
+       "type": "button"
       },
       {
        "action_id": "incident.list_incidents",
@@ -29,8 +28,7 @@
         "text": "List Incidents",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "show_list_incidents"
+       "type": "button"
       },
       {
        "action_id": "incident_update_modal",
@@ -39,8 +37,16 @@
         "text": "Send Incident Update",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "show_incident_update_modal"
+       "type": "button"
+      },
+      {
+       "action_id": "report.form",
+       "text": {
+        "emoji": true,
+        "text": "Report a Problem",
+        "type": "plain_text"
+       },
+       "type": "button"
       }
      ],
      "type": "actions"
@@ -48,7 +54,7 @@
     {
      "elements": [
       {
-       "text": "Tip: Run `/incidentbot this` from inside an incident channel for incident-specific options.",
+       "text": "Tip: Run `/incidentbot this` from inside an incident channel for incident-specific options, or `/incidentbot help` for all commands.",
        "type": "mrkdwn"
       }
      ],

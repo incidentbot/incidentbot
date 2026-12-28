@@ -19,8 +19,7 @@
         "text": "Send Update",
         "type": "plain_text"
        },
-       "type": "button",
-       "value": "show_incident_update_modal"
+       "type": "button"
       },
       {
        "action_id": "reminder.snooze.comms_reminder.30",
@@ -67,7 +66,8 @@
     }
    ],
    "channel": "C0NEW003",
-   "text": "Time to send a status update?"
+   "text": "Time to send a status update?",
+   "unfurl_links": false
   },
   "method": "chat.postMessage"
  }

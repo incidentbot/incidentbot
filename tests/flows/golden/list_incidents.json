@@ -4,6 +4,7 @@
    "blocks": [
     {
      "text": {
+      "emoji": true,
       "text": ":fire: Incidents",
       "type": "plain_text"
      },
@@ -13,24 +14,25 @@
      "type": "divider"
     },
     {
+     "accessory": {
+      "action_id": "incident.join_channel",
+      "text": {
+       "emoji": true,
+       "text": "Join Channel",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "1"
+     },
      "text": {
-      "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating*",
+      "text": "*INC-1* Checkout is slow\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW003>",
       "type": "mrkdwn"
      },
      "type": "section"
-    },
-    {
-     "elements": [
-      {
-       "text": "This list is truncated to the last 5 most recent incidents.",
-       "type": "mrkdwn"
-      }
-     ],
-     "type": "context"
     }
    ],
    "channel": "C0GENERAL",
-   "text": "incident list",
+   "text": "Open incidents.",
    "user": "U0ALICE"
   },
   "method": "chat.postEphemeral"

@@ -1,61 +1,70 @@
 [
  {
   "args": {
-   "trigger_id": "trigger-24",
+   "trigger_id": "trigger-23",
    "view": {
     "blocks": [
      {
-      "block_id": "add_event_date",
+      "block_id": "date",
       "element": {
-       "action_id": "add_event_date",
-       "placeholder": {
-        "text": "Select a date",
-        "type": "plain_text"
-       },
+       "action_id": "date",
+       "initial_date": "<NOW>",
        "type": "datepicker"
       },
       "label": {
+       "emoji": true,
        "text": "Date",
        "type": "plain_text"
       },
+      "optional": false,
       "type": "input"
      },
      {
-      "block_id": "add_event_time",
+      "block_id": "time",
       "element": {
-       "action_id": "add_event_time",
-       "placeholder": {
-        "text": "Select time",
-        "type": "plain_text"
-       },
+       "action_id": "time",
+       "initial_time": "<NOW>",
        "type": "timepicker"
       },
       "label": {
-       "text": "Time",
+       "emoji": true,
+       "text": "Time (UTC)",
        "type": "plain_text"
       },
+      "optional": false,
       "type": "input"
      },
      {
-      "block_id": "add_event_text",
+      "block_id": "text",
       "element": {
-       "action_id": "add_event_text",
+       "action_id": "text",
+       "max_length": 3000,
+       "multiline": true,
        "type": "plain_text_input"
       },
       "label": {
+       "emoji": true,
        "text": "Description",
        "type": "plain_text"
       },
+      "optional": false,
       "type": "input"
      }
     ],
     "callback_id": "incident.add_event_modal",
-    "private_metadata": "C0NEW003",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{\"incident\": 1}",
     "submit": {
+     "emoji": true,
      "text": "Add",
      "type": "plain_text"
     },
     "title": {
+     "emoji": true,
      "text": "Add Event",
      "type": "plain_text"
     },

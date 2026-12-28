@@ -1,0 +1,51 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "\ud83d\udce3 Report #1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "Invoices show &lt;the wrong&gt; total",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Reported by <@U0CAROL>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "text": {
+      "text": "Closed by <@U0ALICE>: That is a preview, not an invoice.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0REVIEW",
+   "text": "New report from <@U0CAROL>",
+   "ts": "1700000000.000055"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "U0CAROL",
+   "text": "The team looked at your report and closed it.\n>Invoices show &lt;the wrong&gt; total\n*Reply:* That is a preview, not an invoice.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

@@ -1,0 +1,14 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; font-size: 14px; padding: 16px; }
+h2 { font-size: 16px; margin-bottom: 12px; }
+form, section { border: 1px solid #8886; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+label { display: block; font-weight: 600; margin: 8px 0 4px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid #888; border-radius: 4px; font: inherit; }
+input[type="checkbox"] { width: auto; margin-right: 6px; }
+textarea { min-height: 60px; resize: vertical; }
+button { margin-top: 12px; width: 100%; padding: 9px; border: 0; border-radius: 4px; background: #c92424; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { background: #888; cursor: not-allowed; }
+section p { line-height: 1.5; }
+#message { padding: 8px 0; }
+#message.error { color: #c92424; font-weight: 600; }

@@ -2,7 +2,7 @@
  {
   "args": {
    "channel": "C0GENERAL",
-   "text": "The `this` command should only be used from within an incident channel.",
+   "text": "The `this` command should only be used from within an incident channel. Elsewhere, name the incident first: `/incidentbot inc-12 this`.",
    "user": "U0ALICE"
   },
   "method": "chat.postEphemeral"
