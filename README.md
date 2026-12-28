@@ -34,7 +34,7 @@ You need Docker, and permission to add an app to your Slack workspace.
    docker compose up --build
    ```
 
-4. **Open Incident Bot in Slack** and go to its *Home* tab. A workspace owner can choose *Set Up Incident Bot*, and is guided from there to a first test incident. If no workspace owner is around, set `OWNER_USER_IDS` in `.env` to your own Slack user ID and restart.
+4. **Open Incident Bot in Slack** and go to its *Home* tab. A workspace owner can choose *Set Up Incident Bot*, and is guided from there to a first test incident. If no workspace owner is around, set `OWNER_USER_IDS` in `.env` to your own Slack user ID and run `docker compose up -d`, which reads `.env` again. A plain restart does not.
 
 If something does not work, ask the bot what is wrong. It names each problem and its fix:
 
@@ -69,7 +69,7 @@ React with 📌 to a message in an incident's channel to keep it in the timeline
 
 Security incidents, and others marked private, are only visible to owners, whoever opened them, people with a role in them, and managers who are already in the channel.
 
-**If the owner leaves:** set `OWNER_USER_IDS` to someone else's Slack user ID and restart. It always grants ownership. If nobody owns the bot any more, a workspace owner can also set it up again from App Home.
+**If the owner leaves:** set `OWNER_USER_IDS` to someone else's Slack user ID and start the bot again so that it reads the change. It always grants ownership. If nobody owns the bot any more, a workspace owner can also set it up again from App Home.
 
 ## More
 

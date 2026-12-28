@@ -27,9 +27,18 @@ pg_dump -Fc -h <host> -U <user> <database> > incidentbot-v2.dump
 2. **Convert the config.** This writes `config.v3.yaml` and leaves your file alone. Read the notes it prints.
 
    ```sh
-   docker run --rm -v "$PWD:/work" <v3 image> \
+   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" <v3 image> \
      python -m incidentbot convert-config /work/config.yaml
    ```
+
+   Then put it in place, and keep the old one in case you go back:
+
+   ```sh
+   mv config.yaml config.v2.yaml
+   mv config.v3.yaml config.yaml
+   ```
+
+   v3 reads the file from where v2 did: `/app/config.yaml`, or `CONFIG_FILE_PATH`. With this repository's `docker-compose.yml`, uncomment the `volumes` lines of the bot. The log line at startup names the file in use.
 
    v3 refuses to start with a v2 config, and does so before it touches the database.
 3. **Update the environment.**
@@ -51,8 +60,8 @@ pg_dump -Fc -h <host> -U <user> <database> > incidentbot-v2.dump
 Everything v2 knew is still there, so you can return.
 
 1. Stop v3.
-2. With the v3 image and your settings, run `alembic downgrade eeebefcd37d6`.
-3. Start v2 with your old config and environment, and put the old manifest back.
+2. With the v3 image, the v3 config and your settings, run `alembic downgrade eeebefcd37d6`.
+3. Put the old config, environment and manifest back, and start v2.
 
 Incidents opened in v3 stay. What only v3 records is lost: reports, proposals, access, tokens, service profiles, workarounds and whether a finding was confirmed. Or restore the backup, which loses everything since.
 
@@ -68,7 +77,7 @@ Incidents opened in v3 stay. What only v3 records is lost: reports, proposals, a
 | `jobs.update_slack_cache`, `jobs.update_pagerduty_oc_data` | Gone. The bot asks when it needs to know. |
 | `status_mapping: [{resolved: Done}]` | `status_mapping: [{incident_status: resolved, jira_status: Done}]` |
 
-A misspelled setting is now an error instead of being ignored.
+A misspelled or unknown setting is now an error instead of being ignored.
 
 ## API
 

@@ -76,7 +76,7 @@ Both are off until an owner turns them on, and both call the core.
 - MCP at `/mcp`, with nine task-shaped tools instead of one per endpoint. See [API and AI clients](api-and-mcp.md).
 - Text written by people is returned in marked fields as untrusted data, with a note not to follow instructions in it.
 - **Sign-in:** OAuth with PKCE, using Sign in with Slack to identify the person. This needs a public URL. Without one, a person can create a personal token from App Home. Owners can create scoped, expiring automation tokens. Tokens are stored hashed and can be revoked.
-- CORS allows no origin unless one is configured. `API_KEY` is removed, because a shared key cannot show who acted.
+- CORS allows no origin unless one is configured. The sign-in endpoints of the MCP SDK answer any origin, which is harmless, since they use no cookies. `API_KEY` is removed, because a shared key cannot show who acted.
 
 ## Add-ons
 

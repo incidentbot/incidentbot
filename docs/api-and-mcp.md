@@ -61,8 +61,9 @@ curl https://incidents.example.com/api/v3/incidents?state=open \
 
 - A write returns `200` or `201` when it is done, or `202` with the proposal when it waits for approval. Send `reason` to tell whoever approves why.
 - Send an `Idempotency-Key` header with every write. Repeating the request then returns the first answer and does nothing twice.
-- Lists that can be long return `next_cursor`. Pass it back as `cursor`.
+- The list of incidents returns `next_cursor` when there are more. Pass it back as `cursor`.
 - Errors look like `{"error": {"code", "message"}}`.
 - Browsers may call it only from the addresses in `CORS_ORIGINS`.
+- Behind a proxy, set `TRUSTED_PROXIES` to its address, so that failed sign-ins are counted per caller and not for everyone together.
 
 `/health` says whether the process runs, and `/ready` whether it reaches its database. Neither needs a token.
