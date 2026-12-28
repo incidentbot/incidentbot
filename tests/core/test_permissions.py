@@ -176,7 +176,9 @@ def test_when_the_directory_is_down_nobody_gets_in(workspace, open_incident):
 
 def test_groups_grant_access_but_not_to_guests(workspace, session):
     workspace.groups["S1"] = {"U0CAROL", "U0GUEST", "U0EXT"}
-    execute(c.GrantAccess(subject_type="group", subject_id="S1", level="manager"), OWNER)
+    execute(
+        c.GrantAccess(subject_type="group", subject_id="S1", level="manager"), OWNER
+    )
     assert access.level_of(session, "U0CAROL") is Level.MANAGER
     assert access.level_of(session, "U0GUEST") is Level.NONE
     assert access.level_of(session, "U0EXT") is Level.NONE

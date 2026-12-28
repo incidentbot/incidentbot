@@ -33,9 +33,7 @@ class Actor:
         scopes: frozenset[str],
         token_id: str | None = None,
     ) -> "Actor":
-        return cls(
-            Kind.CLIENT, via, user_id, name or user_id, client, token_id, scopes
-        )
+        return cls(Kind.CLIENT, via, user_id, name or user_id, client, token_id, scopes)
 
     @classmethod
     def system(cls, name: str) -> "Actor":

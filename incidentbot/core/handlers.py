@@ -27,7 +27,6 @@ from incidentbot.core.clock import now
 from incidentbot.core.errors import Conflict, Denied, Invalid, NotFound
 from incidentbot.core.outbox import emit
 from incidentbot.models import database as db
-from incidentbot.util.gen import fetch_timestamp
 
 REPORTS_PER_HOUR = 10
 
@@ -69,7 +68,7 @@ class Context:
             **{
                 "source": "user" if kind != "event" else "system",
                 "user": self.actor.label,
-                "message_ts": str(fetch_timestamp(epoch=True)),
+                "message_ts": str(datetime.now(UTC).timestamp()),
             }
             | fields,
         )
@@ -181,7 +180,10 @@ def open_incident(ctx: Context, command: c.OpenIncident) -> dict[str, Any]:
         ctx.emit("report.opened", {"report_id": report.id})
 
     _start_reminders(ctx)
-    ctx.emit("incident.opened")
+    ctx.emit(
+        "incident.opened",
+        {"approved_by": ctx.approver.user_id if ctx.approver else None},
+    )
     return {"incident_id": incident.id, "slug": incident.slug}
 
 
@@ -222,7 +224,7 @@ def set_status(ctx: Context, command: c.SetStatus) -> dict[str, Any]:
         "incident.status_changed",
         {"from": before, "to": command.status, "final": final},
     )
-    writer = final and extensions.current().postmortem_writer(automatic=True)
+    writer = final and extensions.current().postmortem_writer(for_incident=ctx.incident)
     if writer and not _postmortem(ctx):
         ctx.emit("postmortem.requested", to=writer)
     return {"changed": True, "status": command.status}
@@ -267,7 +269,9 @@ def update_details(ctx: Context, command: c.UpdateDetails) -> dict[str, Any]:
     ctx.touch()
     for name in changed:
         if name == "service_id":
-            ctx.log(f"The service was set to {_service(ctx.session, wanted[name]).name}")
+            ctx.log(
+                f"The service was set to {_service(ctx.session, wanted[name]).name}"
+            )
         else:
             ctx.log(f"The incident {name} was updated to {wanted[name]}")
     ctx.emit("incident.details_changed", {"fields": changed})
@@ -433,7 +437,9 @@ def add_timeline_entry(ctx: Context, command: c.AddTimelineEntry) -> dict[str, A
         timestamp=_wall_clock(command.occurred_at),
     )
     ctx.touch()
-    ctx.emit("incident.timeline_added", {"entry_id": str(entry.id)})
+    if ctx.actor.kind is not Kind.SYSTEM:
+        # What the bot itself did is already plain to see in the channel.
+        ctx.emit("incident.timeline_added", {"entry_id": str(entry.id)})
     return {"entry_id": str(entry.id), "certainty": certainty}
 
 
@@ -542,9 +548,7 @@ def record_postmortem(ctx: Context, command: c.RecordPostmortem) -> dict[str, An
     ctx.session.add(db.PostmortemRecord(parent=ctx.incident.id, url=command.url))
     ctx.touch()
     ctx.log("Postmortem generated")
-    ctx.emit(
-        "postmortem.created", {"url": command.url, "provider": command.provider}
-    )
+    ctx.emit("postmortem.created", {"url": command.url, "provider": command.provider})
     return {"url": command.url}
 
 
@@ -823,7 +827,9 @@ def change_preferences(ctx: Context, command: c.ChangePreferences) -> dict[str, 
 @handles(c.SaveService)
 def save_service(ctx: Context, command: c.SaveService) -> dict[str, Any]:
     s = db.ServiceProfile
-    row = _service(ctx.session, command.service_id) if command.service_id else s(name="")
+    row = (
+        _service(ctx.session, command.service_id) if command.service_id else s(name="")
+    )
     taken = ctx.session.exec(
         select(s).where(func.lower(s.name) == command.name.lower(), s.id != row.id)
     ).first()

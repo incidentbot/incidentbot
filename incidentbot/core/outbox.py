@@ -13,7 +13,8 @@ that may already have gone through is reported instead of being repeated.
 import http.client
 import threading
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -174,6 +175,20 @@ class Delivery:
             logger.warning("a step failed and will be retried", step=name, error=error)
             self.errors.append(error)
         return None
+
+    @contextmanager
+    def part(self, name: str) -> Iterator[None]:
+        """
+        Keep a failure in here from stopping what comes after. For a group of steps:
+        one ``attempt`` around them all would hide those that still have to be retried.
+        """
+        try:
+            yield
+        except Permanent as error:
+            logger.warning("skipped a part", part=name, error=str(error))
+        except Exception as error:
+            logger.warning("a part failed and will be retried", part=name, error=error)
+            self.errors.append(error)
 
     def _unknown(self, name: str) -> None:
         logger.error(

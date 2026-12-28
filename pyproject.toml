@@ -12,12 +12,12 @@ alembic = "^1.20.1"
 apscheduler = "^3.11.4"
 fastapi = "^0.170.1"
 granian = "^2.8.10"
-jinja2 = "^3.1.6"
 psycopg = {extras = ["binary"], version = "^3.3.11"}
 pydantic = {extras = ["email"], version = "^2.12.5"}
-pydantic-settings = {extras = ["yaml"], version = "^2.16.4"}
+pydantic-settings = "^2.16.4"
 pyjwt = "^2.15.1"
 python-dotenv = "^1.2.1"
+pyyaml = "^6.0.3"
 requests = "^2.33.0"
 slack-bolt = "^1.31.2"
 slack-sdk = "^3.53.0"
@@ -61,11 +61,10 @@ extend_exclude = ["alembic"]
 # Runtime deps with no direct import:
 #   alembic       — used via CLI (`alembic upgrade head`) and excluded migration dir
 #   psycopg       — loaded by SQLAlchemy from the connection URL at runtime
-#   python-dotenv — loaded by pydantic-settings automatically
-#   jinja2        — required by FastAPI's Jinja2Templates used in widget.py
-DEP002 = ["alembic", "psycopg", "python-dotenv", "jinja2"]
-# typing_extensions is a transitive dep used directly in schema/settings
-DEP003 = ["typing_extensions"]
+DEP002 = ["alembic", "psycopg"]
+# Always there with the package we do name: starlette with fastapi, aiohttp with
+# matrix-nio.
+DEP003 = ["starlette", "aiohttp"]
 
 [tool.coverage.run]
 source = ["incidentbot"]

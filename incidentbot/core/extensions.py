@@ -9,10 +9,17 @@ class Extensions(Protocol):
     ) -> tuple[dict[str, Any], str]:
         """Return cleaned params and a description, or raise a ``CoreError``."""
 
-    def postmortem_writer(self, *, automatic: bool = False) -> str | None:
-        """The add-on to write a postmortem, if one is set up."""
+    def postmortem_writer(self, *, for_incident: Any = None) -> str | None:
+        """
+        The add-on to write a postmortem, if one is set up.
+
+        With ``for_incident``, only one that writes them unasked when it is resolved.
+        """
 
     def postmortem_syncer(self) -> str | None: ...
+
+    def meeting_link(self, channel_name: str) -> str | None:
+        """Create a meeting, if an add-on can."""
 
 
 class NoExtensions:
@@ -21,10 +28,13 @@ class NoExtensions:
 
         raise NotFound(f"There is no add-on called {addon}.")
 
-    def postmortem_writer(self, *, automatic: bool = False) -> str | None:
+    def postmortem_writer(self, *, for_incident: Any = None) -> str | None:
         return None
 
     def postmortem_syncer(self) -> str | None:
+        return None
+
+    def meeting_link(self, channel_name: str) -> str | None:
         return None
 
 

@@ -50,9 +50,7 @@ class ApplicationData(SQLModel, table=True):
     deletable: bool | None = None
     description: str | None = None
     id: uuid.UUID = Field(primary_key=True, default_factory=uuid.uuid4)
-    json_data: dict | None = Field(
-        sa_column=Column(JSON), default_factory=dict
-    )
+    json_data: dict | None = Field(sa_column=Column(JSON), default_factory=dict)
     name: str
     updated_at: NaiveDatetime | None = Field(
         sa_column=Column(
@@ -240,9 +238,7 @@ class JiraIssueRecord(SQLModel, table=True):
 
 
 class GitlabIssueRecord(SQLModel, table=True):
-    id: str = Field(
-        default=None, primary_key=True
-    )  # GitLab Issue ID (globally unique)
+    id: str = Field(default=None, primary_key=True)  # GitLab Issue ID (globally unique)
     parent: int = Field(
         foreign_key="incidentrecord.id", ondelete="CASCADE", exclude=True
     )
@@ -439,7 +435,7 @@ class OAuthRecord(SQLModel, table=True):
     data: dict = Field(sa_column=Column(JSON, nullable=False))
     expires_at: datetime | None = Field(default=None, index=True)
     key: str = Field(primary_key=True)  # a hash, for anything secret
-    kind: str = Field(primary_key=True)  # client, login, code or refresh
+    kind: str = Field(primary_key=True)  # client, login, code, refresh or spent
 
 
 class CommandLog(SQLModel, table=True):

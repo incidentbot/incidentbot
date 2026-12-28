@@ -21,7 +21,9 @@ def _reader(session: Session, actor: Actor) -> Level:
         return Level.OWNER
     level = access.level_of(session, actor.user_id)
     if level < Level.MANAGER:
-        raise Denied("You do not have access to incidents. An owner can give it to you.")
+        raise Denied(
+            "You do not have access to incidents. An owner can give it to you."
+        )
     if actor.kind is Kind.CLIENT and policy.READ not in actor.scopes:
         raise Denied(f"This token does not have the {policy.READ} scope.")
     return level
@@ -187,7 +189,9 @@ def pending_proposals(
 
 def services(session: Session, actor: Actor) -> list[db.ServiceProfile]:
     _reader(session, actor)
-    return list(session.exec(select(db.ServiceProfile).order_by(db.ServiceProfile.name)))
+    return list(
+        session.exec(select(db.ServiceProfile).order_by(db.ServiceProfile.name))
+    )
 
 
 def service(session: Session, actor: Actor, service_id: int) -> db.ServiceProfile:
@@ -220,6 +224,15 @@ def tokens(session: Session, actor: Actor) -> list[db.ApiToken]:
     if level is not Level.OWNER:
         query = query.where(t.user_id == actor.user_id)
     return list(session.exec(query))
+
+
+def grants(session: Session, actor: Actor) -> list[db.AccessGrant]:
+    """Who was given access, for owners. Owners set by the deployer are not here."""
+    if access.level_of(session, actor.user_id) is not Level.OWNER:
+        raise Denied("Only an owner of Incident Bot can see that.")
+    if actor.kind is not Kind.PERSON:
+        raise Denied("Only a person can see that, in chat.")
+    return list(session.exec(select(db.AccessGrant).order_by(db.AccessGrant.id)))
 
 
 @dataclass(frozen=True)

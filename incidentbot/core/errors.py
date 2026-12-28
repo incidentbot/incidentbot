@@ -17,6 +17,10 @@ class NotFound(CoreError):
 class Invalid(CoreError):
     code = "invalid"
 
+    def __init__(self, message: str, field: str | None = None) -> None:
+        super().__init__(message)
+        self.field = field  # which part of a form it is about, if any
+
 
 class Conflict(CoreError):
     code = "conflict"

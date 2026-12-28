@@ -113,5 +113,7 @@ def _claim(
         session.rollback()
         first = session.get(db.CommandLog, name)
         if first.fingerprint != fingerprint:
-            raise Conflict("That request key was already used for something else.") from None
+            raise Conflict(
+                "That request key was already used for something else."
+            ) from None
         return first, first.result

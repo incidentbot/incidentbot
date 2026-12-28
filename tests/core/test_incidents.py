@@ -32,7 +32,11 @@ def test_opening_records_who_and_what(open_incident, recorder):
     assert (incident.created_by, incident.created_by_name) == ("U0ALICE", "U0ALICE")
     assert incident.workaround_status == "none"
     entry = timeline(id)[0]
-    assert (entry.actor_kind, entry.actor_id, entry.via) == ("person", "U0ALICE", "slack")
+    assert (entry.actor_kind, entry.actor_id, entry.via) == (
+        "person",
+        "U0ALICE",
+        "slack",
+    )
     assert recorder.names() == ["incident.opened"]
 
 
@@ -224,7 +228,9 @@ def test_simultaneous_changes_are_all_kept(open_incident, monkeypatch):
     with ThreadPoolExecutor(8) as pool:
         list(
             pool.map(
-                lambda n: execute(c.AddTimelineEntry(incident_id=id, text=str(n)), ALICE),
+                lambda n: execute(
+                    c.AddTimelineEntry(incident_id=id, text=str(n)), ALICE
+                ),
                 range(16),
             )
         )
@@ -303,7 +309,9 @@ def test_editing_then_approving(proposal, session):
             c.EditProposal(proposal_id=proposal_id, changes={"status": "nope"}), BOB
         )
     with pytest.raises(Invalid):
-        execute(c.EditProposal(proposal_id=proposal_id, changes={"incident_id": 9}), BOB)
+        execute(
+            c.EditProposal(proposal_id=proposal_id, changes={"incident_id": 9}), BOB
+        )
     execute(
         c.EditProposal(proposal_id=proposal_id, changes={"status": "monitoring"}), BOB
     )
@@ -367,7 +375,8 @@ def test_a_report_becomes_an_incident_once(workspace, recorder, session):
     with pytest.raises(Denied):
         queries.reports(session, NOBODY)
     opened = execute(
-        c.OpenIncident(description="Payments", components="Pay", report_id=report), ALICE
+        c.OpenIncident(description="Payments", components="Pay", report_id=report),
+        ALICE,
     )
     session.expire_all()
     row = queries.report(session, ALICE, report)

@@ -69,11 +69,16 @@ def changes_since(session: Session, proposal: db.Proposal) -> list[str]:
     entries = session.exec(
         select(db.IncidentEvent)
         .where(db.IncidentEvent.parent == proposal.incident_id)
-        .order_by(col(db.IncidentEvent.created_at).desc())
+        .order_by(
+            col(db.IncidentEvent.created_at).desc(),
+            col(db.IncidentEvent.message_ts).desc(),  # finer than some databases' clock
+        )
         .limit(50)
     ).all()
     written = proposal.created_at.replace(tzinfo=None, microsecond=0)
-    recent = [e.text or e.title or "An image" for e in entries if e.created_at >= written]
+    recent = [
+        e.text or e.title or "An image" for e in entries if e.created_at >= written
+    ]
     return recent[:5] or ["The incident's details changed."]
 
 
