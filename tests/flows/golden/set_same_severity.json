@@ -1,0 +1,10 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "text": "The severity for this incident is already SEV1.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

@@ -1,0 +1,134 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-16",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "set_this_severity_modal_header_C0NEW003",
+      "text": {
+       "text": "INC-1",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "block_id": "set_this_severity_modal_description",
+      "text": {
+       "text": ":mag_right: *Description:* Checkout is slow",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "block_id": "set_this_severity_modal_components",
+      "text": {
+       "text": ":jigsaw: *Components:* Checkout API",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "block_id": "set_this_severity_modal_impact",
+      "text": {
+       "text": ":chart_with_upwards_trend: *Impact:* Some orders fail",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "block_id": "set_this_severity_modal_current_severity_header",
+      "text": {
+       "text": "Set Severity",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "block_id": "set_this_severity_modal_severity_select",
+      "elements": [
+       {
+        "action_id": "incident.set_this_severity",
+        "initial_option": {
+         "text": {
+          "emoji": true,
+          "text": "SEV2",
+          "type": "plain_text"
+         },
+         "value": "sev2"
+        },
+        "options": [
+         {
+          "text": {
+           "emoji": true,
+           "text": "SEV1",
+           "type": "plain_text"
+          },
+          "value": "sev1"
+         },
+         {
+          "text": {
+           "emoji": true,
+           "text": "SEV2",
+           "type": "plain_text"
+          },
+          "value": "sev2"
+         },
+         {
+          "text": {
+           "emoji": true,
+           "text": "SEV3",
+           "type": "plain_text"
+          },
+          "value": "sev3"
+         },
+         {
+          "text": {
+           "emoji": true,
+           "text": "SEV4",
+           "type": "plain_text"
+          },
+          "value": "sev4"
+         }
+        ],
+        "placeholder": {
+         "emoji": true,
+         "text": "SEV2",
+         "type": "plain_text"
+        },
+        "type": "static_select"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "elements": [
+       {
+        "text": "When you click Done, the severity will be updated to the value selected above. The channel will be notified of this change. The home message in the digest channel will also be updated.",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "callback_id": "incident.set_this_severity_modal",
+    "submit": {
+     "text": "Done",
+     "type": "plain_text"
+    },
+    "title": {
+     "text": "Set severity",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

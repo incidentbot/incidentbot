@@ -1,0 +1,9 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "Sorry, I don't know the command `dance please` yet."
+  },
+  "method": "chat.postMessage"
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "I don't know the command `dance`.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

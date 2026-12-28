@@ -1,0 +1,219 @@
+[
+ {
+  "args": {
+   "hash": "h",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "incident.declare_incident_modal.set_description",
+      "element": {
+       "action_id": "incident.declare_incident_modal.set_description",
+       "max_length": 40,
+       "placeholder": {
+        "text": "A brief description of the problem.",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Description",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "block_id": "incident.declare_incident_modal.set_components",
+      "element": {
+       "action_id": "incident.declare_incident_modal.set_components",
+       "max_length": 60,
+       "placeholder": {
+        "text": "Components impacted by the problem. (comma-separated)",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Components",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "block_id": "incident.declare_incident_modal.set_impact",
+      "element": {
+       "action_id": "incident.declare_incident_modal.set_impact",
+       "initial_value": "None",
+       "max_length": 120,
+       "min_length": 0,
+       "placeholder": {
+        "text": "Any known impact the problem is causing for users.",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Impact",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.declare_incident_modal.set_severity",
+       "initial_option": {
+        "text": {
+         "text": "SEV4",
+         "type": "plain_text"
+        },
+        "value": "sev4"
+       },
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV1",
+          "type": "plain_text"
+         },
+         "value": "sev1"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV2",
+          "type": "plain_text"
+         },
+         "value": "sev2"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV3",
+          "type": "plain_text"
+         },
+         "value": "sev3"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "SEV4",
+          "type": "plain_text"
+         },
+         "value": "sev4"
+        }
+       ],
+       "placeholder": {
+        "emoji": true,
+        "text": "Select a severity...",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      },
+      "block_id": "incident.declare_incident_modal.set_severity",
+      "text": {
+       "text": "*Severity*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.declare_incident_modal.set_additional_comms_channel",
+       "initial_option": {
+        "text": {
+         "text": "No",
+         "type": "plain_text"
+        },
+        "value": "false"
+       },
+       "options": [
+        {
+         "text": {
+          "text": "Yes",
+          "type": "plain_text"
+         },
+         "value": "true"
+        },
+        {
+         "text": {
+          "text": "No",
+          "type": "plain_text"
+         },
+         "value": "false"
+        }
+       ],
+       "placeholder": {
+        "text": "Select...",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      },
+      "block_id": "incident.declare_incident_modal.set_additional_comms_channel",
+      "text": {
+       "text": "*Create additional comms channel?*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.declare_incident_modal.set_security_type",
+       "initial_option": {
+        "text": {
+         "text": "Yes",
+         "type": "plain_text"
+        },
+        "value": "true"
+       },
+       "options": [
+        {
+         "text": {
+          "text": "Yes",
+          "type": "plain_text"
+         },
+         "value": "true"
+        },
+        {
+         "text": {
+          "text": "No",
+          "type": "plain_text"
+         },
+         "value": "false"
+        }
+       ],
+       "placeholder": {
+        "text": "Yes",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      },
+      "block_id": "is_security_incident",
+      "text": {
+       "text": "*Is this a security incident?*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "text": {
+       "text": ":lock: *Security incident channels will be created as private channels.*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     }
+    ],
+    "callback_id": "declare_incident_modal",
+    "submit": {
+     "text": "Start",
+     "type": "plain_text"
+    },
+    "title": {
+     "text": "Start a new incident",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   },
+   "view_id": "V1"
+  },
+  "method": "views.update"
+ }
+]

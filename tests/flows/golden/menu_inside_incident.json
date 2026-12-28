@@ -1,0 +1,139 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "elements": [
+      {
+       "action_id": "incident.describe_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Describe",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "describe_this_incident"
+      },
+      {
+       "action_id": "incident.set_this_severity_modal",
+       "text": {
+        "emoji": true,
+        "text": "Set Severity",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "this_incident_set_severity_modal"
+      },
+      {
+       "action_id": "incident.set_this_status_modal",
+       "text": {
+        "emoji": true,
+        "text": "Set Status",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "this_incident_set_this_status_modal"
+      },
+      {
+       "action_id": "incident.view_responders",
+       "text": {
+        "emoji": true,
+        "text": "Responders",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "this_incident_view_responders"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.view_events",
+       "text": {
+        "emoji": true,
+        "text": "Events",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "view_incident_events"
+      },
+      {
+       "action_id": "incident.sync_or_create_postmortem",
+       "text": {
+        "emoji": true,
+        "text": "Postmortem",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "sync_or_create_postmortem"
+      },
+      {
+       "action_id": "incident.get_help_for_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Get Help",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "get_help_for_this_incident"
+      },
+      {
+       "action_id": "pager",
+       "text": {
+        "emoji": true,
+        "text": "Page On-call",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.archive_incident_channel",
+       "confirm": {
+        "confirm": {
+         "text": "Archive",
+         "type": "plain_text"
+        },
+        "deny": {
+         "text": "Cancel",
+         "type": "plain_text"
+        },
+        "style": "danger",
+        "text": {
+         "text": "This will archive the incident channel. Make sure the incident is resolved and a postmortem has been created if needed.",
+         "type": "mrkdwn"
+        },
+        "title": {
+         "text": "Archive this channel?",
+         "type": "plain_text"
+        }
+       },
+       "style": "danger",
+       "text": {
+        "emoji": true,
+        "text": "Archive Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "archive_incident_channel"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Options for managing this incident.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

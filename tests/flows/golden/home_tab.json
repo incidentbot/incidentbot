@@ -1,0 +1,74 @@
+[
+ {
+  "args": {
+   "user_id": "U0ALICE",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "Declare a new incident below or use `/incidentbot` anywhere in Slack.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "declare_incident_modal",
+        "style": "danger",
+        "text": {
+         "emoji": true,
+         "text": "Declare Incident",
+         "type": "plain_text"
+        },
+        "type": "button",
+        "value": "show_declare_incident_modal"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "text": ":fire: Incidents",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* _Open Since_ *<TIME>+00:00*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "text": "This list is truncated to the last 5 most recent incidents.",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]

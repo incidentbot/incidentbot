@@ -1,0 +1,58 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":fire: Responders for INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "text": {
+      "text": "These people are currently responding to this incident.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "> <@U0ALICE> is currently *Incident Commander*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.leave_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Leave",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "leave_this_incident_as_incident_commander"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "text": {
+      "text": "> <@U0BOB> is currently *Scribe*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Responders list.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

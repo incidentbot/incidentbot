@@ -1,0 +1,38 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":fire: Incidents",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "text": {
+      "text": "> :slack: <#C0NEW003> *|* *INC-1* *|* :rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "This list is truncated to the last 5 most recent incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0GENERAL",
+   "text": "incident list",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

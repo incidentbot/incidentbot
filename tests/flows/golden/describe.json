@@ -1,0 +1,74 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "block_id": "digest_channel_description",
+     "text": {
+      "text": "Checkout is slow",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "block_id": "digest_channel_link",
+     "text": {
+      "text": ":slack: *Channel:* <#C0NEW003>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_components_impact",
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nCheckout API",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_status_severity",
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nInvestigating",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV2",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "This message is a current description of this incident sent at user request.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Describe incident."
+  },
+  "method": "chat.postMessage"
+ }
+]

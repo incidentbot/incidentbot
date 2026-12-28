@@ -1,0 +1,9 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "pong"
+  },
+  "method": "chat.postMessage"
+ }
+]

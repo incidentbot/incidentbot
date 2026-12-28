@@ -1,0 +1,105 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "block_id": "digest_channel_description",
+     "text": {
+      "text": "Checkout is slow",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "block_id": "digest_channel_link",
+     "text": {
+      "text": ":slack: *Channel:* <#C0NEW003>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_components_impact",
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nCheckout API",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_status_severity",
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nInvestigating",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV1",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "Digest message has been updated.",
+   "ts": "1700000000.000004"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: Severity Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "The incident severity has changed to *SEV1*. This signifies a critical production scenario that impacts most or all users with a major impact on SLAs. This is an all-hands-on-deck scenario that requires swift action to restore operation. Customers must be notified.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "The incident severity has been changed to sev1."
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "topic": "Severity: SEV1 | Status: Investigating | Incident Commander: <@U0ALICE>"
+  },
+  "method": "conversations.setTopic"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":ring_buoy: Help",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "block_id": "help_message",
+     "text": {
+      "text": "\n> To interact with this incident: `/incidentbot this`\n\n> To interact with the bot in general: `/incidentbot`\n\n",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "To interact with an incident, use `/incidentbot this`"
+  },
+  "method": "chat.postMessage"
+ }
+]

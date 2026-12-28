@@ -1,0 +1,9 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "Use my slash command! `/incidentbot`"
+  },
+  "method": "chat.postMessage"
+ }
+]

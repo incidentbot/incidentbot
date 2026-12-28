@@ -1,0 +1,55 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":incoming_envelope: Incident Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": "*Incident:*\n :slack: <#C0NEW003>",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Posted At:*\n <TIME>",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Impacted Resources:*\n Checkout API",
+       "type": "mrkdwn"
+      },
+      {
+       "text": "*Sent By:*\n <@U0ALICE>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Current Status*\n We found the cause.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "This update was provided by the incident management team in response to an ongoing incident.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "Incident update for incident <#C0NEW003>: We found the cause."
+  },
+  "method": "chat.postMessage"
+ }
+]

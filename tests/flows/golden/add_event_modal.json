@@ -1,0 +1,67 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-24",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "add_event_date",
+      "element": {
+       "action_id": "add_event_date",
+       "placeholder": {
+        "text": "Select a date",
+        "type": "plain_text"
+       },
+       "type": "datepicker"
+      },
+      "label": {
+       "text": "Date",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "block_id": "add_event_time",
+      "element": {
+       "action_id": "add_event_time",
+       "placeholder": {
+        "text": "Select time",
+        "type": "plain_text"
+       },
+       "type": "timepicker"
+      },
+      "label": {
+       "text": "Time",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "block_id": "add_event_text",
+      "element": {
+       "action_id": "add_event_text",
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Description",
+       "type": "plain_text"
+      },
+      "type": "input"
+     }
+    ],
+    "callback_id": "incident.add_event_modal",
+    "private_metadata": "C0NEW003",
+    "submit": {
+     "text": "Add",
+     "type": "plain_text"
+    },
+    "title": {
+     "text": "Add Event",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

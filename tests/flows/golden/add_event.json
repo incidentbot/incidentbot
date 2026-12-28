@@ -1,0 +1,18 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "> *<TIME>* \u2014 Turned off the new cache _(added by <@U0ALICE>)_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Timeline event added: <TIME> \u2014 Turned off the new cache"
+  },
+  "method": "chat.postMessage"
+ }
+]

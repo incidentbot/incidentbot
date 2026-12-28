@@ -1,0 +1,285 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "Events - INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.add_event_modal",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Add Entry",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_The incident was reported by Alice Ash_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by Alice Ash  [system]\nThe incident was reported by Alice Ash",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_alice joined the incident as Incident Commander_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by NotAvailable  [system]\nalice joined the incident as Incident Commander",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_bob joined the incident as Scribe_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by NotAvailable  [system]\nbob joined the incident as Scribe",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_bob left the incident as Scribe_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by NotAvailable  [system]\nbob left the incident as Scribe",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_The incident severity was changed to SEV1_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by NotAvailable  [system]\nThe incident severity was changed to SEV1",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_The incident status was changed to identified_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "by NotAvailable  [system]\nThe incident status was changed to identified",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.delete_event",
+      "confirm": {
+       "confirm": {
+        "text": "Delete",
+        "type": "plain_text"
+       },
+       "deny": {
+        "text": "Cancel",
+        "type": "plain_text"
+       },
+       "text": {
+        "text": "_Turned off the new cache_",
+        "type": "mrkdwn"
+       },
+       "title": {
+        "text": "Delete this event?",
+        "type": "plain_text"
+       }
+      },
+      "style": "danger",
+      "text": {
+       "text": "Delete",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME>*  by U0ALICE  [user]\nTurned off the new cache",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Incident events.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

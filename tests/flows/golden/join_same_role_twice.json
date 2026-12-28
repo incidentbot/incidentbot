@@ -1,0 +1,10 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "text": "You have already joined this incident as *Incident Commander*.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

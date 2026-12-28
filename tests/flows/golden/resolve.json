@@ -1,0 +1,174 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "INC-1 [Resolved] :tada:",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "block_id": "digest_channel_description",
+     "text": {
+      "text": "Checkout is slow",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "block_id": "digest_channel_link",
+     "text": {
+      "text": ":slack: *Channel:* <#C0NEW003>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_components_impact",
+     "fields": [
+      {
+       "text": ":jigsaw: *Components:*\nCheckout API",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":chart_with_upwards_trend: *Impact:*\nSome orders fail",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "block_id": "digest_channel_status_severity",
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nResolved :white_check_mark:",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV1",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "The digest message has been updated.",
+   "ts": "1700000000.000004"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "topic": "Severity: SEV1 | Status: Resolved | Incident Commander: <@U0ALICE>"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":fire_extinguisher: Status Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "The incident status has changed to *Resolved*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "The incident status has been changed to resolved."
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":white_check_mark: Incident Resolved",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": ":tada: This incident has been marked as *Resolved*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "Use *Generate Postmortem* to create a postmortem document.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "resolution_postmortem_buttons",
+     "elements": [
+      {
+       "action_id": "incident.generate_postmortem",
+       "style": "primary",
+       "text": {
+        "text": "Generate Postmortem",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "block_id": "resolution_buttons",
+     "elements": [
+      {
+       "action_id": "incident.export_chat_logs",
+       "style": "primary",
+       "text": {
+        "text": "Export Chat Logs",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.archive_incident_channel",
+       "style": "danger",
+       "text": {
+        "text": "Archive Channel",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "The incident has been resolved."
+  },
+  "method": "chat.postMessage"
+ }
+]

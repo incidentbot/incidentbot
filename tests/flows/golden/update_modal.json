@@ -1,0 +1,88 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-30",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "This will send a message to <#C0DIGEST> in a thread under the selected incident's original announcement message. This is useful to keep users not directly involved in the incident up to date regarding its status.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.update_modal.select_incident",
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "<#C0NEW003>",
+          "type": "plain_text"
+         },
+         "value": "<#C0NEW003>"
+        }
+       ],
+       "placeholder": {
+        "emoji": true,
+        "text": "Select an ongoing incident...",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      },
+      "block_id": "incident_update_modal_incident_channel",
+      "text": {
+       "text": "Associated Incident:",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "block_id": "incident_update_modal_impacted_resources",
+      "element": {
+       "action_id": "incident.update_modal.set_impacted_resources",
+       "placeholder": {
+        "text": "e.g. API, Authentication, Dashboards",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Impacted Resources:",
+       "type": "plain_text"
+      },
+      "type": "input"
+     },
+     {
+      "block_id": "incident_update_modal_message",
+      "element": {
+       "action_id": "incident.update_modal.set_message",
+       "placeholder": {
+        "text": "A brief message to include with this update.",
+        "type": "plain_text"
+       },
+       "type": "plain_text_input"
+      },
+      "label": {
+       "text": "Message to Include:",
+       "type": "plain_text"
+      },
+      "type": "input"
+     }
+    ],
+    "callback_id": "incident_update_modal",
+    "submit": {
+     "text": "Submit",
+     "type": "plain_text"
+    },
+    "title": {
+     "text": "Provide incident update",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

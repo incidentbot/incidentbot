@@ -1,0 +1,161 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": ":bust_in_silhouette: Role Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "<@U0ALICE> has joined this incident as *Incident Commander*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "<@id='U0ALICE' username='alice' name='alice' team_id='T0EXAMPLE'> has joined this incident as *Incident Commander*."
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "text": "You have joined this incident as Incident Commander. The Incident Commander is the decision maker during a major incident, delegating tasks and listening to input from subject matter experts in order to bring the incident to resolution. They become the highest ranking individual on any major incident call, regardless of their day-to-day rank. Their decisions made as commander are final.\n\nYour job as an Incident Commander is to listen to the call and to watch the incident Slack room in order to provide clear coordination, recruiting others to gather context and details. You should not be performing any actions or remediations, checking graphs, or investigating logs. Those tasks should be delegated.\n\nAn IC should also be considering next steps and backup plans at every opportunity, in an effort to avoid getting stuck without any clear options to proceed and to keep things moving towards resolution.\n\nMore information: https://response.pagerduty.com/training/incident_commander/",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "topic": "Severity: SEV2 | Status: Investigating | Incident Commander: <@U0ALICE>"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udc65  Roles \u2014 INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_incident_commander",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_incident_commander"
+     },
+     "text": {
+      "text": "*Incident Commander*\n<@U0ALICE>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.leave_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Leave Incident Commander",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "leave_this_incident_as_incident_commander"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_scribe",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_scribe"
+     },
+     "text": {
+      "text": "*Scribe*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_subject_matter_expert",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_subject_matter_expert"
+     },
+     "text": {
+      "text": "*Subject Matter Expert*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_this_incident_communications_liaison",
+      "text": {
+       "emoji": true,
+       "text": "Join",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "join_this_incident_communications_liaison"
+     },
+     "text": {
+      "text": "*Communications Liaison*\n_Open_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "text": "Click *Join* to claim a role. *Leave* only applies to roles you currently hold.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Role assignments for this incident.",
+   "ts": "1700000000.000007"
+  },
+  "method": "chat.update"
+ }
+]

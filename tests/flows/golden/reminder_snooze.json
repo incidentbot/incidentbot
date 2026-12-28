@@ -1,0 +1,16 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "text": ":white_check_mark: Got it. I'll remind the channel again in *60 minutes*."
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "ts": "1700000000.000001"
+  },
+  "method": "chat.delete"
+ }
+]
