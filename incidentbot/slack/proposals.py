@@ -1,6 +1,7 @@
 """Approve, Edit and Discard: how a person decides what a client asked for."""
 
 from incidentbot.chat import views
+from incidentbot.chat.message import Message
 from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
 from incidentbot.core import queries
@@ -25,33 +26,41 @@ def _load(it: Interaction, number: int) -> db.Proposal:
 
 def _show(it: Interaction, number: int, warning: list[str] | None = None) -> None:
     """Redraw the message that was clicked. Copies elsewhere are redrawn by the core."""
-    proposal = _load(it, number)
+    message = _message(it, _load(it, number), warning)
     if not it.message_ts or it.body.get("container", {}).get("is_ephemeral"):
-        it.reply(views.proposal(proposal, _incident(it, proposal), warning=warning))
+        it.reply(message)
         return
-    it.edit_message(views.proposal(proposal, _incident(it, proposal), warning=warning))
+    it.edit_message(message)
+
+
+def _message(it: Interaction, proposal: db.Proposal, warning=None) -> Message:
+    incident = _incident(it, proposal)
+    with it.session() as session:
+        subjects = queries.subjects(session, proposal)
+    return views.proposal(proposal, incident, subjects, warning=warning)
 
 
 @action("proposal.review")
 def review(it: Interaction) -> None:
     """From App Home, where a proposal is only a line."""
-    proposal = _load(it, int(it.value))
-    it.reply(views.proposal(proposal, _incident(it, proposal)))
+    it.reply(_message(it, _load(it, int(it.value))))
 
 
 @action("proposal.approve")
 def approve(it: Interaction) -> None:
-    number, _, seen = it.value.partition(":")
+    number, version, revision = it.value.split(":")
     command = c.ApproveProposal(
-        proposal_id=int(number), seen_revision=int(seen) if seen else None
+        proposal_id=int(number),
+        seen_version=int(version),
+        seen_revision=int(revision) if revision else None,
     )
     try:
         it.run(command)
     except Changed as change:
         _show(it, int(number), change.changes)
         it.reply(
-            "The incident changed after this was written, so nothing was done. Check "
-            "it against what is new, then approve, edit or discard it."
+            f"{change} So nothing was done. Check what is new, then approve, edit or "
+            "discard it."
         )
         return
     except Conflict:

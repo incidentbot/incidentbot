@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException
 
 from incidentbot.core.errors import CoreError
@@ -78,6 +79,12 @@ def _validation(request: Request, error: RequestValidationError) -> JSONResponse
     return answer(422, " ".join(problems), "invalid")
 
 
+def _refused(request: Request, error: Exception) -> JSONResponse:
+    """The database cannot hold it, such as a number that is far too large."""
+    logger.warning("a request held something unusable", path=request.url.path)
+    return answer(422, "Something in the request cannot be used.", "invalid")
+
+
 def _unexpected(request: Request, error: Exception) -> JSONResponse:
     logger.exception("a request failed", path=request.url.path, error=error)
     return answer(500, "Something went wrong. The bot's logs say more.", "error")
@@ -87,4 +94,6 @@ def install(app: FastAPI) -> None:
     app.add_exception_handler(CoreError, _core)
     app.add_exception_handler(HTTPException, _http)
     app.add_exception_handler(RequestValidationError, _validation)
+    app.add_exception_handler(DataError, _refused)
+    app.add_exception_handler(OverflowError, _refused)
     app.add_exception_handler(Exception, _unexpected)

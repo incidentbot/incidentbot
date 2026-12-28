@@ -199,3 +199,13 @@ def test_graphql_goes_through_the_real_client(turn_on, open_incident, requests_m
     assert load(incident.id).severity == "sev1"
     retry()
     assert len(seen) == 1  # a refusal is not repeated
+
+
+def test_a_label_does_not_say_what_a_private_incident_is_about(
+    gitlab, open_incident, requests_mock
+):
+    gitlab(auto_create_incident=True, include_private_incidents=True)
+    open_incident(is_security_incident=True, description="Leaked key")
+    (made,) = sent(requests_mock, "POST")
+    assert "inc-1" in made["labels"]
+    assert not any("leaked" in label for label in made["labels"])

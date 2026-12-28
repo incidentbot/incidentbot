@@ -1,6 +1,6 @@
 """The Slack Web API client, and small helpers for reading from it."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from functools import lru_cache
 from typing import Any
 
@@ -19,24 +19,21 @@ client = WebClient(
     retry_handlers=[RateLimitErrorRetryHandler(max_retry_count=2)],
 )
 
-# Errors that another try will not fix.
-PERMANENT = {
-    "account_inactive",
-    "already_archived",
-    "cannot_dm_bot",
-    "cant_update_message",
-    "channel_not_found",
-    "edit_window_closed",
-    "invalid_blocks",
-    "is_archived",
-    "message_not_found",
-    "messages_tab_disabled",
-    "missing_scope",
-    "msg_too_long",
-    "not_in_channel",
-    "restricted_action",
-    "user_disabled",
-    "user_not_found",
+# Refusals worth another try, because Slack recovers or someone fixes the token. Any
+# other is a clear no, and repeating it would only hold up what comes next.
+PASSING = {
+    "accesslimited",
+    "fatal_error",
+    "internal_error",
+    "invalid_auth",
+    "not_authed",
+    "ratelimited",
+    "rate_limited",
+    "request_timeout",
+    "service_unavailable",
+    "team_added_to_org",
+    "token_expired",
+    "token_revoked",
 }
 
 
@@ -47,13 +44,16 @@ def error_code(error: SlackApiError) -> str:
         return ""
 
 
-def call(method: Callable, /, **arguments: Any):
-    """Call Slack, and sort failures into those worth another try and those not."""
+def call(method: Callable, /, *, _expected: Iterable[str] = (), **arguments: Any):
+    """
+    Call Slack, and sort failures into those worth another try and those not. Codes in
+    ``_expected`` are left as they are, for the caller to deal with.
+    """
     try:
         return method(**arguments)
     except SlackApiError as error:
         code = error_code(error)
-        if code in PERMANENT:
+        if code and code not in PASSING and code not in _expected:
             raise Permanent(f"Slack refused: {code}") from error
         if getattr(error.response, "status_code", 0) >= 500:
             # Slack may have done it before it broke.

@@ -13,6 +13,8 @@ from incidentbot.addons.base import (
     Permissions,
     Problem,
     calling,
+    ticket_label,
+    ticket_labels,
     is_private,
 )
 from incidentbot.chat.message import Button, Buttons, Header, Message, Text, esc
@@ -119,7 +121,7 @@ class Jira(Addon):
             "summary": " ".join(params["summary"].split())[:255],
             "description": params["description"],
             "issuetype": {"name": params["issue_type"]},
-            "labels": [*self.config.labels, incident.channel_name or incident.slug],
+            "labels": [*self.config.labels, ticket_label(incident)],
         }
         if params.get("priority"):
             fields["priority"] = {"name": params["priority"]}
@@ -168,8 +170,8 @@ class Jira(Addon):
         )
         if wanted is None:
             return
-        label = incident.channel_name or incident.slug
-        jql = f'project = "{self.config.project}" AND labels = "{label}"'
+        marks = ", ".join(f'"{mark}"' for mark in ticket_labels(incident))
+        jql = f'project = "{self.config.project}" AND labels IN ({marks})'
         with calling(self.title):
             found = self._api.get(
                 "rest/api/2/search/jql",

@@ -145,6 +145,17 @@ class MatrixClient:
     def invite(self, room_id: str, user_id: str) -> None:
         self._call("room_invite", room_id, user_id)
 
+    def is_private(self, room_id: str) -> bool:
+        """Invite-only, unreadable from outside, and only our own people in it."""
+        rule = self.state(room_id, "m.room.join_rules", {})
+        history = self.state(room_id, "m.room.history_visibility", {})
+        ours = server_of(self.user_id)
+        return (
+            rule.get("join_rule", "invite") == "invite"
+            and history.get("history_visibility") != "world_readable"
+            and all(server_of(u) == ours for u in self.in_or_invited(room_id))
+        )
+
     def members(self, room_id: str) -> dict[str, str]:
         """Everyone in the room, and their names."""
         found = self._call("joined_members", room_id).members
@@ -232,7 +243,13 @@ class MatrixClient:
                 answer = await self._api.sync(timeout=30000 if caught_up else 0)
                 self._checked("sync", answer)
                 for room_id, invitation in answer.rooms.invite.items():
-                    await self._answer(room_id, invitation)
+                    try:
+                        await self._answer(room_id, invitation)
+                    except Exception as error:
+                        # What was said in other rooms still has to be heard.
+                        logger.warning(
+                            "could not join a room", room=room_id, error=str(error)
+                        )
                 # What was said before the bot started is not for it to act on.
                 if caught_up:
                     for room_id, room in answer.rooms.join.items():

@@ -83,8 +83,8 @@ def test_buttons_become_commands_once():
                 Buttons(
                     [
                         Button("Join", "incident.join_this_incident_lead"),
-                        Button("Approve", "proposal.approve", "12:"),
-                        Button("Approve anyway", "proposal.approve", "13:7"),
+                        Button("Approve", "proposal.approve", "12:1:"),
+                        Button("Approve anyway", "proposal.approve", "13:2:7"),
                         Button("Stop", "reminder.dismiss.custom-1"),
                         Button("Only in Slack", "something.else"),
                         Button("Docs", url="https://example.com"),
@@ -95,7 +95,7 @@ def test_buttons_become_commands_once():
     )
     body = content["body"]
     assert body.count("!incident join <role>") == 1
-    assert "!incident approve 12\n" in body and "!incident approve 13 7" in body
+    assert "!incident approve 12 1\n" in body and "!incident approve 13 2 7" in body
     assert "!incident stop custom-1" in body
     assert "Only in Slack" not in body
     assert "Docs (https://example.com)" in body

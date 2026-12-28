@@ -137,6 +137,23 @@ def test_v2_data_survives_the_upgrade_and_the_way_back(v2):
     assert snapshot(engine) == before
 
 
+def test_upgrading_again_does_not_hide_ordinary_incidents(v2):
+    name, engine = v2
+    alembic(name, "upgrade", "head")
+    with engine.begin() as connection:
+        # As v3 opens them: the channel is private, the incident is not.
+        connection.exec_driver_sql(
+            "INSERT INTO incidentrecord (id, slug, description, components, status, "
+            "severity, has_private_channel, restricted, created_by, revision, "
+            "workaround_status) VALUES (4, 'inc-4', 'Slow', 'Search', "
+            "'investigating', 'sev3', true, false, 'U0ALICE', 1, 'unknown')"
+        )
+    alembic(name, "downgrade", V2)
+    alembic(name, "upgrade", "head")
+    (row,) = rows(engine, "SELECT restricted FROM incidentrecord WHERE id = 4")
+    assert row["restricted"] is False
+
+
 def test_the_models_can_read_v2_rows_and_carry_on_numbering(v2, monkeypatch):
     name, engine = v2
     # v2 rows were numbered by the sequence, so move it past the ones above.

@@ -34,7 +34,7 @@
         "type": "plain_text"
        },
        "type": "button",
-       "value": "2:"
+       "value": "2:2:"
       },
       {
        "action_id": "proposal.edit",

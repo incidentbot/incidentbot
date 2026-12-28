@@ -288,7 +288,7 @@ def test_a_client_only_opens_an_incident_once_someone_approves(bot, workspace):
     choose(review_channel="C0REVIEW")
     number = client_asks(c.OpenIncident(**FORM))
     assert rows(db.IncidentRecord) == []
-    bot.click("proposal.approve", BOB, "C0REVIEW", value=f"{number}:")
+    bot.click("proposal.approve", BOB, "C0REVIEW", value=f"{number}:1:")
     opened = rows(db.IncidentRecord)[0]
     # Both are let in: the person the client works for, and whoever approved.
     assert {ALICE, BOB} <= set(workspace.channels[opened.channel_id]["members"])
@@ -298,8 +298,8 @@ def test_approving_twice_does_it_once(bot, workspace, incident):
     incident_id, channel = incident()
     number = client_asks(c.PostUpdate(incident_id=incident_id, message="All clear"))
     workspace.take()
-    bot.click("proposal.approve", ALICE, channel, value=f"{number}:")
-    bot.click("proposal.approve", BOB, channel, value=f"{number}:")
+    bot.click("proposal.approve", ALICE, channel, value=f"{number}:1:")
+    bot.click("proposal.approve", BOB, channel, value=f"{number}:1:")
     calls = workspace.take()
     posts = [
         c

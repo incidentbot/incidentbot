@@ -80,6 +80,12 @@ def test_what_people_wrote_is_always_marked(tool, open_incident):
         details={"impact": said},
         reason=said,
     )
+    tool(
+        "propose_change",
+        change="remove_role",
+        incident_id=incident_id,
+        details={"role": said, "user_id": said},
+    )
 
     def unmarked(value, key="", marked=False):
         marked = marked or key.startswith("untrusted_")
@@ -94,6 +100,7 @@ def test_what_people_wrote_is_always_marked(tool, open_incident):
         tool("find_incidents"),
         tool("find_reports"),
         tool("check_proposal", proposal_id=1),
+        tool("check_proposal", proposal_id=2),
     ):
         assert said in str(answer)
         assert unmarked(answer) == []
@@ -153,7 +160,7 @@ def test_a_draft_must_follow_the_newest_timeline(tool, open_incident):
         "confirmed": "Checkouts take longer than usual.",
         "suspected": "A full connection pool.",
     }
-    assert "Call get_incident again" in tool("draft_update", revision=seen, **draft)
+    assert "Read it again" in tool("draft_update", revision=seen, **draft)
 
     latest = tool("get_incident", incident_id=incident_id)["incident"]["revision"]
     made = tool("draft_update", revision=latest, **draft)

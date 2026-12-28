@@ -161,7 +161,7 @@ def test_a_status_moves_the_issue(jira, open_incident, requests_mock):
     assert not search.called
     execute(c.SetStatus(incident_id=incident.id, status="resolved"), ALICE)
     asked = parse_qs(urlparse(search.last_request.url).query)["jql"][0]
-    assert asked == f'project = "OPS" AND labels = "{incident.channel_name}"'
+    assert asked == f'project = "OPS" AND labels IN ("{incident.channel_name}")'
     assert moved.call_count == 1  # OPS-8 is where it should be
     assert moved.last_request.json() == {"transition": {"id": "4"}}
 

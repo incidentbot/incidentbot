@@ -3,13 +3,29 @@
 from datetime import datetime
 from typing import Annotated, Any, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+)
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 ShortText = Annotated[Text, StringConstraints(max_length=500)]
-LongText = Annotated[Text, StringConstraints(max_length=8000)]
-Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=8000)]
+# The most a Slack form can hold, so whoever approves it can also edit it.
+LongText = Annotated[Text, StringConstraints(max_length=3000)]
+Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=3000)]
 
+
+def _plausible(moment: datetime) -> datetime:
+    # Times near either end of the calendar cannot be moved between time zones.
+    if not 2000 <= moment.year <= 2100:
+        raise ValueError("has to be between the years 2000 and 2100")
+    return moment
+
+
+Moment = Annotated[datetime, AfterValidator(_plausible)]
 Certainty = Literal["confirmed", "suspected", "ruled_out"]
 WorkaroundStatus = Literal["unknown", "none", "available"]
 
@@ -109,9 +125,9 @@ class PostUpdate(IncidentCommand):
 class AddTimelineEntry(IncidentCommand):
     summary: ClassVar = "add to the timeline"
     kind: Literal["event", "note", "finding"] = "note"
-    text: LongText
+    text: Annotated[Text, StringConstraints(max_length=8000)]
     certainty: Certainty | None = None
-    occurred_at: datetime | None = None
+    occurred_at: Moment | None = None
 
 
 class CaptureMessage(IncidentCommand):
@@ -209,7 +225,9 @@ class CloseReport(Command):
 
 class ApproveProposal(Command):
     proposal_id: int
-    # The incident revision the approver was looking at.
+    # What the approver was looking at. Without these, it is the original proposal and
+    # the incident as it was then.
+    seen_version: int = 1
     seen_revision: int | None = None
 
 

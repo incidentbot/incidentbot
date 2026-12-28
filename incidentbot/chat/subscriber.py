@@ -11,14 +11,31 @@ from incidentbot.chat import postmortem, views
 from incidentbot.chat.message import Message, esc
 from incidentbot.chat.port import current
 from incidentbot.configuration.settings import settings
-from incidentbot.core import access, extensions, preferences, provisioning, queries
+from incidentbot.core import (
+    access,
+    extensions,
+    preferences,
+    proposals,
+    provisioning,
+    queries,
+)
 from incidentbot.core import commands as c
 from incidentbot.core.actor import Actor
 from incidentbot.core.handlers import title
-from incidentbot.core.outbox import Delivery, Event, Subscriber
+from incidentbot.core.outbox import Delivery, Event, Permanent, Subscriber
 from incidentbot.core.service import execute
 from incidentbot.logging import logger
 from incidentbot.models import database as db
+
+
+# What to say in the incident's channel when something never went through.
+_LOST = {
+    "incident.update_posted": "The update was saved, but I could not post it to the "
+    "digest channel.",
+    "channel.export_requested": "I could not export this channel.",
+    "channel.archive_requested": "I could not archive this channel.",
+    "postmortem.requested": "I could not write the postmortem.",
+}
 
 
 def channel_name(incident: db.IncidentRecord, comms: bool = False) -> str:
@@ -85,8 +102,31 @@ class ChatSubscriber(Subscriber):
         handler(event, delivery, incident)
 
     def gave_up(self, event: Event) -> None:
-        if event.name == "incident.opened":
-            provisioning.ready(event.incident_id)
+        """Someone is told, because nothing in chat may vanish without a word."""
+        with Session(db.engine, expire_on_commit=False) as session:
+            if event.name == "incident.opened":
+                provisioning.ready(event.incident_id)
+            elif event.name in {"report.submitted", "proposal.created"}:
+                people = access.owners(session)
+                what = event.name.partition(".")[0]
+                text = (
+                    f":warning: A {what} is waiting, but I could not post it for "
+                    "review. Open my Home tab to see it."
+                )
+                for person in sorted(people):
+                    self._try(lambda p=person: current().tell(p, Message(text)))
+            elif lost := _LOST.get(event.name):
+                incident = session.get(db.IncidentRecord, event.incident_id)
+                if incident and incident.channel_id:
+                    text = Message(f":warning: {lost} The bot's logs say more.")
+                    self._try(lambda: current().post(incident.channel_id, text))
+
+    @staticmethod
+    def _try(call) -> None:
+        try:
+            call()
+        except Exception as error:
+            logger.warning("a courtesy message failed", error=str(error))
 
     # ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -108,13 +148,16 @@ class ChatSubscriber(Subscriber):
     def _refresh_digest(self, delivery: Delivery, incident) -> None:
         if not incident.digest_message_ts:
             return
-        channel, message = self._digest(incident)
-        if channel:
-            delivery.attempt(
-                "digest",
-                lambda: current().edit(channel, incident.digest_message_ts, message),
-                repeatable=True,
-            )
+        with delivery.part("digest channel"):
+            channel, message = self._digest(incident)
+            if channel:
+                delivery.step(
+                    "digest",
+                    lambda: current().edit(
+                        channel, incident.digest_message_ts, message
+                    ),
+                    repeatable=True,
+                )
 
     @staticmethod
     def _participants(incident) -> list[db.IncidentParticipant]:
@@ -160,6 +203,11 @@ class ChatSubscriber(Subscriber):
         if user_id:
             delivery.attempt(step, lambda: current().tell(user_id, Message(text)))
 
+    @staticmethod
+    def _proposal(session: Session, proposal: db.Proposal, incident) -> Message:
+        subjects = queries.subjects(session, proposal)
+        return views.proposal(proposal, incident, subjects)
+
     # ── Opening ───────────────────────────────────────────────────────────────
 
     def on_incident_opened(self, event, delivery, incident) -> None:
@@ -169,11 +217,17 @@ class ChatSubscriber(Subscriber):
         private = is_private(incident) or not public
 
         # Nothing else is possible without the channel, so this one may raise.
-        made = delivery.step(
-            "channel",
-            lambda: chat.create_channel(channel_name(incident), private),
-            repeatable=True,
-        )
+        try:
+            made = delivery.step(
+                "channel",
+                lambda: chat.create_channel(channel_name(incident), private),
+                repeatable=True,
+            )
+        except Exception:
+            if delivery.attempts:
+                # The chat platform is down, not just slow. Paging cannot wait for it.
+                provisioning.ready(incident.id)
+            raise
         channel = made["id"]
         provisioning.record(
             incident.id,
@@ -203,11 +257,12 @@ class ChatSubscriber(Subscriber):
         if incident.meeting_link:
             provisioning.record(incident.id, meeting_link=incident.meeting_link)
 
-        digest, message = self._digest(incident)
-        if digest:
-            ref = delivery.attempt("announce", lambda: chat.post(digest, message))
-            if ref:
-                provisioning.record(incident.id, digest_message_ts=ref)
+        with delivery.part("digest channel"):
+            digest, message = self._digest(incident)
+            if digest:
+                ref = delivery.step("announce", lambda: chat.post(digest, message))
+                if ref:
+                    provisioning.record(incident.id, digest_message_ts=ref)
 
         self._refresh_topic(delivery, incident)
         service = self._service(incident)
@@ -370,7 +425,8 @@ class ChatSubscriber(Subscriber):
         if not channel:
             return
         user = event.payload["user_id"]
-        delivery.attempt("tell", lambda: current().tell_in_channel(channel, user, text))
+        # Fails for someone who just left. Their role is in the channel anyway.
+        self._try(lambda: current().tell_in_channel(channel, user, text))
         if event.payload["lead"]:
             self._refresh_topic(delivery, incident)
         if ref := provisioning.role_panel(channel):
@@ -398,7 +454,12 @@ class ChatSubscriber(Subscriber):
         thread = (
             incident.digest_message_ts if settings.options.updates_in_threads else None
         )
-        delivery.step("update", lambda: current().post(digest, message, thread=thread))
+        ref = delivery.step(
+            "update", lambda: current().post(digest, message, thread=thread)
+        )
+        if ref is None:
+            unsure = "The update may not have been posted. Check the digest channel."
+            self._say(delivery, incident, "unsure", Message(f":warning: {unsure}"))
 
     # ── On request ────────────────────────────────────────────────────────────
 
@@ -428,6 +489,9 @@ class ChatSubscriber(Subscriber):
 
     def on_postmortem_requested(self, event, delivery, incident) -> None:
         """No add-on writes postmortems, so share one as a file."""
+        with Session(db.engine) as session:
+            if not delivery.steps and queries.postmortem_url(session, incident.id):
+                return  # two people asked
         current().collect_pins(incident)
         with Session(db.engine) as session:
             text = postmortem.markdown(session, incident.id)
@@ -470,14 +534,21 @@ class ChatSubscriber(Subscriber):
             return None
         if current().is_private(channel):
             return channel
-        logger.warning("the review channel is public, so owners are told in private")
+        logger.warning("the review channel is not private, so owners are told instead")
         return None
 
     def _to_reviewers(self, delivery, message: Message, *also: str | None):
         """Post where the team decides, or else to each owner in private."""
         if channel := self._review_channel():
-            ref = delivery.attempt("review", lambda: current().post(channel, message))
-            return channel, ref
+            try:
+                ref = delivery.step("review", lambda: current().post(channel, message))
+                return channel, ref
+            except Permanent as error:
+                logger.warning("the review channel cannot be used", error=str(error))
+        return self._to_owners(delivery, message, *also)
+
+    @staticmethod
+    def _to_owners(delivery, message: Message, *also: str | None):
         with Session(db.engine) as session:
             people = access.owners(session) | {a for a in also if a}
         for user in sorted(people):
@@ -547,13 +618,16 @@ class ChatSubscriber(Subscriber):
     def on_proposal_created(self, event, delivery, incident) -> None:
         with Session(db.engine) as session:
             proposal = session.get(db.Proposal, event.payload["proposal_id"])
-            message = views.proposal(proposal, incident)
+            message = self._proposal(session, proposal, incident)
             if incident and incident.channel_id:
                 channel = incident.channel_id
                 ref = self._say(delivery, incident, "proposal", message)
             elif incident and is_private(incident):
                 # No channel, and reviewers may not know the incident exists.
                 self._to_person(delivery, proposal.proposed_by, message)
+                return
+            elif proposals.is_private(proposal):
+                self._to_owners(delivery, message, proposal.proposed_by)
                 return
             else:
                 channel, ref = self._to_reviewers(
@@ -572,8 +646,12 @@ class ChatSubscriber(Subscriber):
     def _refresh_proposal(self, event, delivery, incident) -> None:
         with Session(db.engine) as session:
             proposal = session.get(db.Proposal, event.payload["proposal_id"])
+            message = self._proposal(session, proposal, incident)
         if proposal.message_ts:
-            message = views.proposal(proposal, incident)
+            if incident is None and proposals.is_private(proposal):
+                # An edit made it private after everyone there could read it.
+                self._to_owners(delivery, message, proposal.proposed_by)
+                message = Message("This proposal is now private. The owners have it.")
             delivery.attempt(
                 "proposal",
                 lambda: current().edit(

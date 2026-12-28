@@ -15,6 +15,7 @@ from incidentbot.chat.message import (
     Text,
     clip,
     esc,
+    split,
 )
 from incidentbot.chat.port import current
 from incidentbot.configuration.settings import settings
@@ -352,6 +353,10 @@ def timeline_added(entry: IncidentEvent, when: str) -> Message:
     return Message(f"{kind} added: {esc(entry.text)}", [Text(text)])
 
 
+def _long(text: str) -> list[Part]:
+    return [Text(piece) for piece in split(text)]
+
+
 def update(incident: IncidentRecord, payload: dict, by: str, when: str) -> Message:
     """An update for people outside the incident. Facts and guesses stay apart."""
     where = (
@@ -366,13 +371,13 @@ def update(incident: IncidentRecord, payload: dict, by: str, when: str) -> Messa
     parts: list[Part] = [
         Header(f"{icon('update')}Incident Update"),
         Fields(fields),
-        Text(f"*Current Status*\n {esc(payload['message'])}"),
+        *_long(f"*Current Status*\n {esc(payload['message'])}"),
     ]
     if payload.get("confirmed"):
-        parts.append(Text(f"*What we know*\n {esc(payload['confirmed'])}"))
+        parts += _long(f"*What we know*\n {esc(payload['confirmed'])}")
     if payload.get("suspected"):
-        parts.append(
-            Text(f"*What we suspect, not confirmed*\n {esc(payload['suspected'])}")
+        parts += _long(
+            f"*What we suspect, not confirmed*\n {esc(payload['suspected'])}"
         )
     parts.append(
         Note(
@@ -503,7 +508,7 @@ def report(item: Report, service: str | None, slug: str | None = None) -> Messag
         who = f"{esc(item.reporter_client)} for {who}"
     parts: list[Part] = [
         Header(f"📣 Report #{item.id}"),
-        Text(esc(clip(item.description, 2800))),
+        *_long(esc(item.description)),
     ]
     extra = []
     if item.impact:
@@ -543,13 +548,17 @@ def report(item: Report, service: str | None, slug: str | None = None) -> Messag
 
 
 LABELS = {
+    "entry_id": "Entry",
+    "key": "Reminder",
+    "report_id": "Report",
+    "service_id": "Service",
     "impacted_resources": "Impacted resources",
     "is_security_incident": "Security incident",
     "user_id": "Person",
     "occurred_at": "Happened at",
     **CONTACTS,
 }
-_HIDDEN = {"incident_id", "report_id", "service_id", "additional_comms_channel"}
+_HIDDEN = {"incident_id", "additional_comms_channel"}
 
 
 def proposal_summary(item: Proposal) -> str:
@@ -568,7 +577,7 @@ def proposal_summary(item: Proposal) -> str:
     return c.BY_NAME[item.command].summary
 
 
-def proposal_lines(item: Proposal) -> list[str]:
+def proposal_lines(item: Proposal, subjects: dict[str, str]) -> list[str]:
     lines = []
     payload = dict(item.payload)
     if item.command == c.RunAddonAction.__name__:
@@ -576,34 +585,39 @@ def proposal_lines(item: Proposal) -> list[str]:
     for key, value in payload.items():
         if key in _HIDDEN or value in (None, "", False, []):
             continue
+        value = subjects.get(key, value)
         if isinstance(value, list):
             value = ", ".join(map(str, value))
-        shown = mention(value) if key == "user_id" else esc(clip(str(value), 2000))
+        shown = mention(value) if key == "user_id" else esc(value)
         label = LABELS.get(key, key.replace("_", " ").capitalize())
         lines.append(f"*{label}:* {shown}")
     return lines
 
 
 def proposal(
-    item: Proposal, incident: IncidentRecord | None, *, warning: list[str] | None = None
+    item: Proposal,
+    incident: IncidentRecord | None,
+    subjects: dict[str, str],
+    *,
+    warning: list[str] | None = None,
 ) -> Message:
+    """``subjects`` comes from ``queries.subjects``. Nothing may be left out here."""
     summary = proposal_summary(item)
     who = mention(item.proposed_by, item.proposed_by_name)
     if item.proposed_by_client:
         who = f"{esc(item.proposed_by_client)} for {who}"
     about = f" on *{tag(incident.slug)}*" if incident else ""
     parts: list[Part] = [Text(f"📝 {who} wants to {summary}{about}")]
-    if lines := proposal_lines(item):
-        parts.append(Text(clip("\n".join(lines), 2900)))
+    if lines := proposal_lines(item, subjects):
+        parts += _long("\n".join(lines))
     if item.reason:
         parts.append(Text(f"*Why:* {esc(clip(item.reason, 1000))}"))
     if warning:
         changed = "\n".join(f"• {esc(clip(line, 200))}" for line in warning)
-        parts.append(
-            Text(f":warning: *The incident changed after this was written:*\n{changed}")
-        )
+        parts.append(Text(f":warning: *This changed since it was written:*\n{changed}"))
     if item.status == "pending":
-        approve = f"{item.id}:{incident.revision if warning and incident else ''}"
+        seen = incident.revision if warning and incident else ""
+        approve = f"{item.id}:{item.version}:{seen}"
         parts.append(
             Buttons(
                 [

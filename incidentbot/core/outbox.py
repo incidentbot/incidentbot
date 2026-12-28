@@ -128,8 +128,9 @@ def _may_have_worked(error: Exception) -> bool:
 class Delivery:
     """One subscriber working through one event."""
 
-    def __init__(self, id: int, steps: dict[str, Any]) -> None:
+    def __init__(self, id: int, steps: dict[str, Any], attempts: int = 0) -> None:
         self.id = id
+        self.attempts = attempts  # earlier ones, that failed
         self.steps = dict(steps)
         self.errors: list[Exception] = []
 
@@ -223,6 +224,7 @@ class Dispatcher:
 
     def start(self, workers: int = 4) -> None:
         self._stopping = False
+        _forget_absent()
         for number in range(workers):
             thread = threading.Thread(
                 target=self._work, name=f"outbox-{number}", daemon=True
@@ -273,7 +275,7 @@ class Dispatcher:
             return False
         delivery_id, subscriber_name, event, steps, attempts = claimed
         subscriber = _subscribers[subscriber_name]
-        delivery = Delivery(delivery_id, steps)
+        delivery = Delivery(delivery_id, steps, attempts)
         try:
             subscriber.handle(event, delivery)
             if delivery.errors:
@@ -288,13 +290,16 @@ class Dispatcher:
     def _claim(names: Iterable[str]):
         d, e = db.OutboxDelivery, db.OutboxEvent
         earlier, earlier_event = aliased(d), aliased(e)
-        # Within an incident, each subscriber sees events in the order they happened.
+        # Within an incident, each subscriber sees events in the order they happened. One
+        # that keeps failing stops holding up the rest, except for the first, because
+        # nothing can be said about an incident before it has a channel.
         blocked = exists().where(
             earlier.event_id == earlier_event.id,
             earlier.subscriber == d.subscriber,
             earlier_event.incident_id == e.incident_id,
             earlier_event.id < e.id,
             col(earlier.status).in_(["pending", "sending"]),
+            or_(earlier.attempts < 2, earlier_event.name == "incident.opened"),
         )
         with Session(db.engine) as session:
             session.execute(
@@ -384,6 +389,24 @@ class Dispatcher:
                 .values(status=status, last_error=error and error[:1000])
             )
             session.commit()
+
+
+def _forget_absent() -> None:
+    """
+    Drop what is still waiting for an add-on that was turned off. Turning it back on
+    much later must not page people about an incident that is long over.
+    """
+    d = db.OutboxDelivery
+    with Session(db.engine) as session:
+        session.execute(
+            update(d)
+            .where(
+                col(d.status).in_(["pending", "sending"]),
+                col(d.subscriber).not_in(list(_subscribers)),
+            )
+            .values(status="failed", last_error="The add-on was turned off.")
+        )
+        session.commit()
 
 
 dispatcher = Dispatcher()

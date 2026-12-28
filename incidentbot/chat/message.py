@@ -22,6 +22,22 @@ def clip(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+def split(text: str, limit: int = 2900) -> list[str]:
+    """Cut escaped text into pieces that fit in one part each, losing nothing."""
+    pieces = []
+    while len(text) > limit:
+        end = max(text.rfind("\n", 0, limit), text.rfind(" ", 0, limit)) + 1
+        if end < limit // 2:
+            end = limit
+            # Not in the middle of something like &amp;
+            start = text.rfind("&", end - 5, end)
+            if start != -1 and ";" not in text[start:end]:
+                end = start
+        pieces.append(text[:end])
+        text = text[end:]
+    return [*pieces, text]
+
+
 @dataclass(frozen=True)
 class Confirm:
     title: str

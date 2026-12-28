@@ -80,15 +80,7 @@ class MatrixPort:
             self.client.set_state(channel_id, "m.room.power_levels", levels)
 
     def is_private(self, channel_id: str) -> bool:
-        """Invite-only, unreadable from outside, and only our own people in it."""
-        rule = self.client.state(channel_id, "m.room.join_rules", {})
-        history = self.client.state(channel_id, "m.room.history_visibility", {})
-        ours = server_of(self.client.user_id)
-        return (
-            rule.get("join_rule", "invite") == "invite"
-            and history.get("history_visibility") != "world_readable"
-            and all(server_of(u) == ours for u in self.client.in_or_invited(channel_id))
-        )
+        return self.client.is_private(channel_id)
 
     @staticmethod
     def digest_room() -> str | None:

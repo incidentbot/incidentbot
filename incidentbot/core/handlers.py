@@ -177,7 +177,13 @@ def open_incident(ctx: Context, command: c.OpenIncident) -> dict[str, Any]:
         report.decided_at = now()
         ctx.session.add(report)
         ctx.log(f"Opened from a report by {report.reporter_name}")
-        ctx.emit("report.opened", {"report_id": report.id})
+        # Not tied to the incident, so thanking someone never holds up its channel.
+        emit(
+            ctx.session,
+            "report.opened",
+            ctx.actor,
+            {"report_id": report.id, "incident_id": incident.id},
+        )
 
     _start_reminders(ctx)
     ctx.emit(
@@ -370,11 +376,16 @@ def record_workaround(ctx: Context, command: c.RecordWorkaround) -> dict[str, An
     return {"status": command.status}
 
 
+@validates(c.SetReleaseContacts)
+def _check_contacts(ctx: Context, command: c.SetReleaseContacts) -> None:
+    if not (command.logs or command.release or command.rollback):
+        raise Invalid("Name at least one person.")
+
+
 @handles(c.SetReleaseContacts)
 def set_release_contacts(ctx: Context, command: c.SetReleaseContacts) -> dict[str, Any]:
+    _check_contacts(ctx, command)
     contacts = command.model_dump(exclude={"incident_id"}, exclude_none=True)
-    if not contacts:
-        raise Invalid("Name at least one person.")
     ctx.incident.release_contacts = (ctx.incident.release_contacts or {}) | contacts
     ctx.touch()
     names = {"logs": "view logs", "release": "release", "rollback": "roll back"}
@@ -470,11 +481,21 @@ def capture_message(ctx: Context, command: c.CaptureMessage) -> dict[str, Any]:
     return {"created": True, "entry_id": str(entry.id)}
 
 
+@validates(c.SetCertainty)
+def _check_certainty(ctx: Context, command: c.SetCertainty) -> None:
+    if _entry(ctx, command.entry_id).kind != "finding":
+        raise Invalid("Only findings can be confirmed, suspected or ruled out.")
+
+
+@validates(c.RemoveTimelineEntry)
+def _check_entry(ctx: Context, command: c.RemoveTimelineEntry) -> None:
+    _entry(ctx, command.entry_id)
+
+
 @handles(c.SetCertainty)
 def set_certainty(ctx: Context, command: c.SetCertainty) -> dict[str, Any]:
+    _check_certainty(ctx, command)
     entry = _entry(ctx, command.entry_id)
-    if entry.kind != "finding":
-        raise Invalid("Only findings can be confirmed, suspected or ruled out.")
     if entry.certainty == command.certainty:
         return {"changed": False}
     entry.certainty = command.certainty
@@ -571,6 +592,20 @@ def _start_reminders(ctx: Context) -> None:
         ctx.session.add(row)
 
 
+def adopt_open_incidents() -> None:
+    """Give reminders to open incidents that have none, such as those from v2."""
+    r, i = db.IncidentReminder, db.IncidentRecord
+    with Session(db.engine) as session:
+        for incident in session.exec(
+            select(i).where(
+                col(i.resolved_at).is_(None), col(i.id).not_in(select(r.incident_id))
+            )
+        ):
+            if not is_final(incident.status):
+                _start_reminders(Context(session, Actor.system("start"), incident))
+        session.commit()
+
+
 def _stop_reminders(ctx: Context) -> None:
     ctx.session.execute(
         update(db.IncidentReminder)
@@ -605,6 +640,11 @@ def set_reminder(ctx: Context, command: c.SetReminder) -> dict[str, Any]:
         )
     )
     return {"key": key, "minutes": command.minutes, "repeat": command.repeat}
+
+
+@validates(c.SnoozeReminder, c.StopReminder)
+def _check_reminder(ctx: Context, command) -> None:
+    _need_reminder(ctx, command.key)
 
 
 @handles(c.SnoozeReminder)
@@ -740,7 +780,7 @@ def _open_report(session: Session, report_id: int) -> db.Report:
 
 @handles(c.ClaimOwnership)
 def claim_ownership(ctx: Context, command: c.ClaimOwnership) -> dict[str, Any]:
-    if access.owners(ctx.session):
+    if access.has_owner(ctx.session):
         raise Denied("Incident Bot already has an owner. Ask them for access.")
     # Asked now, never from a cache: this is what the whole setup rests on.
     person = directory.current().person(ctx.actor.user_id, fresh=True)

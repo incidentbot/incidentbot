@@ -5,6 +5,7 @@ from importlib.util import find_spec
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from granian.utils.proxies import wrap_asgi_with_proxy_headers
 from starlette.concurrency import run_in_threadpool
 
 from incidentbot import startup
@@ -85,10 +86,28 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.cors_origins,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-            allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
-            expose_headers=["Idempotent-Replayed", "WWW-Authenticate"],
+            allow_headers=[
+                "Authorization",
+                "Content-Type",
+                "Idempotency-Key",
+                "Last-Event-ID",
+                "Mcp-Protocol-Version",
+                "Mcp-Session-Id",
+            ],
+            expose_headers=[
+                "Idempotent-Replayed",
+                "Mcp-Session-Id",
+                "WWW-Authenticate",
+            ],
         )
     return app
 
 
-app = create_app()
+def behind_proxies(app):
+    """Learn callers' addresses from the proxies in TRUSTED_PROXIES, for limits."""
+    if not settings.trusted_proxies:
+        return app
+    return wrap_asgi_with_proxy_headers(app, trusted_hosts=settings.trusted_proxies)
+
+
+app = behind_proxies(create_app())

@@ -456,3 +456,47 @@ def test_it_starts_without_the_mcp_package():
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+# ── Input nobody should send ──────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "incidents?cursor=²",
+        "incidents?cursor=abc",
+        "incidents?cursor=99999999999999999999",
+        "incidents?service_id=99999999999999999999",
+        "incidents/99999999999999999999",
+        "reports/99999999999999999999",
+    ],
+)
+def test_strange_values_are_refused_politely(web, token, path):
+    answer = web.get(f"/api/v3/{path}", headers={"Authorization": f"Bearer {token()}"})
+    assert answer.status_code == 422, answer.text
+
+
+def test_limits_can_count_callers_behind_a_proxy(configure):
+    from incidentbot.api import main
+
+    seen = []
+
+    async def app(scope, receive, send):
+        seen.append(scope["client"][0])
+
+    async def call(client):
+        scope = {
+            "type": "http",
+            "client": (client, 1),
+            "headers": [(b"x-forwarded-for", b"203.0.113.9")],
+        }
+        await main.behind_proxies(app)(scope, None, None)
+
+    import asyncio
+
+    asyncio.run(call("10.0.0.5"))
+    configure(TRUSTED_PROXIES="10.0.0.5")
+    asyncio.run(call("10.0.0.5"))
+    asyncio.run(call("198.51.100.7"))  # not a proxy we know
+    assert seen == ["10.0.0.5", "203.0.113.9", "198.51.100.7"]

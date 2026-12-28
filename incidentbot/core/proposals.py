@@ -51,13 +51,29 @@ def load(session: Session, actor: Actor, proposal_id: int) -> db.Proposal:
     missing = NotFound("There is no such proposal, or you do not have access to it.")
     if proposal is None:
         raise missing
-    if proposal.incident_id is not None:
-        incident = session.get(db.IncidentRecord, proposal.incident_id)
-        if incident is None or not access.can_see(session, actor, incident):
-            raise missing
-    elif access.level_of(session, actor.user_id) < access.Level.MANAGER:
+    if not can_see(session, actor, proposal, access.level_of(session, actor.user_id)):
         raise missing
     return proposal
+
+
+def is_private(proposal: db.Proposal) -> bool:
+    """Whether it asks to open an incident that few people may know about."""
+    wanted = proposal.payload
+    return bool(wanted.get("restricted") or wanted.get("is_security_incident"))
+
+
+def can_see(
+    session: Session, actor: Actor, proposal: db.Proposal, level: access.Level
+) -> bool:
+    if level < access.Level.MANAGER:
+        return False
+    about = proposal.incident_id or (proposal.result or {}).get("incident_id")
+    if about is not None:
+        incident = session.get(db.IncidentRecord, about)
+        return incident is not None and access.can_see(session, actor, incident, level)
+    if is_private(proposal):
+        return level is access.Level.OWNER or proposal.proposed_by == actor.user_id
+    return True
 
 
 def command_of(proposal: db.Proposal) -> c.Command:
@@ -92,6 +108,15 @@ def approve(context, command: c.ApproveProposal) -> dict[str, Any]:
 
     proposal = load(session, approver, command.proposal_id)
     _decide(session, proposal, approver, "approved")
+    if (
+        proposal.version != command.seen_version
+        and proposal.edited_by != approver.user_id
+    ):
+        raise Changed(
+            None,
+            [f"{proposal.edited_by_name} edited the proposal."],
+            "This was edited since you saw it.",
+        )
 
     wanted = command_of(proposal)
     if policy.decide(session, approver, wanted) is not policy.Client.ALLOW:
@@ -112,6 +137,14 @@ def approve(context, command: c.ApproveProposal) -> dict[str, Any]:
         proposal.proposed_by_name,
         proposal.proposed_by_client,
     )
+    if (
+        proposer.kind is not Kind.SYSTEM
+        and access.level_of(session, proposer.user_id) < access.Level.MANAGER
+    ):
+        raise Denied(
+            f"{proposal.proposed_by_name} no longer has access to incidents, so this "
+            "cannot be done in their name. Discard it."
+        )
     data = HANDLERS[type(wanted)](
         Context(session, proposer, incident, approver=approver), wanted
     )
@@ -157,10 +190,9 @@ def edit(context, command: c.EditProposal) -> dict[str, Any]:
     incident = None
     if proposal.incident_id is not None:
         incident = session.get(db.IncidentRecord, proposal.incident_id)
-        # The editor has just seen the incident as it is now.
-        proposal.revision = incident.revision
     validate(Context(session, context.actor, incident), edited)
     proposal.payload = edited.model_dump(mode="json", exclude_none=True)
+    proposal.version += 1
     proposal.edited_by = context.actor.user_id
     proposal.edited_by_name = context.actor.name
     session.add(proposal)

@@ -80,6 +80,31 @@ def owners(session: Session) -> set[str]:
     return {id for id in ids if level_of(session, id) is Level.OWNER}
 
 
+def has_owner(session: Session) -> bool:
+    """
+    Whether anyone can still act as an owner. If in doubt, yes.
+
+    ``owners`` leaves out people it cannot look up, which is right for giving access
+    but would let someone take over while the platform's directory is failing.
+    """
+    ids = set(settings.owner_user_ids) | set(
+        session.exec(
+            select(db.AccessGrant.subject_id).where(db.AccessGrant.level == "owner")
+        )
+    )
+    for id in ids:
+        try:
+            person = directory.current().person(id, fresh=True)
+        except Exception as error:
+            logger.exception("could not look up an owner", user=id, error=error)
+            return True
+        if person and not (
+            person.is_bot or person.is_deactivated or person.is_external
+        ):
+            return True
+    return False
+
+
 def can_see(
     session: Session,
     actor: Actor,

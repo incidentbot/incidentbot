@@ -7,7 +7,7 @@ from incidentbot.addons import registry
 from incidentbot.chat.automations import Automations
 from incidentbot.chat.subscriber import ChatSubscriber
 from incidentbot.configuration.settings import settings
-from incidentbot.core import outbox
+from incidentbot.core import handlers, outbox
 from incidentbot.logging import logger
 from incidentbot.version import APP_VERSION
 
@@ -55,6 +55,7 @@ def start() -> None:
         # Usually a wrong token. The check can say which one.
         _stop_for([p for p in checks.platform() if p.stops])
         raise
+    handlers.adopt_open_incidents()
     outbox.dispatcher.start()
     jobs.start()
     for problem in checks.ownership():

@@ -54,7 +54,7 @@ async function call(path, options) {
   const response = await fetch(path, options);
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Try again.");
+    throw new Error(body.error?.message || "Something went wrong. Try again.");
   }
   return body;
 }

@@ -1,5 +1,7 @@
 """Reading the record. Everything here returns only what the caller may see."""
 
+import re
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -10,7 +12,7 @@ from incidentbot.configuration.settings import settings
 from incidentbot.core import access, policy, proposals
 from incidentbot.core.access import Level
 from incidentbot.core.actor import Actor, Kind
-from incidentbot.core.errors import Denied, NotFound
+from incidentbot.core.errors import Denied, Invalid, NotFound
 from incidentbot.core.handlers import is_final
 from incidentbot.models import database as db
 
@@ -87,7 +89,7 @@ def incidents(
         )
 
     found: list[db.IncidentRecord] = []
-    last = int(cursor) if cursor and cursor.isdigit() else None
+    last = _cursor(cursor)
     while len(found) <= limit:
         step = query.where(i.id < last) if last else query
         rows = session.exec(step.limit(limit + 1)).all()
@@ -98,6 +100,14 @@ def incidents(
     more = len(found) > limit
     items = found[:limit]
     return Page(items, str(items[-1].id) if more else None)
+
+
+def _cursor(value: str | None) -> int | None:
+    if not value:
+        return None
+    if not re.fullmatch(r"[0-9]{1,9}", value):
+        raise Invalid("The cursor is not one from an earlier answer.")
+    return int(value)
 
 
 def happened_at(entry: db.IncidentEvent) -> datetime:
@@ -157,7 +167,11 @@ def report(session: Session, actor: Actor, report_id: int) -> db.Report:
     """Managers can read any report. Everyone else can read only their own."""
     row = session.get(db.Report, report_id)
     own = row is not None and row.reporter_id == actor.user_id
-    if own and (actor.kind is Kind.PERSON or policy.REPORT in actor.scopes):
+    if (
+        own
+        and (actor.kind is Kind.PERSON or policy.REPORT in actor.scopes)
+        and access.level_of(session, actor.user_id) >= access.Level.REPORTER
+    ):
         return row
     _reader(session, actor)
     if row is None:
@@ -168,6 +182,32 @@ def report(session: Session, actor: Actor, report_id: int) -> db.Report:
 def proposal(session: Session, actor: Actor, proposal_id: int) -> db.Proposal:
     _reader(session, actor)
     return proposals.load(session, actor, proposal_id)
+
+
+def subjects(session: Session, proposal: db.Proposal) -> dict[str, str]:
+    """What the IDs in a proposal stand for, so people can tell what they approve."""
+    ids, found = proposal.payload, {}
+    if service_id := ids.get("service_id"):
+        row = session.get(db.ServiceProfile, service_id)
+        found["service_id"] = row.name if row else "One that was deleted"
+    if report_id := ids.get("report_id"):
+        row = session.get(db.Report, report_id)
+        if row:
+            who = row.reporter_name or row.reporter_id
+            found["report_id"] = f"#{row.id} from {who}: {row.description}"
+    if entry_id := ids.get("entry_id"):
+        row = session.get(db.IncidentEvent, uuid.UUID(entry_id))
+        found["entry_id"] = (
+            row.text or row.title or "An image" if row else "One that was removed"
+        )
+    if key := ids.get("key"):
+        r = db.IncidentReminder
+        row = session.exec(
+            select(r).where(r.incident_id == proposal.incident_id, r.key == key)
+        ).first()
+        configured = {item.id: item.message for item in settings.reminders}
+        found["key"] = (row and row.message) or configured.get(key, key)
+    return found
 
 
 def pending_proposals(
@@ -181,8 +221,7 @@ def pending_proposals(
         query = query.where(p.incident_id == incident_id)
     visible = []
     for row in session.exec(query.limit(200)):
-        parent = row.incident_id and session.get(db.IncidentRecord, row.incident_id)
-        if not parent or access.can_see(session, actor, parent, level):
+        if proposals.can_see(session, actor, row, level):
             visible.append(row)
     return visible[:limit]
 

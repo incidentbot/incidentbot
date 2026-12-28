@@ -44,7 +44,10 @@ class SlackPort:
             wanted = name if attempt == 1 else f"{name}-{attempt}"
             try:
                 made = call(
-                    client.conversations_create, name=wanted, is_private=private
+                    client.conversations_create,
+                    name=wanted,
+                    is_private=private,
+                    _expected={"name_taken"},
                 )
                 return self._made(made["channel"])
             except SlackApiError as error:
@@ -88,11 +91,17 @@ class SlackPort:
     def invite(self, channel_id: str, user_ids: list[str]) -> None:
         present = self._directory.channel_members(channel_id)
         missing = [u for u in user_ids if u not in present]
+        present_already = {"already_in_channel", "cant_invite_self"}
         for user in missing:
             try:
-                call(client.conversations_invite, channel=channel_id, users=user)
+                call(
+                    client.conversations_invite,
+                    channel=channel_id,
+                    users=user,
+                    _expected=present_already,
+                )
             except SlackApiError as error:
-                if error_code(error) not in {"already_in_channel", "cant_invite_self"}:
+                if error_code(error) not in present_already:
                     raise
 
     def make_admin(self, channel_id: str, user_id: str) -> None:
@@ -114,7 +123,14 @@ class SlackPort:
 
     def is_private(self, channel_id: str) -> bool:
         # Asked every time: a channel can be made public after it was chosen.
-        info = channel_info(channel_id, fresh=True)
+        try:
+            info = channel_info(channel_id, fresh=True)
+        except SlackApiError as error:
+            if error_code(error) == "channel_not_found":
+                return False  # deleted, or the bot was removed from it
+            raise
+        if info.get("is_archived"):
+            return False
         return bool(info.get("is_private")) and not info.get("is_ext_shared")
 
     def digest_channel(self) -> dict | None:
@@ -154,7 +170,12 @@ class SlackPort:
 
     def pin(self, channel_id: str, ref: str) -> None:
         try:
-            call(client.pins_add, channel=channel_id, timestamp=ref)
+            call(
+                client.pins_add,
+                channel=channel_id,
+                timestamp=ref,
+                _expected={"already_pinned"},
+            )
         except SlackApiError as error:
             if error_code(error) != "already_pinned":
                 raise

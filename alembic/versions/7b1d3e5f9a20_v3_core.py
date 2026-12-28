@@ -189,6 +189,7 @@ def upgrade():
     sa.Column('result', sa.JSON(), nullable=True),
     sa.Column('revision', sa.Integer(), nullable=True),
     sa.Column('status', sa.String(), nullable=False),
+    sa.Column('version', sa.Integer(), nullable=False),
     sa.Column('via', sa.String(), nullable=False),
     sa.ForeignKeyConstraint(['incident_id'], ['incidentrecord.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
@@ -257,6 +258,12 @@ def upgrade():
 
 
 def downgrade():
+    # Most v3 channels are private without the incident being private. Left as it is,
+    # upgrading again would hide ordinary incidents.
+    op.execute(
+        'UPDATE incidentrecord SET has_private_channel = restricted '
+        'WHERE created_by IS NOT NULL'
+    )
     for table in CHILD_TABLES:
         op.drop_constraint(f'{table}_parent_fkey', table, type_='foreignkey')
     op.drop_constraint('incidentrecord_service_id_fkey', 'incidentrecord', type_='foreignkey')

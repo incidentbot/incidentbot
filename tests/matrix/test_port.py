@@ -6,6 +6,7 @@ import pytest
 from incidentbot.chat.message import Message
 from incidentbot.core.outbox import Permanent
 from incidentbot.matrix import setup
+from incidentbot.cache import Cache
 from incidentbot.matrix.client import MatrixClient
 from tests.matrix.homeserver import (
     ALICE,
@@ -350,3 +351,29 @@ def test_the_environment_wins_and_missing_values_are_named(monkeypatch):
     assert made.config.homeserver == "https://env.example.com"
     assert made.missing() == ["MATRIX_USER_ID"]
     assert "secret-value" not in repr(made.config)
+
+
+def test_a_room_gives_access_only_while_it_is_private(chat, server):
+    directory = chat.directory
+    server.room("!ops:example.com", {BOT, ALICE})
+    assert directory.group_members("!ops:example.com") == {BOT, ALICE}
+    directory._rooms = Cache(30)
+    server.room("!ops:example.com", {BOT, ALICE}, "public")
+    assert directory.group_members("!ops:example.com") == frozenset()
+
+
+def test_a_failed_invitation_does_not_drop_what_was_said(server):
+    import threading
+
+    new = server.write(DIGEST, ALICE, "!incident help")
+    server.fail["join"] = ("M_FORBIDDEN", "gone")
+    server.syncs = [
+        _sync(),
+        _sync({DIGEST: [new]}, {"!home:example.com": _invitation(ALICE)}),
+    ]
+    heard, done = [], threading.Event()
+    client = MatrixClient("https://matrix.example.com", BOT, "token", api=server)
+    client.listen(lambda room, event: (heard.append(event.event_id), done.set()))
+    assert done.wait(5)
+    client.close()
+    assert len(heard) == 1

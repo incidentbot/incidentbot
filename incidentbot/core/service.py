@@ -12,7 +12,7 @@ from incidentbot.core import access, policy, proposals
 from incidentbot.core import commands as c
 from incidentbot.core.actor import Actor
 from incidentbot.core.clock import now
-from incidentbot.core.errors import Conflict, Denied, NotFound
+from incidentbot.core.errors import Changed, Conflict, Denied, NotFound
 from incidentbot.core.handlers import HANDLERS, Context
 from incidentbot.core.outbox import dispatcher
 from incidentbot.core.policy import Client
@@ -40,13 +40,15 @@ def execute(
     idempotency_key: str | None = None,
     propose: bool = False,
     reason: str | None = None,
+    seen_revision: int | None = None,
 ) -> Result:
     """
     Check, apply and record a command, then let everyone else know.
 
     A client's request that needs a person's approval comes back as ``proposed``.
     People can pass ``propose`` to save a draft. With an ``idempotency_key``, a
-    repeat of the same request returns the first result and changes nothing.
+    repeat of the same request returns the first result and changes nothing. With
+    ``seen_revision``, an incident that has moved on since is left alone.
     """
     # Objects stay readable after the commit.
     with Session(db.engine, expire_on_commit=False) as session:
@@ -62,6 +64,14 @@ def execute(
         if incident is not None:
             # From here, changes to one incident happen one at a time.
             session.refresh(incident, with_for_update=True)
+            if seen_revision not in (None, incident.revision):
+                raise Changed(
+                    incident.revision,
+                    [],
+                    "The incident changed since you read it: it is now at revision "
+                    f"{incident.revision}. Read it again, and check your text "
+                    "against it.",
+                )
 
         context = Context(session, actor, incident)
         if propose or decision is Client.PROPOSE:

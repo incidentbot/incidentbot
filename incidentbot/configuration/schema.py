@@ -52,7 +52,7 @@ class ReminderAction(Section):
 class Reminder(Section):
     id: str
     message: str
-    interval_minutes: int
+    interval_minutes: int = Field(ge=1)
     once: bool = False
     conditions: Conditions | None = None
     include_role_buttons: bool = False

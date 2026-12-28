@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlmodel import select
 
+from incidentbot.api import errors
 from incidentbot.api.routes.widget import router
 from incidentbot.configuration.settings import settings
 from incidentbot.core import queries
@@ -24,6 +25,7 @@ STATE = "im.vector.modular.widgets"
 def web(chat):
     app = FastAPI()
     app.include_router(router)
+    errors.install(app)
     return TestClient(app)
 
 

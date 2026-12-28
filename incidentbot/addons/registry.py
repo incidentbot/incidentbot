@@ -43,7 +43,16 @@ class Registry:
                 continue
             if not (section or {}).get("enabled"):
                 continue
-            module = import_module(MODULES[name])
+            try:
+                module = import_module(MODULES[name])
+            except ImportError as error:
+                self._problem(
+                    name,
+                    f"The add-on {name} needs a package that is not installed: "
+                    f"{error.name}.",
+                    "Use the Docker image, or run: poetry install --all-extras",
+                )
+                continue
             try:
                 addon = module.addon(section)
             except ValidationError as error:

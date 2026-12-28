@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from incidentbot.configuration.settings import settings
 from pydantic import NaiveDatetime
-from sqlalchemy import DateTime, func, text, UniqueConstraint
+from sqlalchemy import DateTime, event, func, text, UniqueConstraint
 from sqlalchemy.ext.mutable import MutableDict, MutableList
 from sqlmodel import (
     create_engine,
@@ -21,6 +21,15 @@ engine = create_engine(
     echo_pool=True,
     pool_pre_ping=True,
 )
+
+
+@event.listens_for(engine, "connect")
+def _use_utc(connection, _):
+    """Times without a zone are read as UTC, so the database has to write them so."""
+    if engine.dialect.name == "postgresql":
+        with connection.cursor() as cursor:
+            cursor.execute("SET TIME ZONE 'UTC'")
+        connection.commit()
 
 
 def db_verify():
@@ -406,6 +415,7 @@ class Proposal(SQLModel, table=True):
     result: dict | None = Field(sa_column=Column(JSON), default=None)
     revision: int | None = None  # the incident's revision when this was written
     status: str = Field(default="pending", index=True)  # approved or discarded
+    version: int = 1  # goes up with each edit
     via: str
 
 

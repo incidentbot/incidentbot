@@ -27,11 +27,16 @@ class Conflict(CoreError):
 
 
 class Changed(Conflict):
-    """The incident moved on after a proposal was written. Shows what changed."""
+    """Something moved on since the approver looked. Shows what changed."""
 
     code = "changed"
 
-    def __init__(self, revision: int, changes: list[str]) -> None:
-        super().__init__("The incident has changed since this was written.")
+    def __init__(
+        self,
+        revision: int | None,
+        changes: list[str],
+        message: str = "The incident has changed since this was written.",
+    ) -> None:
+        super().__init__(message)
         self.revision = revision
         self.changes = changes

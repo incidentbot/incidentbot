@@ -3,8 +3,11 @@ Pages inside Matrix rooms, for reporting, opening and managing incidents.
 
 Everyone in a room can read a widget's address, so the token in it only says which
 room the page is for. Who is looking is a separate question: the person's client gets
-them a one-time proof from their homeserver (Matrix OpenID), the bot asks its own
+them a short-lived proof from their homeserver (Matrix OpenID), the bot asks its own
 homeserver whose it is, and only then hands out a session.
+
+The proof does not say which widget it was made for. That is how Matrix works, so
+another widget someone signs in to could pass it on. The docs say so.
 """
 
 from dataclasses import dataclass

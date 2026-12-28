@@ -15,6 +15,8 @@ from incidentbot.addons.base import (
     Permissions,
     Problem,
     calling,
+    ticket_label,
+    ticket_labels,
     is_private,
 )
 from incidentbot.addons.document import Facts, collect_pins, when
@@ -143,13 +145,18 @@ class GitLab(Addon):
             ]
         return []
 
-    def _label(self, incident) -> str:
-        name = incident.channel_name or incident.slug
+    def _label(self, name: str) -> str:
         return self.config.label_template.format(channel_name=name)
 
     def _issues(self, project, incident) -> list:
         with calling(self.title):
-            return project.issues.list(labels=[self._label(incident)], get_all=True)
+            return [
+                issue
+                for mark in ticket_labels(incident)
+                for issue in project.issues.list(
+                    labels=[self._label(mark)], get_all=True
+                )
+            ]
 
     def _status(self, status: str) -> StatusMapping | None:
         found = (
@@ -201,7 +208,7 @@ class GitLab(Addon):
         )
         labels = [
             *self.config.labels,
-            self._label(incident),
+            self._label(ticket_label(incident)),
             *(severity.gitlab_labels if severity else []),
             *(status.gitlab_labels if status else []),
             *(self.config.security_labels if incident.is_security_incident else []),
@@ -344,7 +351,7 @@ class GitLab(Addon):
         issues = self._issues(project, incident)
         if not issues:
             raise Permanent(
-                f"no issue carries the label {self._label(incident)}; create one first"
+                f"no issue carries the label {self._label(ticket_label(incident))}; create one first"
             )
         issue = issues[0]
         facts = Facts.gather(incident, *self.people_and_timeline(incident))

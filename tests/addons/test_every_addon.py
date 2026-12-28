@@ -5,8 +5,9 @@ import subprocess
 import sys
 
 import pytest
+import requests
 
-from incidentbot.addons import registry
+from incidentbot.addons import base, registry
 from incidentbot.addons.base import Addon
 from incidentbot.core import commands as c
 from incidentbot.core.errors import Invalid
@@ -121,3 +122,22 @@ def test_the_incident_is_saved_when_the_service_is_down(
     after = load(incident.id)
     assert (after.severity, after.status) == ("sev1", "resolved")
     assert after.resolved_at
+
+
+def test_a_missing_package_is_explained(monkeypatch):
+    def missing(name):
+        raise ModuleNotFoundError("No module named 'atlassian'", name="atlassian")
+
+    monkeypatch.setattr(registry, "import_module", missing)
+    loaded = registry.Registry()
+    loaded.load({"jira": {"enabled": True}})
+    (problem,) = loaded.problems["jira"]
+    assert "atlassian" in problem.what and "--all-extras" in problem.fix
+    assert problem.stops
+
+
+def test_a_reset_connection_may_have_worked():
+    lost = requests.ConnectionError("aborted")
+    lost.__context__ = ConnectionResetError(54, "reset")
+    with pytest.raises(TimeoutError), base.calling("Jira", creates=True):
+        raise lost

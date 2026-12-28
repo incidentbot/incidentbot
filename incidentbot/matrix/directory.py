@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from incidentbot.cache import Cache
 from incidentbot.core.directory import Person
+from incidentbot.logging import logger
 
 if TYPE_CHECKING:
     from incidentbot.matrix.client import MatrixClient
@@ -43,9 +44,20 @@ class MatrixDirectory:
             channel_id, lambda: frozenset(self._client.members(channel_id))
         )
 
-    # Matrix has no groups, so a room stands in for one: giving a room access gives
-    # it to everyone in that room.
-    group_members = channel_members
+    def group_members(self, group_id: str) -> frozenset[str]:
+        """
+        Matrix has no groups, so a room stands in for one: giving a room access gives it
+        to everyone in that room. Only while it is private, because its admins can open
+        it to anyone later.
+        """
+
+        def load() -> frozenset[str]:
+            if not self._client.is_private(group_id):
+                logger.warning("a room with access is not private", room=group_id)
+                return frozenset()
+            return self.channel_members(group_id)
+
+        return self._rooms.get(("group", group_id), load)
 
     def name(self, user_id: str) -> str:
         """For showing only, so a failed lookup is not worth stopping for."""

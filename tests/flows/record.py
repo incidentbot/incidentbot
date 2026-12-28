@@ -454,14 +454,16 @@ class Scenarios:
 
     def client_proposal(self):
         number = self._propose(confirmed="The key was replaced")
-        self.bot.click("proposal.approve", ALICE, self.channel, value=f"{number}:")
+        self.bot.click("proposal.approve", ALICE, self.channel, value=f"{number}:1:")
 
     def stale_proposal(self):
         age_timeline()
         self.stale = self._propose()
         self.bot.command("severity sev1", BOB, self.channel)
         self.slack.take()
-        self.bot.click("proposal.approve", ALICE, self.channel, value=f"{self.stale}:")
+        self.bot.click(
+            "proposal.approve", ALICE, self.channel, value=f"{self.stale}:1:"
+        )
 
     def edit_proposal(self):
         view = self._open("proposal.edit", channel=self.channel, value=self.stale)

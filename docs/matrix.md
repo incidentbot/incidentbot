@@ -41,7 +41,7 @@ All start with `!incident`. In an incident's room, leave out its number. Elsewhe
 - `remind <minutes> [repeat] <text>`, `snooze <reminder> <minutes>`, `stop <reminder>`
 - `postmortem`, `postmortem sync`, `export`, `archive`
 - `reports`, `accept <id> <components> [| description] [| severity: …]`, `close-report <id> <reply>`
-- `proposals [id]`, `approve <id> [revision]`, `edit <id> <field> <text>`, `discard <id>`
+- `proposals [id]`, `approve <id>`, `edit <id> <field> <text>`, `discard <id>`
 - `service list [name]`
 - `token list`, `token create <name> [| read, write, report]`, `token revoke <id>`
 

@@ -608,7 +608,9 @@ def _proposal(call: Call, number: int) -> db.Proposal:
 
 def _show_proposal(call: Call, number: int, warning: list[str] | None = None) -> None:
     found = _proposal(call, number)
-    call.reply(views.proposal(found, call.incident, warning=warning))
+    with call.session() as session:
+        subjects = queries.subjects(session, found)
+    call.reply(views.proposal(found, call.incident, subjects, warning=warning))
 
 
 @command("proposals", "[id]", "Show what is waiting for approval")
@@ -629,11 +631,16 @@ def show_proposals(call: Call) -> None:
 @command("approve", "<id>", "Approve a proposal")
 def approve(call: Call) -> None:
     number = call.number("which one")
-    # Given when the incident changed after the proposal was written.
+    # What they were shown. The message with the proposal has the command to send.
+    version = call.number("the version") if call.rest else 1
     seen = call.number("the revision") if call.rest else None
     _proposal(call, number)
     try:
-        call.run(c.ApproveProposal(proposal_id=number, seen_revision=seen))
+        call.run(
+            c.ApproveProposal(
+                proposal_id=number, seen_version=version, seen_revision=seen
+            )
+        )
     except Changed as change:
         _show_proposal(call, number, change.changes)
         return

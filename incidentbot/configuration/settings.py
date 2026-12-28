@@ -195,6 +195,12 @@ class Settings(BaseSettings):
             o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()
         ]
 
+    TRUSTED_PROXIES: str = ""
+
+    @property
+    def trusted_proxies(self) -> list[str]:
+        return [p.strip() for p in self.TRUSTED_PROXIES.split(",") if p.strip()]
+
     ENABLE_API_DOCS: bool = False
     LOG_LEVEL: str = "INFO"
 

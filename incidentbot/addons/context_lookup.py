@@ -25,6 +25,7 @@ from incidentbot.addons.base import (
     AddonConfig,
     Field,
     Problem,
+    Permissions,
     calling,
     is_private,
     variable,
@@ -49,6 +50,7 @@ class Config(AddonConfig):
     tool: str | None = None
     query_argument: str = "query"
     arguments: dict[str, Any] = {}
+    permissions: Permissions | None = None
 
     _safe = field_validator("url")(must_be_safe)
 

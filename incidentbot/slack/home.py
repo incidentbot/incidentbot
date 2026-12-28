@@ -539,8 +539,28 @@ def _clients(it: Interaction, session) -> list[Part]:
         Divider(),
         Header("AI clients and tokens"),
         Text(text, Button("Create a Token", "token.create")),
+        *_tokens(it, tokens[:10]),
     ]
-    for token in tokens[:10]:
+    if len(tokens) > 10:
+        parts.append(Buttons([Button(f"See All {len(tokens)}", "token.all")]))
+    return parts
+
+
+@action("token.all")
+def all_tokens(it: Interaction) -> None:
+    with it.session() as session:
+        tokens = queries.tokens(session, it.actor)
+    parts = _tokens(it, tokens[:99])
+    if len(tokens) > 99:
+        parts.append(Note("Revoke some to see the rest."))
+    it.open(
+        forms.modal("notice", "Tokens", render.blocks(parts, limit=100), submit=None)
+    )
+
+
+def _tokens(it: Interaction, tokens) -> list[Part]:
+    parts: list[Part] = []
+    for token in tokens:
         ends = f"until {token.expires_at:%Y-%m-%d}" if token.expires_at else "no end"
         whose = (
             ""

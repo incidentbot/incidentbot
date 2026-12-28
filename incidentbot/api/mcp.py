@@ -77,10 +77,10 @@ _OURS = {
 }
 
 
-def mark(value: Any) -> Any:
+def mark(value: Any, *, all: bool = False) -> Any:
     """Rename every field that holds people's words to untrusted_<name>."""
     if isinstance(value, list):
-        return [mark(item) for item in value]
+        return [mark(item, all=all) for item in value]
     if not isinstance(value, dict):
         return value
     marked = {}
@@ -88,8 +88,11 @@ def mark(value: Any) -> Any:
         words = isinstance(item, str) or (
             isinstance(item, list) and any(isinstance(i, str) for i in item)
         )
-        ours = key in _OURS or key.endswith("_at")
-        marked[key if ours or not words else f"untrusted_{key}"] = mark(item)
+        ours = not all and (key in _OURS or key.endswith("_at"))
+        # A proposal's details are whatever was asked for, under any name.
+        marked[key if ours or not words else f"untrusted_{key}"] = mark(
+            item, all=all or key == "details"
+        )
     return marked
 
 
@@ -122,8 +125,16 @@ def _explained(tool: Callable) -> Callable:
     return run
 
 
-def _do(ctx: Context, command: c.Command, key: str | None, reason: str | None = None):
-    result = execute(command, _caller(ctx), idempotency_key=key, reason=reason)
+def _do(
+    ctx: Context,
+    command: c.Command,
+    key: str | None,
+    reason: str | None = None,
+    **options,
+):
+    result = execute(
+        command, _caller(ctx), idempotency_key=key, reason=reason, **options
+    )
     if not result.proposed:
         return {"status": "done", **result.data}
     return {
@@ -416,7 +427,7 @@ def build() -> MCPServer:
             int, Field(description="incident.revision from get_incident.")
         ],
         message: Annotated[
-            str, Field(max_length=8000, description="Where things stand, plainly.")
+            str, Field(max_length=3000, description="Where things stand, plainly.")
         ],
         confirmed: Annotated[str | None, Field(description="What is known.")] = None,
         suspected: Annotated[
@@ -426,13 +437,6 @@ def build() -> MCPServer:
         reason: Reason = None,
         idempotency_key: Key = None,
     ) -> dict[str, Any]:
-        with Session(db.engine) as session:
-            latest = queries.incident(session, _caller(ctx), incident_id).revision
-        if latest != revision:
-            raise ToolError(
-                f"The incident changed since you read it: it is now at revision "
-                f"{latest}. Call get_incident again, and check your draft against it."
-            )
         command = c.PostUpdate(
             incident_id=incident_id,
             message=message,
@@ -440,7 +444,7 @@ def build() -> MCPServer:
             suspected=suspected,
             impacted_resources=impacted_resources,
         )
-        return _do(ctx, command, idempotency_key, reason)
+        return _do(ctx, command, idempotency_key, reason, seen_revision=revision)
 
     @tool(
         "Check a proposal",

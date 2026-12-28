@@ -116,6 +116,22 @@ def is_private(incident: db.IncidentRecord) -> bool:
     return bool(incident.restricted or incident.is_security_incident)
 
 
+def ticket_label(incident: db.IncidentRecord) -> str:
+    """
+    Marks an incident's tickets, so they can be found again. The channel's name says
+    what a private incident is about, and more people see labels than the ticket.
+    """
+    if is_private(incident):
+        return incident.slug
+    return incident.channel_name or incident.slug
+
+
+def ticket_labels(incident: db.IncidentRecord) -> list[str]:
+    """What its tickets may be marked with. v2 always used the channel's name."""
+    new = ticket_label(incident)
+    return list(dict.fromkeys([new, incident.channel_name or new]))
+
+
 def _causes(error: BaseException) -> Iterator[BaseException]:
     seen: BaseException | None = error
     while seen is not None:
@@ -142,6 +158,8 @@ def _lost(error: BaseException) -> bool:
         if isinstance(cause, requests.ConnectTimeout):
             return False
         if type(cause).__name__ in {
+            "BrokenPipeError",
+            "ConnectionResetError",
             "ReadTimeout",
             "ReadError",
             "RemoteDisconnected",
@@ -259,6 +277,12 @@ class Addon(Subscriber):
             if incident is None:
                 return
             session.expunge(incident)
+            if (
+                event.name == "postmortem.requested"
+                and not delivery.steps
+                and queries.postmortem_url(session, incident.id)
+            ):
+                return  # two people asked
         if event.name == "addon.action_requested":
             action = self.action(event.payload["action"])
             action.run(
