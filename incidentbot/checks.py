@@ -116,6 +116,10 @@ def matrix() -> list[Problem]:
     return setup.check()
 
 
+def platform() -> list[Problem]:
+    return matrix() if settings.platform == "matrix" else slack()
+
+
 def addons() -> list[Problem]:
     return [p for a in registry.current().addons.values() for p in a.check()]
 
@@ -165,11 +169,10 @@ def deliveries() -> list[Problem]:
 
 def everything() -> Iterator[tuple[str, list[Problem]]]:
     """Run every check in order, and stop where the rest could not work."""
-    platform = {"slack": ("Slack", slack), "matrix": ("Matrix", matrix)}
     steps: list[tuple[str, Callable[[], list[Problem]]]] = [
         ("Settings", needed),
         ("Database", database),
-        platform[settings.platform],
+        (settings.platform.capitalize(), platform),
         ("Owner", ownership),
         ("Add-ons", addons),
         ("API and MCP", web),

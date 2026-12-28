@@ -26,7 +26,10 @@ def load() -> None:
 
 def stop_if_broken() -> None:
     """Say everything that is wrong at once, rather than one thing per restart."""
-    problems = [p for p in checks.needed() if p.stops] or checks.database()
+    _stop_for([p for p in checks.needed() if p.stops] or checks.database())
+
+
+def _stop_for(problems: list[checks.Problem]) -> None:
     for problem in problems:
         logger.fatal(problem.what, fix=problem.fix)
     if problems:
@@ -46,7 +49,12 @@ def _platform():
 def start() -> None:
     load()
     stop_if_broken()
-    _platform().start()
+    try:
+        _platform().start()
+    except Exception:
+        # Usually a wrong token. The check can say which one.
+        _stop_for([p for p in checks.platform() if p.stops])
+        raise
     outbox.dispatcher.start()
     jobs.start()
     for problem in checks.ownership():
