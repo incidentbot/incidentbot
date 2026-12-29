@@ -42,7 +42,7 @@ If something does not work, ask the bot what is wrong. It names each problem and
 docker compose run --rm bot python -m incidentbot check
 ```
 
-The bot connects to Slack from the inside, so it needs no public address. For production, use your own Postgres and a [pinned image version](https://github.com/incidentbot/incidentbot/pkgs/container/incidentbot).
+The bot connects to Slack from the inside, so it needs no public address. The Compose file is for trying it out: `docker compose down` leaves its incidents behind, and the next start is empty. For production, use your own Postgres and a [pinned image version](https://github.com/incidentbot/incidentbot/pkgs/container/incidentbot).
 
 To use Matrix instead of Slack, see [Matrix](docs/matrix.md).
 
