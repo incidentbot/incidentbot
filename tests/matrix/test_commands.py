@@ -2,7 +2,7 @@ import pytest
 from sqlmodel import select
 
 from incidentbot.core import commands as c
-from incidentbot.core import preferences, queries, tokens
+from incidentbot.core import extensions, preferences, queries, tokens
 from incidentbot.core.access import Level
 from incidentbot.core.actor import Actor
 from incidentbot.core.policy import SCOPES
@@ -341,6 +341,18 @@ def test_switches(send, server):
     send(OWNER, "!incident set nonsense on")
     assert "The settings are" in server.told(OWNER)[-1]
     assert not preferences.load().api_enabled
+
+
+def test_who_is_on_call(send, server, monkeypatch):
+    class Pager(extensions.NoExtensions):
+        def on_call(self):
+            return [extensions.OnCall("Ops", 1, "Dana")]
+
+    send(ALICE, "!incident oncall")
+    assert "No add-on" in server.told(ALICE)[-1]
+    monkeypatch.setattr(extensions, "_extensions", Pager())
+    send(ALICE, "!incident oncall")
+    assert "Dana" in server.told(ALICE)[-1]
 
 
 def test_saving_a_service_keeps_what_was_not_mentioned(send, server, session):

@@ -5,6 +5,7 @@ import pytest
 from incidentbot.addons import registry
 from incidentbot.addons.base import Action, Addon, AddonConfig, Field
 from incidentbot.core import outbox
+from incidentbot.core.extensions import OnCall
 from tests.slack.conftest import ALICE, CAROL
 from tests.slack.test_flows import said
 
@@ -20,6 +21,11 @@ class Pager(Addon):
         self.ran = []
         self.teams = [("ops", "Ops"), ("web", "Web")]
         self.down = False
+
+    def on_call(self):
+        if self.down:
+            raise ConnectionError("pager.example.com timed out")
+        return [OnCall("Ops <1>", 1, "Dana")]
 
     def actions(self):
         def form(incident):
@@ -96,3 +102,41 @@ def test_people_without_access_cannot_page(bot, pager, incident, workspace):
     bot.click("addon.open.pagerduty.page_policy", CAROL, channel)
     assert "do not have access" in said(workspace)[-1]
     assert pager.ran == []
+
+
+def _texts(call) -> list[str]:
+    return [b["text"]["text"] for b in call["args"]["blocks"]]
+
+
+def _mention(bot, user):
+    bot.event(
+        {
+            "type": "app_mention",
+            "user": user,
+            "channel": "C0GENERAL",
+            "text": "<@U0BOT> pager",
+            "ts": "1.1",
+        }
+    )
+
+
+def test_who_is_on_call(bot, workspace, pager):
+    bot.command("oncall", ALICE)
+    [answer] = workspace.take()
+    assert "*Ops &lt;1&gt;*\n1. Dana" in _texts(answer)
+    _mention(bot, ALICE)  # as in v2
+    posted = [c for c in workspace.take() if c["method"] == "chat.postMessage"]
+    assert "Dana" in str(posted)
+
+
+def test_who_is_on_call_is_not_for_everyone(bot, workspace, pager):
+    bot.command("oncall", CAROL)
+    _mention(bot, CAROL)
+    assert "Dana" not in str(workspace.calls)
+    assert "You do not have access" in str(workspace.calls)
+
+
+def test_a_pager_that_is_down_says_so(bot, workspace, pager):
+    pager.down = True
+    bot.command("oncall", ALICE)
+    assert "Pager did not say who is on call" in str(workspace.calls)

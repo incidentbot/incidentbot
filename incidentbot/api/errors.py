@@ -16,6 +16,7 @@ STATUS = {
     "invalid": 422,
     "conflict": 409,
     "changed": 409,
+    "unavailable": 503,
 }
 _CODES = {
     401: "unauthenticated",

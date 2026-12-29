@@ -22,6 +22,7 @@ from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
 from incidentbot.core import extensions
 from incidentbot.core.errors import CoreError
+from incidentbot.core.extensions import OnCall
 from incidentbot.core.handlers import is_final, title
 from incidentbot.models.database import (
     IncidentEvent,
@@ -212,6 +213,18 @@ def service_card(service: ServiceProfile) -> Message:
             Header(f"📇 {service.name}"),
             Text("\n".join(lines) or "Nothing has been recorded for this service yet."),
         ],
+    )
+
+
+def on_call(people: list[OnCall]) -> Message:
+    teams: dict[str, list[str]] = {}
+    for one in people:
+        teams.setdefault(one.team, []).append(f"{one.level}. {esc(one.person)}")
+    lines = [f"*{esc(team)}*\n" + "\n".join(who) for team, who in teams.items()]
+    text = "\n\n".join(lines) or "Nobody is on call."
+    return Message(
+        "Who is on call",
+        [Header("📟 Who is on call right now?"), *(Text(t) for t in split(text))],
     )
 
 

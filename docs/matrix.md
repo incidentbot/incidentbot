@@ -28,7 +28,7 @@ All start with `!incident`. In an incident's room, leave out its number. Elsewhe
 
 **Managers**
 
-- `list`
+- `list`, `oncall`
 - `open <components> | <description> [| severity: sev2] [| private | security]`
 - `enter`: be invited to an incident's room
 - `status [new status]`, `severity <severity>`, `resolve`

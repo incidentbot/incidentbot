@@ -5,7 +5,8 @@ import pytest
 from incidentbot.api import mcp
 from incidentbot.api.main import create_app
 from incidentbot.core import commands as c
-from incidentbot.core import policy
+from incidentbot.core import extensions, policy
+from incidentbot.core.extensions import NoExtensions, OnCall
 from incidentbot.core.policy import Client
 from incidentbot.core.service import execute
 from tests.api.conftest import BASE
@@ -232,3 +233,17 @@ def test_only_our_own_address_is_answered(
     } | headers
     with TestClient(create_app(), base_url=BASE) as running:
         assert running.post("/mcp", json=hello, headers=headers).status_code == status
+
+
+def test_who_is_on_call(tool, monkeypatch):
+    assert "No add-on" in tool("find_on_call")
+
+    class Pager(NoExtensions):
+        def on_call(self):
+            return [OnCall("Ops", 1, "Dana")]
+
+    monkeypatch.setattr(extensions, "_extensions", Pager())
+    assert tool("find_on_call") == {
+        "on_call": [{"untrusted_team": "Ops", "level": 1, "untrusted_person": "Dana"}]
+    }
+    assert "do not have access" in tool("find_on_call", user="U0NOBODY")

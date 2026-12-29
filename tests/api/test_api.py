@@ -16,6 +16,7 @@ from incidentbot.api.routes import v3
 from incidentbot.core import commands as c
 from incidentbot.core import extensions, policy, tokens
 from incidentbot.core.clock import now
+from incidentbot.core.extensions import OnCall
 from incidentbot.core.policy import Client
 from incidentbot.core.service import execute
 from incidentbot.models import database as db
@@ -365,6 +366,9 @@ def test_nothing_internal_is_shown(api, open_incident):
 class Pager(Addon):
     name, title = "pager", "Pager"
 
+    def on_call(self):
+        return [OnCall("Ops", 1, "Dana")]
+
     def actions(self):
         fields = [Field("team", "Team", kind="choice", choices=[("a", "Team A")])]
         return [
@@ -500,3 +504,17 @@ def test_limits_can_count_callers_behind_a_proxy(configure):
     asyncio.run(call("10.0.0.5"))
     asyncio.run(call("198.51.100.7"))  # not a proxy we know
     assert seen == ["10.0.0.5", "203.0.113.9", "198.51.100.7"]
+
+
+def test_who_is_on_call(api, monkeypatch):
+    assert api("GET", "/on-call").status_code == 404
+    pager = Pager(AddonConfig(enabled=True))
+    monkeypatch.setattr(registry, "_registry", registry.Registry())
+    registry.current().addons["pager"] = pager
+    monkeypatch.setattr(extensions, "_extensions", registry.current())
+    assert api("GET", "/on-call").json() == [
+        {"team": "Ops", "level": 1, "person": "Dana"}
+    ]
+    assert api("GET", "/on-call", user="U0NOBODY").status_code == 403
+    pager.on_call = lambda: 1 / 0
+    assert api("GET", "/on-call").status_code == 503

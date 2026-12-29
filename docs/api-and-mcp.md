@@ -43,6 +43,7 @@ At `/mcp`, over streamable HTTP.
 | --- | --- |
 | `find_incidents`, `get_incident` | Search, and read everything about one |
 | `find_reports` | Problems people reported |
+| `find_on_call` | Who is on call now, with the PagerDuty add-on |
 | `record` | Add a note, finding or event |
 | `propose_incident`, `propose_change` | Ask to open or change an incident |
 | `draft_update` | Draft an update. Refused if the incident changed since it was read |

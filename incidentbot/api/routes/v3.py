@@ -181,6 +181,11 @@ def list_services(actor: Caller, session: Reading) -> list[v.Service]:
     return [v.Service.of(row) for row in queries.services(session, actor)]
 
 
+@router.get("/on-call", tags=["Services"], summary="Who is on call now")
+def get_on_call(actor: Caller, session: Reading) -> list[v.OnCall]:
+    return [v.OnCall.of(one) for one in queries.on_call(session, actor)]
+
+
 @router.get("/metrics", tags=["Metrics"], summary="Counts and time to resolve")
 def get_metrics(
     actor: Caller,

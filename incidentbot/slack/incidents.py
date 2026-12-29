@@ -23,7 +23,7 @@ from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
 from incidentbot.core import extensions, queries
 from incidentbot.core.access import Level
-from incidentbot.core.errors import Denied, Invalid, NotFound
+from incidentbot.core.errors import CoreError, Denied, Invalid, NotFound
 from incidentbot.core.handlers import is_final, title
 from incidentbot.logging import logger
 from incidentbot.models import database as db
@@ -58,6 +58,7 @@ HELP = [
     ("workaround <text>", "Record a workaround."),
     ("finding <text>", "Record what you suspect. Start with `confirmed` if you know."),
     ("note <text>", "Add a note to the timeline."),
+    ("oncall", "See who is on call."),
     ("update", "Send an update to people outside the incident."),
     ("draft", "Write an update for someone else to approve."),
     ("remind <minutes> <text>", "Remind this channel."),
@@ -1052,6 +1053,15 @@ def list_incidents(it: Interaction, _: str = "") -> None:
     it.reply(Message("Open incidents.", parts))
 
 
+def _on_call(it: Interaction) -> Message:
+    with it.session() as session:
+        return views.on_call(queries.on_call(session, it.actor))
+
+
+def show_on_call(it: Interaction, _: str = "") -> None:
+    it.reply(_on_call(it))
+
+
 @action("incident.join_channel")
 def join_channel(it: Interaction) -> None:
     """Channels are private, so the bot lets in the people who may see them."""
@@ -1087,6 +1097,13 @@ def mention(it: Interaction) -> None:
     if not words:
         return
     match words[0].lower():
+        case "pager" | "oncall":
+            try:
+                message = _on_call(it)
+            except CoreError as error:
+                message = Message(str(error))
+            current().post(it.channel_id, message)
+            return
         case "ping":
             text = "pong"
         case "version":
@@ -1115,6 +1132,7 @@ ANYWHERE = {
     "draft": _draft,
     "help": show_help,
     "list": list_incidents,
+    "oncall": show_on_call,
     "open": show_declare,
     "report": reports.open_form,
     "update": show_update,

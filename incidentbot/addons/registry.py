@@ -7,8 +7,9 @@ from pydantic import ValidationError
 
 from incidentbot.addons.base import Action, Addon, Problem
 from incidentbot.core import extensions, outbox
-from incidentbot.core.errors import NotFound
+from incidentbot.core.errors import NotFound, Unavailable
 from incidentbot.core.proposals import explain
+from incidentbot.logging import logger
 from incidentbot.models.database import IncidentRecord
 
 MODULES = {
@@ -124,6 +125,21 @@ class Registry:
             if hasattr(addon, "meeting_link"):
                 return addon.meeting_link(channel_name)
         return None
+
+    def on_call(self) -> list[extensions.OnCall]:
+        asked = [a for a in self.addons.values() if hasattr(a, "on_call")]
+        if not asked:
+            return extensions.NoExtensions().on_call()
+        found = []
+        for addon in asked:
+            try:
+                found += addon.on_call()
+            except Exception as error:
+                logger.exception("could not read who is on call", error=error)
+                raise Unavailable(
+                    f"{addon.title} did not say who is on call. The bot's logs say more."
+                ) from error
+        return sorted(found, key=lambda o: (o.team.lower(), o.level, o.person))
 
 
 _registry = Registry()

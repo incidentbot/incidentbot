@@ -26,6 +26,12 @@ class Conflict(CoreError):
     code = "conflict"
 
 
+class Unavailable(CoreError):
+    """Another service did not answer. Asking again later may work."""
+
+    code = "unavailable"
+
+
 class Changed(Conflict):
     """Something moved on since the approver looked. Shows what changed."""
 

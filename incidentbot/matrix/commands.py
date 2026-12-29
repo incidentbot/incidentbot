@@ -716,6 +716,13 @@ def _service(call: Call, name: str) -> db.ServiceProfile | None:
     return next((s for s in found if s.name.lower() == name.lower()), None)
 
 
+@command("oncall", "", "See who is on call")
+def show_on_call(call: Call) -> None:
+    with call.session() as session:
+        found = queries.on_call(session, call.actor)
+    call.reply(views.on_call(found))
+
+
 @command("service list", "[name]", "Show who to call and what helped before")
 def show_services(call: Call) -> None:
     if call.rest:

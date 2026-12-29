@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from sqlmodel import Session, col, func, or_, select
 
 from incidentbot.configuration.settings import settings
-from incidentbot.core import access, policy, proposals
+from incidentbot.core import access, extensions, policy, proposals
 from incidentbot.core.access import Level
 from incidentbot.core.actor import Actor, Kind
 from incidentbot.core.errors import Denied, Invalid, NotFound
@@ -242,6 +242,12 @@ def service(session: Session, actor: Actor, service_id: int) -> db.ServiceProfil
     if row is None:
         raise NotFound("There is no such service.")
     return row
+
+
+def on_call(session: Session, actor: Actor) -> list[extensions.OnCall]:
+    """Asks the other service each time, so it can take a moment."""
+    _reader(session, actor)
+    return extensions.current().on_call()
 
 
 def reminders(

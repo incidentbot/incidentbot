@@ -4,20 +4,40 @@ from datetime import timedelta
 import httpx2
 import pytest
 from pagerduty import RestApiV2Client
+from sqlmodel import Session
 
 from incidentbot.chat import port
 from incidentbot.configuration.schema import Automation
 from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
+from incidentbot.core import queries
+from incidentbot.core.errors import Denied, NotFound, Unavailable
 from incidentbot.core.service import execute
 from incidentbot.models import database as db
 from tests.addons.samples import SAMPLES
 from tests.chat.conftest import delivery_to, retry, rows
-from tests.core.conftest import ALICE
+from tests.core.conftest import ALICE, person
 
 POLICIES = [
     {"id": "EP1", "name": "Ops", "services": [{"id": "SVC1"}]},
     {"id": "EP2", "name": "Empty", "services": []},
+]
+
+
+SHIFTS = [
+    {
+        "escalation_policy": {"summary": team},
+        "escalation_level": level,
+        "user": {"summary": person},
+        "start": None,
+        "end": None,
+    }
+    for team, level, person in [
+        ("Web", 1, "Carol"),
+        ("Ops", 2, "Bob"),
+        ("Ops", 1, "Alice"),
+        ("Ops", 1, "Alice"),  # in two schedules
+    ]
 ]
 
 
@@ -26,7 +46,7 @@ class Service:
 
     def __init__(self) -> None:
         self.sent: list[tuple[str, str, dict | None]] = []
-        self.status = 201
+        self.status, self.reads = 201, 200
 
     def answer(self, request):
         body = json.loads(request.content) if request.content else None
@@ -34,7 +54,8 @@ class Service:
         match request.method:
             case "GET":
                 page = {"limit": 100, "offset": 0, "more": False, "total": 2}
-                status, payload = 200, page | {"escalation_policies": POLICIES}
+                found = {"escalation_policies": POLICIES, "oncalls": SHIFTS}
+                status, payload = self.reads, page | found
             case "POST":
                 status = self.status
                 url = "https://pd.example/incidents/PI1"
@@ -101,8 +122,6 @@ def test_policies_are_paged_when_an_incident_opens(pagerduty, open_incident):
 
 
 def test_teams_picked_before_v3_are_still_paged(pagerduty, open_incident):
-    from sqlmodel import Session
-
     service = pagerduty()
     with Session(db.engine) as session:
         row = db.ApplicationData(name="auto_page_teams", json_data={"teams": ["Ops"]})
@@ -153,3 +172,29 @@ def test_an_automation_can_page(pagerduty, open_incident, monkeypatch):
     assert len(service.pages()) == 1
     assert rows(db.PagerDutyIncidentRecord)[0].parent == incident.id
     assert port.current()
+
+
+def on_call(actor=ALICE):
+    with Session(db.engine) as session:
+        return queries.on_call(session, actor)
+
+
+def test_who_is_on_call(pagerduty):
+    pagerduty()
+    assert [(o.team, o.level, o.person) for o in on_call()] == [
+        ("Ops", 1, "Alice"),
+        ("Ops", 2, "Bob"),
+        ("Web", 1, "Carol"),
+    ]
+
+
+def test_who_is_on_call_needs_access_and_pagerduty(pagerduty, chat):
+    with pytest.raises(NotFound, match="No add-on"):
+        on_call()
+    service = pagerduty()
+    with pytest.raises(Denied):
+        on_call(person("U0NOBODY"))
+    assert service.sent == []
+    service.reads = 403
+    with pytest.raises(Unavailable, match="PagerDuty did not say"):
+        on_call()

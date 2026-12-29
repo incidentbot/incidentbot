@@ -20,7 +20,7 @@ An add-on that is off loads nothing and needs nothing. One that fails never hold
 | `gitlab` | Creates issues, keeps them in step, writes postmortems | `GITLAB_URL`, `GITLAB_API_TOKEN` (scope `api`) |
 | `jira` | Creates issues and moves them along | `ATLASSIAN_…`, see below |
 | `matrix` | Runs the bot on Matrix, see [Matrix](matrix.md) | `MATRIX_…` |
-| `pagerduty` | Pages teams, and resolves the page with the incident | `PAGERDUTY_API_TOKEN`, `PAGERDUTY_API_USERNAME` (email address) |
+| `pagerduty` | Pages teams, shows who is on call, and resolves the page with the incident | `PAGERDUTY_API_TOKEN`, `PAGERDUTY_API_USERNAME` (email address) |
 | `phare` | Manages Phare Uptime incidents | `PHARE_API_KEY`, and `PHARE_PROJECT_ID` for an organization's key |
 | `statuspage` | Manages Statuspage incidents | `STATUSPAGE_API_KEY`, `STATUSPAGE_PAGE_ID` |
 | `webhooks` | Sends signed events to your own systems | `WEBHOOK_SECRET` |

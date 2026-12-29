@@ -494,6 +494,17 @@ def build() -> MCPServer:
             rows = queries.reports(session, actor, status=wanted, limit=limit)
             return {"reports": show([v.Report.of(session, actor, r) for r in rows])}
 
+    @tool(
+        "Find who is on call",
+        "Who is on call now, by team. Level 1 is paged first. To page a team, propose "
+        "run_addon_action.",
+        READS,
+    )
+    def find_on_call(ctx: Context) -> dict[str, Any]:
+        with Session(db.engine) as session:
+            found = queries.on_call(session, _caller(ctx))
+        return {"on_call": show([v.OnCall.of(one) for one in found])}
+
     return server
 
 

@@ -8,7 +8,7 @@ from sqlmodel import Session
 
 from incidentbot.addons import registry
 from incidentbot.chat import views
-from incidentbot.core import access, queries
+from incidentbot.core import access, extensions, queries
 from incidentbot.core.actor import Actor
 from incidentbot.core.errors import CoreError
 from incidentbot.core.handlers import is_final
@@ -331,6 +331,16 @@ class Service(BaseModel):
     @classmethod
     def of(cls, row: db.ServiceProfile) -> "Service":
         return cls(**row.model_dump(include=set(cls.model_fields)))
+
+
+class OnCall(BaseModel):
+    team: str
+    level: int  # 1 is paged first
+    person: str
+
+    @classmethod
+    def of(cls, one: extensions.OnCall) -> "OnCall":
+        return cls(team=one.team, level=one.level, person=one.person)
 
 
 class Metrics(BaseModel):

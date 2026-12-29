@@ -17,6 +17,7 @@ from incidentbot.addons.base import (
     is_private,
 )
 from incidentbot.chat.message import Button, Buttons, Message, Text, esc
+from incidentbot.core.extensions import OnCall
 from incidentbot.core.outbox import Permanent
 from incidentbot.models import database as db
 
@@ -64,6 +65,21 @@ class PagerDuty(Addon):
                 )
             ]
         return []
+
+    def on_call(self) -> list[OnCall]:
+        with calling(self.title):
+            shifts = list(self._client().iter_all("oncalls"))
+        # Someone in two schedules of one team is listed once.
+        return list(
+            {
+                OnCall(
+                    shift["escalation_policy"]["summary"],
+                    shift["escalation_level"],
+                    shift["user"]["summary"],
+                )
+                for shift in shifts
+            }
+        )
 
     def actions(self) -> list[Action]:
         def form(incident) -> list[Field]:
