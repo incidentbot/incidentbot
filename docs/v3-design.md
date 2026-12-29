@@ -74,7 +74,7 @@ Anyone eligible can run `/incidentbot report` or use App Home. They get a confir
 Both are off until an owner turns them on, and both call the core.
 
 - `/api/v3`: `incidents`, `incidents/{id}/timeline`, `incidents/{id}/roles`, `reports`, `proposals`, `services`, `me`. One error shape, cursor pagination, and an `Idempotency-Key` header on writes. A write that needs approval returns `202` with the proposal.
-- MCP at `/mcp`, with nine task-shaped tools instead of one per endpoint. See [API and AI clients](api-and-mcp.md).
+- MCP at `/mcp`, with task-shaped tools instead of one per endpoint. Together they read all that the API does, which a test checks. See [API and AI clients](api-and-mcp.md).
 - Text written by people is returned in marked fields as untrusted data, with a note not to follow instructions in it.
 - **Sign-in:** OAuth with PKCE, using Sign in with Slack to identify the person. This needs a public URL. Without one, a person can create a personal token from App Home. Owners can create scoped, expiring automation tokens. Tokens are stored hashed and can be revoked.
 - CORS allows no origin unless one is configured. The sign-in endpoints of the MCP SDK answer any origin, which is harmless, since they use no cookies. `API_KEY` is removed, because a shared key cannot show who acted.
@@ -95,7 +95,7 @@ class Addon(Subscriber):
 
 Each module has an `addon(section)` function that checks its own part of the config. [Add-ons](addons.md) shows how to write one.
 
-Two optional abilities are separate: writing postmortems and providing a meeting link. An action describes its form without any chat platform's format, so every way in can offer it. The registry imports an add-on's module only when it is enabled. Jira, Confluence, GitLab, PagerDuty, Statuspage, Phare, Zoom and Matrix all move onto this, and each runs the same contract tests. Third-party client libraries become optional extras; the official image includes them all.
+Some optional abilities are separate: writing postmortems, providing a meeting link and saying who is on call. An action describes its form without any chat platform's format, so every way in can offer it. The registry imports an add-on's module only when it is enabled. Matrix is not one: it takes the place of Slack, so it has its own section in the config. Jira, Confluence, GitLab, PagerDuty, Statuspage, Phare and Zoom all move onto this, and each runs the same contract tests. Third-party client libraries become optional extras; the official image includes them all.
 
 ## Outgoing events and context lookup
 
