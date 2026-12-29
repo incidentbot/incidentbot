@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
-ARG PYTHON_VERSION=3.15.2
-ARG ALPINE_VERSION=3.23
+ARG PYTHON_VERSION=3.15.3
+ARG ALPINE_VERSION=3.25
 
 # ── build: resolve locked dependencies into a virtualenv ──────────────────────
 FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS build
