@@ -17,7 +17,6 @@ MODULES = {
     "context_lookup": "incidentbot.addons.context_lookup",
     "gitlab": "incidentbot.addons.gitlab",
     "jira": "incidentbot.addons.jira",
-    "matrix": "incidentbot.addons.matrix",
     "pagerduty": "incidentbot.addons.pagerduty",
     "phare": "incidentbot.addons.phare",
     "statuspage": "incidentbot.addons.statuspage",

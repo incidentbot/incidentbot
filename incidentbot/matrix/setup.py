@@ -1,15 +1,15 @@
 """Checks the Matrix side."""
 
-from incidentbot.addons import registry
 from incidentbot.addons.base import Problem
 from incidentbot.configuration.settings import settings
+from incidentbot.matrix import config as matrix_config
 from incidentbot.matrix.directory import USER_ID, server_of
 
 
 def check() -> list[Problem]:
     from incidentbot.matrix.client import connect
 
-    config = registry.current().addons["matrix"].config
+    config = matrix_config.current()
     client = connect()
     try:
         return [*_signed_in(client, config), *_the_rest(client, config)]

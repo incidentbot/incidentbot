@@ -16,7 +16,6 @@ from tests.addons.samples import SAMPLES
 from tests.chat.conftest import load
 from tests.core.conftest import ALICE
 
-# Set up by the platform it speaks for, so it has events and secrets of its own.
 ADDONS = sorted(SAMPLES)
 
 
@@ -85,8 +84,8 @@ def test_a_misspelled_setting_is_reported(name, monkeypatch):
 
 
 def test_the_check_explains_a_broken_connection(name, addon, requests_mock):
-    if name in {"matrix", "webhooks"}:
-        pytest.skip("checked by the platform, or has nothing to ask")
+    if name == "webhooks":
+        pytest.skip("has nothing to ask")
     problems = addon.check()
     assert problems
     assert all(p.what and p.fix and not p.stops for p in problems)

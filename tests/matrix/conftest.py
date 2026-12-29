@@ -1,19 +1,19 @@
 import pytest
 from sqlmodel import Session
 
-from incidentbot.addons.matrix import MatrixAddon, MatrixConfig
-from incidentbot.addons.registry import Registry
 from incidentbot.chat import port
 from incidentbot.chat.subscriber import ChatSubscriber
 from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
-from incidentbot.core import directory, extensions, outbox
+from incidentbot.core import directory, outbox
 from incidentbot.core.actor import Actor
 from incidentbot.core.service import execute
+from incidentbot.matrix import config
 from incidentbot.matrix.client import MatrixClient
 from incidentbot.matrix.commands import Listener
 from incidentbot.matrix.directory import MatrixDirectory
 from incidentbot.matrix.port import MatrixPort
+from incidentbot.matrix.widgets import WidgetSubscriber
 from incidentbot.models import database as db
 from tests.databases import engine_for
 from tests.matrix.homeserver import ALICE, BOB, BOT, DIGEST, OWNER, Homeserver
@@ -45,27 +45,19 @@ def client(server):
 
 
 @pytest.fixture
-def addon(monkeypatch):
-    from incidentbot.addons import registry
-
-    addon = MatrixAddon(
-        MatrixConfig(
-            enabled=True,
-            homeserver="https://matrix.example.com",
-            user_id=BOT,
-            digest_room_id=DIGEST,
-            widget_base_url="https://bot.example.com",
-        )
+def connection(monkeypatch):
+    connection = config.Connection(
+        homeserver="https://matrix.example.com",
+        user_id=BOT,
+        digest_room_id=DIGEST,
+        widget_base_url="https://bot.example.com",
     )
-    loaded = Registry()
-    loaded.addons["matrix"] = addon
-    monkeypatch.setattr(registry, "_registry", loaded)
-    monkeypatch.setattr(extensions, "_extensions", loaded)
-    return addon
+    monkeypatch.setattr(config, "current", lambda: connection)
+    return connection
 
 
 @pytest.fixture
-def chat(client, addon, engine, monkeypatch):
+def chat(client, connection, engine, monkeypatch):
     """The bot on Matrix, with an owner, and Alice and Bob as managers."""
     people = MatrixDirectory(client)
     chat = MatrixPort(client, people)
@@ -79,7 +71,7 @@ def chat(client, addon, engine, monkeypatch):
     monkeypatch.setattr(outbox, "_subscribers", {})
     monkeypatch.setattr(outbox.dispatcher, "inline", True)
     outbox.subscribe(ChatSubscriber())
-    outbox.subscribe(addon)
+    outbox.subscribe(WidgetSubscriber())
     for user in (ALICE, BOB):
         execute(
             c.GrantAccess(subject_type="user", subject_id=user, level="manager"),

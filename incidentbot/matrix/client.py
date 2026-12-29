@@ -14,9 +14,9 @@ from typing import Any
 import nio
 from aiohttp import ServerDisconnectedError
 
-from incidentbot.addons import registry
 from incidentbot.core.outbox import Permanent
 from incidentbot.logging import logger
+from incidentbot.matrix import config
 from incidentbot.matrix.directory import server_of
 
 # Asking again cannot change these answers.
@@ -30,14 +30,8 @@ class Refused(Permanent):
 
 
 def connect() -> "MatrixClient":
-    addon = registry.current().addons["matrix"]
-    config = addon.config
-    return MatrixClient(
-        config.homeserver,
-        config.user_id,
-        addon.env.MATRIX_ACCESS_TOKEN,
-        config.device_id,
-    )
+    to = config.current()
+    return MatrixClient(to.homeserver, to.user_id, to.access_token, to.device_id)
 
 
 class MatrixClient:

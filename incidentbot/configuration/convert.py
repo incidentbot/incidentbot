@@ -11,7 +11,7 @@ Data = dict[str, Any]
 _GONE = {
     "api": None,
     "integrations": None,
-    "matrix": None,
+    "matrix": {"access_token"},
     "jobs": {"update_slack_cache", "update_pagerduty_oc_data"},
     "options": {
         "include_private_channels",
@@ -57,16 +57,17 @@ def convert(old: Data) -> tuple[Data, list[str]]:
         ("pagerduty", integrations.get("pagerduty"), _same),
         ("phare", integrations.get("phare"), _same),
         ("zoom", integrations.get("zoom"), _zoom),
-        ("matrix", old.get("matrix"), _matrix),
     ):
         if section:
             addons[name] = change(dict(_without_none(section)), notes)
-    if "matrix" in addons and old.get("platform") != "matrix":
-        # v2 ignored it on Slack. v3 would ask for its access token.
-        addons["matrix"]["enabled"] = False
     if addons:
         new["addons"] = addons
 
+    if (old.get("matrix") or {}).get("access_token"):
+        notes.append(
+            "The Matrix access token is not copied, because v3 keeps secrets out of "
+            "the config. Put it in MATRIX_ACCESS_TOKEN."
+        )
     if "api" in old:
         notes.append(
             "The api section is gone. An owner turns the API on in the app, under "
@@ -167,16 +168,6 @@ def _gitlab(section: Data, notes: list[str]) -> Data:
         section["include_private_incidents"] = True
     elif section.get("auto_create_incident") or section.get("auto_create_postmortem"):
         notes.append(_private_note("gitlab", "create issues and postmortems"))
-    return section
-
-
-def _matrix(section: Data, notes: list[str]) -> Data:
-    section["enabled"] = True
-    if section.pop("access_token", None):
-        notes.append(
-            "The Matrix access token is not copied, because v3 keeps secrets out of "
-            "the config. Put it in MATRIX_ACCESS_TOKEN."
-        )
     return section
 
 

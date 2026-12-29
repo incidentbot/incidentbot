@@ -313,11 +313,11 @@ def test_a_bad_token_stops_the_bot(check, server):
     assert problem.stops and "did not accept" in problem.what
 
 
-def test_each_problem_comes_with_a_fix(check, server, addon, monkeypatch):
+def test_each_problem_comes_with_a_fix(check, server, connection, monkeypatch):
     from incidentbot.configuration.settings import settings
 
     server.room(DIGEST, {BOT}).state[("m.room.encryption", "")] = {"algorithm": "x"}
-    addon.config.widget_base_url = "http://bot.example.com"
+    connection.widget_base_url = "http://bot.example.com"
     monkeypatch.setattr(settings, "OWNER_USER_IDS", f"alice,{STRANGER},{OWNER}")
     problems = check()
     assert [p.what.split()[0] for p in problems] == [
@@ -336,21 +336,31 @@ def test_an_unreachable_digest_room_is_a_problem(check, server):
 
 
 def test_the_environment_wins_and_missing_values_are_named(monkeypatch):
-    from incidentbot.addons.matrix import addon
+    from incidentbot.configuration.schema import Matrix
+    from incidentbot.configuration.settings import settings
+    from incidentbot.matrix import config
 
+    def named():
+        return [p.what.split()[2].rstrip(",") for p in config.missing()]
+
+    monkeypatch.setitem(config._Env.model_config, "env_file", None)
+    monkeypatch.setattr(settings, "matrix", Matrix())
     for name in ("HOMESERVER", "USER_ID", "ACCESS_TOKEN"):
         monkeypatch.delenv(f"MATRIX_{name}", raising=False)
-    assert addon({"enabled": True}).missing() == [
+    assert named() == [
         "MATRIX_HOMESERVER",
         "MATRIX_USER_ID",
         "MATRIX_ACCESS_TOKEN",
     ]
     monkeypatch.setenv("MATRIX_HOMESERVER", "https://env.example.com")
     monkeypatch.setenv("MATRIX_ACCESS_TOKEN", "secret-value")
-    made = addon({"enabled": True, "homeserver": "https://yaml.example.com"})
-    assert made.config.homeserver == "https://env.example.com"
-    assert made.missing() == ["MATRIX_USER_ID"]
-    assert "secret-value" not in repr(made.config)
+    monkeypatch.setattr(
+        settings, "matrix", Matrix(homeserver="https://yaml.example.com")
+    )
+    assert config.load().homeserver == "https://env.example.com"
+    assert config.load().access_token == "secret-value"
+    assert named() == ["MATRIX_USER_ID"]
+    assert "secret-value" not in repr(config.load())
 
 
 def test_a_room_gives_access_only_while_it_is_private(chat, server):

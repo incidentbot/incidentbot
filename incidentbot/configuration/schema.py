@@ -110,6 +110,23 @@ class Options(Section):
     updates_in_threads: bool | None = False
 
 
+# ── Matrix ────────────────────────────────────────────────────────────────────
+
+
+class Matrix(Section):
+    """Only read with ``platform: matrix``. The access token is never in here."""
+
+    homeserver: str | None = None
+    user_id: str | None = None
+    device_id: str = "INCIDENTBOT"
+    # Where incidents are announced. An owner can choose another room in chat.
+    digest_room_id: str | None = None
+    # Where people's browsers reach the bot, for widgets.
+    widget_base_url: str | None = None
+    # Only if the homeserver answers other servers at another address.
+    federation_url: str | None = None
+
+
 # ── Root-level config objects ─────────────────────────────────────────────────
 
 

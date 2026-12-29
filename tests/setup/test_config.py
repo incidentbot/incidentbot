@@ -134,11 +134,11 @@ def test_notes_say_what_changed(converted):
 def test_matrix_tokens_do_not_stay_in_the_config():
     matrix = {"homeserver": "https://matrix.example.com", "access_token": "hidden"}
     new, notes = convert({"platform": "matrix", "matrix": matrix})
-    assert new["addons"]["matrix"] == {
-        "homeserver": "https://matrix.example.com",
-        "enabled": True,
-    }
+    assert new["matrix"] == {"homeserver": "https://matrix.example.com"}
+    assert "MATRIX_ACCESS_TOKEN" in "".join(notes)
     assert "hidden" not in "".join(notes)
+    assert leftovers({"matrix": matrix}) == ["matrix.access_token"]
+    assert leftovers(new) == []
 
 
 def test_files(tmp_path):
@@ -251,11 +251,6 @@ def test_an_unknown_section_is_an_error(tmp_path, line, hint):
     file.write_text(line)
     with pytest.raises(UnknownSetting, match=hint):
         refuse_unknown(str(file))
-
-
-def test_a_leftover_matrix_section_stays_off_on_slack():
-    new, _ = convert({"matrix": {"homeserver": "https://matrix.example.com"}})
-    assert new["addons"]["matrix"]["enabled"] is False
 
 
 def test_the_example_secret_from_v2_is_refused(monkeypatch):

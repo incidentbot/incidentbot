@@ -227,11 +227,15 @@ def test_everything_starts_and_stops(workspace, monkeypatch):
     assert outbox.dispatcher._threads == [] and not jobs._scheduler.running
 
 
-def test_matrix_loads_its_add_on_without_a_config(monkeypatch):
-    asked = []
+def test_only_matrix_has_widgets_and_needs_its_own_settings(monkeypatch):
     monkeypatch.setattr(outbox, "_subscribers", {})
-    monkeypatch.setattr(startup.registry, "start", asked.append)
-    monkeypatch.setattr(settings, "platform", "matrix")
-    monkeypatch.setattr(settings, "addons", {})
+    monkeypatch.setattr(startup.registry, "start", lambda sections: None)
     startup.load()
-    assert asked == [{"matrix": {"enabled": True}}]
+    assert "matrix_widgets" not in outbox._subscribers
+    monkeypatch.setattr(settings, "platform", "matrix")
+    for name in ("HOMESERVER", "USER_ID", "ACCESS_TOKEN"):
+        monkeypatch.delenv(f"MATRIX_{name}", raising=False)
+    startup.load()
+    assert "matrix_widgets" in outbox._subscribers
+    text = said(checks.needed())
+    assert "MATRIX_ACCESS_TOKEN" in text and "SLACK_BOT_TOKEN" not in text

@@ -1,6 +1,6 @@
 # Add-ons
 
-An add-on connects Incident Bot to another service. Turn it on in `config.yaml` and put its secrets in the environment:
+An add-on connects Incident Bot to another service. (To run the bot on Matrix instead of Slack, see [Matrix](matrix.md).) Turn it on in `config.yaml` and put its secrets in the environment:
 
 ```yaml
 addons:
@@ -19,7 +19,6 @@ An add-on that is off loads nothing and needs nothing. One that fails never hold
 | `context_lookup` | Shows what a knowledge base knows when an incident opens | `CONTEXT_LOOKUP_TOKEN` |
 | `gitlab` | Creates issues, keeps them in step, writes postmortems | `GITLAB_URL`, `GITLAB_API_TOKEN` (scope `api`) |
 | `jira` | Creates issues and moves them along | `ATLASSIAN_…`, see below |
-| `matrix` | Runs the bot on Matrix, see [Matrix](matrix.md) | `MATRIX_…` |
 | `pagerduty` | Pages teams, shows who is on call, and resolves the page with the incident | `PAGERDUTY_API_TOKEN`, `PAGERDUTY_API_USERNAME` (email address) |
 | `phare` | Manages Phare Uptime incidents | `PHARE_API_KEY`, and `PHARE_PROJECT_ID` for an organization's key |
 | `statuspage` | Manages Statuspage incidents | `STATUSPAGE_API_KEY`, `STATUSPAGE_PAGE_ID` |
@@ -113,5 +112,6 @@ def addon(section: dict) -> Chime:
 - `delivery.step` runs a call once, even when the rest is retried. Its result has to fit in JSON.
 - `calling` sorts errors into those worth another try and those not. With `creates=True`, a request that may have gone through is not repeated.
 - `actions()` offers buttons with a form. They work the same from chat, the API and MCP.
+- An `on_call()` method answers who is on call, and `meeting_link(name)` creates a meeting for each incident.
 - Decide what to do about private incidents with `is_private(incident)`.
 - Pass text that people wrote through `esc` before posting it.

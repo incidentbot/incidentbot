@@ -28,6 +28,7 @@ from incidentbot.configuration.schema import (
     Conditions,
     Jobs,
     Link,
+    Matrix,
     Options,
     Reminder,
     ReminderAction,
@@ -107,6 +108,7 @@ class Settings(BaseSettings):
     reminders: list[Reminder] = Field(default_factory=lambda: list(_DEFAULT_REMINDERS))
     automations: list[Automation] = Field(default_factory=list)
     links: list[Link] | None = None
+    matrix: Matrix = Field(default_factory=Matrix)
     options: Options = Field(default_factory=Options)
     pin_content_reacji: str = "pushpin"
     platform: Literal["slack", "matrix"] = "slack"

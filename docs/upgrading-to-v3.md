@@ -71,7 +71,7 @@ Incidents opened in v3 stay. What only v3 records is lost: reports, proposals, a
 | v2 | v3 |
 | --- | --- |
 | `integrations.atlassian.jira`, `integrations.zoom` and so on | `addons.jira`, `addons.zoom` and so on |
-| `matrix` | `addons.matrix`, with the access token in `MATRIX_ACCESS_TOKEN` |
+| `matrix.access_token` | `MATRIX_ACCESS_TOKEN` in the environment. The rest of `matrix` stays as it is. |
 | `api.enabled` | A switch for owners in App Home |
 | `options.include_private_channels` | Gone. The bot finds private channels it is in. |
 | `options.slack_items_pagination_per_page`, `options.skip_logs_for_user_agent` | Gone |

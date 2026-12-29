@@ -6,7 +6,6 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from incidentbot.addons import registry
 from incidentbot.chat.message import Message
 from incidentbot.configuration.settings import settings
 from incidentbot.core import commands as c
@@ -14,7 +13,7 @@ from incidentbot.core import preferences, provisioning
 from incidentbot.core.actor import Actor
 from incidentbot.core.service import execute
 from incidentbot.logging import logger
-from incidentbot.matrix import render, widgets
+from incidentbot.matrix import config, render, widgets
 from incidentbot.matrix.client import MatrixClient, Refused
 from incidentbot.matrix.directory import MatrixDirectory, server_of
 from incidentbot.models import database as db
@@ -84,8 +83,7 @@ class MatrixPort:
 
     @staticmethod
     def digest_room() -> str | None:
-        config = registry.current().addons["matrix"].config
-        return preferences.load().digest_channel or config.digest_room_id
+        return preferences.load().digest_channel or config.current().digest_room_id
 
     def digest_channel(self) -> dict | None:
         room = self.digest_room()

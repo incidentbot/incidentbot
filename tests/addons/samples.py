@@ -17,14 +17,6 @@ SAMPLES: dict[str, tuple[dict, dict[str, str]]] = {
         {"GITLAB_URL": "https://gitlab.example.com", "GITLAB_API_TOKEN": "test"},
     ),
     "jira": ({"project": "OPS", "issue_types": ["Bug", "Task"]}, ATLASSIAN),
-    "matrix": (
-        {},
-        {
-            "MATRIX_HOMESERVER": "https://matrix.example.com",
-            "MATRIX_USER_ID": "@bot:example.com",
-            "MATRIX_ACCESS_TOKEN": "test",
-        },
-    ),
     "pagerduty": (
         {},
         {"PAGERDUTY_API_TOKEN": "test", "PAGERDUTY_API_USERNAME": "bot@example.com"},

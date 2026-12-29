@@ -8,6 +8,8 @@ MATRIX_ACCESS_TOKEN=…
 OWNER_USER_IDS=@alice:example.com
 ```
 
+All but the token can also go under `matrix:` in `config.yaml`. The environment wins.
+
 Matrix has no workspace owner to check, so `OWNER_USER_IDS` names the first owner. It is also the way back in when an owner leaves. Then run `python -m incidentbot check`.
 
 The rules are the same as in Slack. Anyone on your homeserver can report a problem. People on other homeservers get no answer.

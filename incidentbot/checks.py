@@ -44,6 +44,10 @@ def needed() -> list[Problem]:
                         stops=True,
                     )
                 )
+    else:
+        from incidentbot.matrix import config
+
+        problems += config.missing()
     if settings.SECRET_KEY == "change-me-to-a-stable-secret":
         problems.append(
             Problem(

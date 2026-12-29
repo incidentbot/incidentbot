@@ -18,6 +18,14 @@
 # Which chat platform to connect to. Valid values: slack, matrix
 platform: slack
 
+# Only for Matrix. Each can also be set in the environment, such as MATRIX_HOMESERVER.
+# The access token only goes there, as MATRIX_ACCESS_TOKEN.
+# matrix:
+#   homeserver: https://matrix.example.com
+#   user_id: "@incidentbot:example.com"
+#   digest_room_id: "!abcdef:example.com"
+#   widget_base_url: https://incidentbot.example.com
+
 # ── Digest Channel ────────────────────────────────────────────────────────────
 
 # Channel where incidents are announced and updates are posted, by name without the #

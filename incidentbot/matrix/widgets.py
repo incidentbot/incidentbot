@@ -18,13 +18,14 @@ import jwt
 import requests
 from sqlmodel import Session, col, select
 
-from incidentbot.addons import registry
 from incidentbot.configuration.settings import settings
 from incidentbot.core import directory, preferences
 from incidentbot.core.actor import Actor
 from incidentbot.core.errors import Denied
 from incidentbot.core.handlers import is_final
+from incidentbot.core.outbox import Delivery, Event, Subscriber
 from incidentbot.logging import logger
+from incidentbot.matrix import config
 from incidentbot.matrix.directory import server_of
 from incidentbot.models import database as db
 
@@ -36,25 +37,32 @@ LIFETIME = timedelta(hours=1)
 _ROOM, _SESSION = "widget-room", "widget-session"
 
 
-def _config():
-    found = registry.current().addons.get("matrix")
-    return found and found.config
-
-
 def available() -> bool:
-    config = settings.platform == "matrix" and _config()
     return bool(
-        config and config.widget_base_url and preferences.load().widgets_enabled
+        settings.platform == "matrix"
+        and config.current().widget_base_url
+        and preferences.load().widgets_enabled
     )
 
 
 # ── Putting them in rooms ─────────────────────────────────────────────────────
 
 
+class WidgetSubscriber(Subscriber):
+    """Keeps the widgets in step with what an owner chose."""
+
+    name = "matrix_widgets"
+    events = frozenset({"preferences.changed"})
+
+    def handle(self, event: Event, delivery: Delivery) -> None:
+        if {"widgets_enabled", "digest_channel"} & set(event.payload["keys"]):
+            delivery.step("widgets", refresh, repeatable=True)
+
+
 def _put(client: "MatrixClient", room: str, id: str, name: str, show: bool) -> None:
     content: dict[str, Any] = {}  # an empty one takes the widget away
     if show:
-        base = _config().widget_base_url.rstrip("/")
+        base = config.current().widget_base_url.rstrip("/")
         content = {
             "id": id,
             "type": "m.custom",
@@ -122,13 +130,13 @@ def _read(kind: str, token: str, *required: str) -> dict[str, Any]:
 
 def _verified(openid_token: str, server_name: str) -> str:
     """Ask the bot's own homeserver whose token this is."""
-    config = _config()
-    ours = server_of(config.user_id)
+    at = config.current()
+    ours = server_of(at.user_id)
     refused = Denied("Incident Bot could not confirm who you are.")
     if server_name != ours:
         # Any other server could claim to know anyone.
         raise refused
-    base = (config.federation_url or config.homeserver).rstrip("/")
+    base = (at.federation_url or at.homeserver).rstrip("/")
     try:
         answer = requests.get(
             f"{base}/_matrix/federation/v1/openid/userinfo",

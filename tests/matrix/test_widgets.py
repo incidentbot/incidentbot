@@ -277,7 +277,7 @@ def test_importing_the_routes_does_not_load_matrix():
     import sys
 
     code = (
-        "import sys, incidentbot.api.routes.widget, incidentbot.addons.matrix, "
-        "incidentbot.matrix, incidentbot.matrix.setup; assert 'nio' not in sys.modules"
+        "import sys, incidentbot.api.routes.widget, incidentbot.matrix, "
+        "incidentbot.matrix.config, incidentbot.matrix.setup; assert 'nio' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True)

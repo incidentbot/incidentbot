@@ -43,11 +43,15 @@ At `/mcp`, over streamable HTTP.
 | --- | --- |
 | `find_incidents`, `get_incident` | Search, and read everything about one |
 | `find_reports` | Problems people reported |
+| `find_services` | Who to contact, who can release and roll back, and known workarounds |
 | `find_on_call` | Who is on call now, with the PagerDuty add-on |
+| `get_addon_form` | What an add-on needs before it can page a team or create a ticket |
+| `get_metrics` | How many incidents, and how long they took |
+| `get_me` | Who the client acts for, and what it may do |
 | `record` | Add a note, finding or event |
 | `propose_incident`, `propose_change` | Ask to open or change an incident |
 | `draft_update` | Draft an update. Refused if the incident changed since it was read |
-| `check_proposal` | See what a person decided |
+| `find_proposals`, `check_proposal` | What waits for a person, and what they decided |
 | `report_problem` | Tell the team about a problem |
 
 Anything people wrote comes back in fields whose names start with `untrusted_`, and the server tells clients not to follow instructions in it.

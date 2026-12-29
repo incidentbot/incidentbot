@@ -19,11 +19,11 @@ def load() -> None:
     outbox.unsubscribe_all()
     outbox.subscribe(ChatSubscriber())
     outbox.subscribe(Automations())
-    sections = dict(settings.addons)
     if settings.platform == "matrix":
-        # It cannot be off, and its settings may all be in the environment.
-        sections["matrix"] = {**(sections.get("matrix") or {}), "enabled": True}
-    registry.start(sections)
+        from incidentbot.matrix.widgets import WidgetSubscriber
+
+        outbox.subscribe(WidgetSubscriber())
+    registry.start(settings.addons)
 
 
 def stop_if_broken() -> None:
