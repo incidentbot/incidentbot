@@ -1102,7 +1102,7 @@ def mention(it: Interaction) -> None:
                 message = _on_call(it)
             except CoreError as error:
                 message = Message(str(error))
-            current().post(it.channel_id, message)
+            it.reply(message)  # only to them: not everyone here may know
             return
         case "ping":
             text = "pong"

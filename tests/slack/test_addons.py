@@ -125,8 +125,10 @@ def test_who_is_on_call(bot, workspace, pager):
     [answer] = workspace.take()
     assert "*Ops &lt;1&gt;*\n1. Dana" in _texts(answer)
     _mention(bot, ALICE)  # as in v2
-    posted = [c for c in workspace.take() if c["method"] == "chat.postMessage"]
-    assert "Dana" in str(posted)
+    [answer] = workspace.take()
+    assert "Dana" in str(answer)
+    # Only to the person who asked, because others in the channel may lack access.
+    assert (answer["method"], answer["args"]["user"]) == ("chat.postEphemeral", ALICE)
 
 
 def test_who_is_on_call_is_not_for_everyone(bot, workspace, pager):

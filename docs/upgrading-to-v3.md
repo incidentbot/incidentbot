@@ -8,7 +8,7 @@ The `latest` image stays on v2 until the maintainers move it. Choose v3 by its v
 
 ## What changes for people
 
-- **Only people you pick can see and manage incidents.** In v2 anyone could. Everyone else can report problems.
+- **Only people you pick can see and manage incidents.** In v2 anyone could. Everyone else can report problems. There is no setting that opens incidents to everyone. For a large team, pick a Slack user group.
 - **New incident channels are private,** and so are their communications channels. An owner can make ordinary ones public again under *Settings*. Existing channels stay as they are.
 - **A public digest channel shows no details** unless an owner allows them.
 - **Security and private incidents are never announced,** and get no automatic ticket or postmortem unless you set `include_private_incidents`.
