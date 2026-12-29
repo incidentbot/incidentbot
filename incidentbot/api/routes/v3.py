@@ -139,6 +139,17 @@ def get_actions(
     return v.addon_actions(queries.incident(session, actor, incident_id))
 
 
+@router.get(
+    "/incidents/{incident_id}/actions/{addon}/{action}",
+    tags=["Add-ons"],
+    summary="What to fill in for one action, with its choices",
+)
+def get_action_form(
+    actor: Caller, session: Reading, incident_id: int, addon: str, action: str
+) -> v.AddonAction:
+    return v.addon_form(session, actor, incident_id, addon, action)
+
+
 @router.get("/reports", tags=["Reports"], summary="List reports, newest first")
 def list_reports(
     actor: Caller,

@@ -13,6 +13,7 @@ from incidentbot.addons.base import Action, Addon, AddonConfig, Field
 from incidentbot.api import door, errors
 from incidentbot.api.main import create_app
 from incidentbot.api.routes import v3
+from incidentbot.chat import port
 from incidentbot.core import commands as c
 from incidentbot.core import extensions, policy, tokens
 from incidentbot.core.clock import now
@@ -21,6 +22,7 @@ from incidentbot.core.policy import Client
 from incidentbot.core.service import execute
 from incidentbot.models import database as db
 from tests.api.conftest import BASE, turn
+from tests.fake_chat import FakeChat
 from tests.core.conftest import ALICE, BOB, OWNER
 from tests.core.test_permissions import EXAMPLES
 
@@ -370,9 +372,12 @@ class Pager(Addon):
         return [OnCall("Ops", 1, "Dana")]
 
     def actions(self):
-        fields = [Field("team", "Team", kind="choice", choices=[("a", "Team A")])]
+        def form(incident):
+            teams = [("a", "Team A")] if incident else []
+            return [Field("team", "Team", kind="choice", choices=teams)]
+
         return [
-            Action("page", "Page", "page a team", run=None, form=lambda _: fields),
+            Action("page", "Page", "page a team", run=None, form=form),
             Action("other", "Other", "x", run=None, hidden=True),
         ]
 
@@ -387,12 +392,40 @@ def test_addon_actions_are_listed_and_wait_for_a_person(
     path = f"/incidents/{open_incident()}/actions"
     (listed,) = api("GET", path).json()
     assert (listed["addon"], listed["action"]) == ("pager", "page")
-    assert listed["params"][0]["choices"] == ["a"]
+    assert listed["params"][0]["choices"] == []  # that takes a call to the pager
+    form = api("GET", f"{path}/pager/page").json()
+    assert form["params"][0]["choices"] == [{"value": "a", "label": "Team A"}]
     asked = api("POST", f"{path}/pager/page", json={"params": {"team": "a"}})
     assert asked.status_code == 202
     wrong = api("POST", f"{path}/pager/page", json={"params": {}})
     assert error_code(wrong) == "invalid"
     assert error_code(api("POST", f"{path}/pager/nope")) == "not_found"
+    # Nothing to fill in for what is not offered, does not exist or is not theirs.
+    assert api("GET", f"{path}/pager/other").status_code == 409
+    assert api("GET", f"{path}/pager/nope").status_code == 404
+    assert api("GET", f"{path}/pager/page", user="U0NOBODY").status_code == 403
+
+
+def test_a_form_says_when_the_other_service_is_down_or_not_for_you(
+    api, open_incident, monkeypatch
+):
+    class Broken(Pager):
+        def actions(self):
+            def form(incident):
+                raise ConnectionError("pager.example.com timed out")
+
+            return [Action("page", "Page", "page a team", run=None, form=form)]
+
+    broken = Broken(AddonConfig(enabled=True))
+    monkeypatch.setattr(registry, "_registry", registry.Registry())
+    registry.current().addons["pager"] = broken
+    path = f"/incidents/{open_incident()}/actions/pager/page"
+    down = api("GET", path)
+    assert down.status_code == 503
+    assert "did not answer" in down.text and "example.com" not in down.text
+    monkeypatch.setattr(port, "_chat", FakeChat())  # where nobody is in a group
+    broken.allowed_groups = lambda: ["pagers"]
+    assert api("GET", path).status_code == 403
 
 
 # ── Errors ────────────────────────────────────────────────────────────────────

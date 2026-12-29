@@ -2,15 +2,19 @@
 
 import pytest
 
+from incidentbot.addons import registry
+from incidentbot.addons.base import Action, Addon, AddonConfig
+from incidentbot.addons.base import Field as FormField
 from incidentbot.api import mcp
 from incidentbot.api.main import create_app
+from incidentbot.api.routes import v3
 from incidentbot.core import commands as c
 from incidentbot.core import extensions, policy
 from incidentbot.core.extensions import NoExtensions, OnCall
 from incidentbot.core.policy import Client
 from incidentbot.core.service import execute
 from tests.api.conftest import BASE
-from tests.core.conftest import ALICE, BOB
+from tests.core.conftest import ALICE, BOB, OWNER
 from tests.core.test_permissions import EXAMPLES
 
 
@@ -31,6 +35,119 @@ def test_there_is_a_way_to_ask_for_everything_a_client_may_do():
     own_tools = {c.OpenIncident, c.PostUpdate, c.AddTimelineEntry, c.SubmitReport}
     allowed = {k for k, rule in policy.RULES.items() if rule.client is not Client.DENY}
     assert set(mcp.CHANGES.values()) | own_tools == allowed
+
+
+# Every read in the API, and the tool that gives an AI client the same.
+READS = {
+    "me": "get_me",
+    "options": "propose_change",  # its description lists them
+    "list_incidents": "find_incidents",
+    "get_incident": "get_incident",
+    "get_timeline": "get_incident",
+    "get_roles": "get_incident",
+    "get_reminders": "get_incident",
+    "get_actions": "get_incident",
+    "get_action_form": "get_addon_form",
+    "list_reports": "find_reports",
+    "get_report": "find_reports",
+    "list_proposals": "find_proposals",
+    "get_proposal": "check_proposal",
+    "list_services": "find_services",
+    "get_on_call": "find_on_call",
+    "get_metrics": "get_metrics",
+}
+
+
+def test_whatever_the_api_can_read_a_tool_can_read(tool):
+    _, tools = tool()
+    routes = {r.name for r in v3.router.routes if "GET" in r.methods}
+    assert routes == set(READS)
+    assert set(READS.values()) <= {t.name for t in tools}
+
+
+@pytest.mark.parametrize(
+    ("name", "command"),
+    [
+        ("propose_incident", c.OpenIncident),
+        ("draft_update", c.PostUpdate),
+        ("record", c.AddTimelineEntry),
+        ("report_problem", c.SubmitReport),
+    ],
+)
+def test_a_tool_takes_all_that_its_command_does(tool, name, command):
+    _, tools = tool()
+    (found,) = [t for t in tools if t.name == name]
+    taken = found.input_schema["properties"]
+    assert set(command.model_fields) <= set(taken)
+    limits = command.model_json_schema()["properties"]
+    for field, schema in taken.items():
+        if "maxLength" in schema and field in limits:
+            assert schema["maxLength"] == limits[field]["maxLength"]
+
+
+def test_what_a_change_needs_can_be_looked_up(tool, open_incident):
+    service = execute(c.SaveService(name="Checkout"), OWNER).data["service_id"]
+    incident_id = open_incident(service_id=service)
+    execute(c.SetReminder(incident_id=incident_id, message="Look", minutes=5), ALICE)
+
+    (found,) = tool("find_services")["services"]
+    assert (found["id"], found["untrusted_name"]) == (service, "Checkout")
+    assert len(tool("find_incidents", service_id=service)["incidents"]) == 1
+    assert tool("find_incidents", service_id=service + 1)["incidents"] == []
+
+    keys = {
+        r.get("untrusted_message"): r["key"]
+        for r in tool("get_incident", incident_id=incident_id)["reminders"]
+    }
+    me = tool("get_me")
+    assert (me["user_id"], me["access"]) == ("U0ALICE", "manager")
+    assert policy.READ in me["scopes"]
+    for change, details in (
+        ("stop_reminder", {"key": keys["Look"]}),
+        ("assign_role", {"role": "scribe", "user_id": me["user_id"]}),
+    ):
+        asked = tool(
+            "propose_change", change=change, incident_id=incident_id, details=details
+        )
+        assert asked["status"] == "waiting_for_approval"
+    assert len(tool("find_proposals")["proposals"]) == 2
+    assert tool("get_metrics")["open"] == 1
+
+
+def test_lookups_need_access(tool):
+    for name in ("find_services", "find_proposals", "get_metrics"):
+        assert "do not have access" in tool(name, user="U0NOBODY")
+        assert "scope" in tool(name, scopes=(policy.REPORT,))
+
+
+def test_an_addon_says_what_to_fill_in(tool, open_incident, monkeypatch):
+    class Pager(Addon):
+        name, title = "pager", "Pager"
+
+        def actions(self):
+            def form(incident):
+                teams = [("p1", "Ops")] if incident else []
+                return [FormField("team", "Team", "choice", choices=teams)]
+
+            return [Action("page", "Page", "page a team", run=None, form=form)]
+
+    addons = registry.Registry()
+    addons.addons["pager"] = Pager(AddonConfig(enabled=True))
+    monkeypatch.setattr(registry, "_registry", addons)
+    monkeypatch.setattr(extensions, "_extensions", addons)
+    incident_id = open_incident()
+    (offered,) = tool("get_incident", incident_id=incident_id)["addon_actions"]
+    asked = {"addon": offered["addon"], "action": offered["action"]}
+    form = tool("get_addon_form", incident_id=incident_id, **asked)
+    (team,) = form["params"]
+    assert team["choices"] == [{"untrusted_value": "p1", "untrusted_label": "Ops"}]
+    answer = tool(
+        "propose_change",
+        change="run_addon_action",
+        incident_id=incident_id,
+        details=asked | {"params": {team["name"]: "p1"}},
+    )
+    assert answer["status"] == "waiting_for_approval"
 
 
 def test_getting_an_incident(tool, open_incident):

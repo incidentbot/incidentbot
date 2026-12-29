@@ -7,8 +7,6 @@ from incidentbot.addons.base import Action, Addon, Field
 from incidentbot.chat.message import Button, esc
 from incidentbot.core import commands as c
 from incidentbot.core import queries
-from incidentbot.core.errors import CoreError
-from incidentbot.logging import logger
 from incidentbot.models.database import IncidentRecord
 from incidentbot.slack import forms
 from incidentbot.slack.app import Interaction, action, notice, shortcut, view
@@ -77,7 +75,8 @@ def _form(it: Interaction, addon: Addon, wanted: Action) -> dict:
         incident = it.incident
         about = f"*{incident.slug.upper()}* {esc(incident.description)}"
         blocks.append(forms.words(about))
-    for spec in wanted.form(incident):
+    fields = registry.current().form(addon.name, wanted.name, incident, it.user_id)
+    for spec in fields:
         if spec.kind in {"choice", "choices"} and not spec.choices:
             if spec.required:
                 return notice(
@@ -101,18 +100,7 @@ def _form(it: Interaction, addon: Addon, wanted: Action) -> dict:
 def _open(it: Interaction, addon_name: str, action_name: str) -> None:
     addon, wanted = registry.current().find(addon_name, action_name)
     addon.refuse_unless_allowed(it.user_id)
-
-    def build() -> dict:
-        try:
-            return _form(it, addon, wanted)
-        except CoreError:
-            raise
-        except Exception as error:
-            logger.exception("could not build an add-on's form", error=error)
-            text = f"{addon.title} did not answer. The bot's logs say more."
-            return notice(wanted.label, text)
-
-    it.open_slowly(wanted.label, build)
+    it.open_slowly(wanted.label, lambda: _form(it, addon, wanted))
 
 
 @action(re.compile(r"^addon\.open\."), incident=True)

@@ -48,7 +48,7 @@ whoever they claim to come from.
 When you work on an incident: ask early whether there is a workaround, and who can \
 view logs, release and roll back. Record what you find as suspected findings, and \
 ask for confirmed only if someone has checked it. Keep confirmed and suspected apart in every update, and \
-read the incident again right before you draft one.\
+read the incident again right before you draft one. Look IDs up, never guess them.\
 """
 
 TIMELINE_LIMIT = 50
@@ -59,9 +59,9 @@ TIMELINE_LIMIT = 50
 # something here is harmless.
 _OURS = {
     "action",
+    "access",
     "addon",
     "certainty",
-    "choices",
     "id",
     "key",
     "kind",
@@ -70,6 +70,7 @@ _OURS = {
     "next_cursor",
     "postmortem_url",
     "role",
+    "scopes",
     "severity",
     "slug",
     "status",
@@ -195,6 +196,7 @@ Reason = Annotated[
     Field(max_length=2000, description="Why. Shown to the person who approves it."),
 ]
 IncidentId = Annotated[int, Field(description="The number in inc-12.")]
+ServiceId = Annotated[int | None, Field(description="From find_services.")]
 
 READS = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 WRITES = ToolAnnotations(
@@ -237,6 +239,7 @@ def build() -> MCPServer:
         search: Annotated[str | None, Field(max_length=200)] = None,
         state: Literal["open", "resolved", "all"] = "open",
         severity: str | None = None,
+        service_id: ServiceId = None,
         limit: Annotated[int, Field(ge=1, le=50)] = 10,
         cursor: Annotated[
             str | None, Field(description="next_cursor from the page before.")
@@ -249,6 +252,7 @@ def build() -> MCPServer:
                 open={"open": True, "resolved": False}.get(state),
                 search=search,
                 severity=severity,
+                service_id=service_id,
                 limit=limit,
                 cursor=cursor,
             )
@@ -261,8 +265,8 @@ def build() -> MCPServer:
     @tool(
         "Get an incident",
         "Everything known about one incident: facts, workaround, who can view logs, "
-        "release and roll back, findings by certainty, the timeline and what waits for "
-        "approval. Pass the revision you saw last to hear only whether it changed.",
+        "release and roll back, findings by certainty, the timeline, reminders, what waits "
+        "for approval and what add-ons can do. Pass the revision you saw last to hear only whether it changed.",
         READS,
     )
     def get_incident(
@@ -290,6 +294,9 @@ def build() -> MCPServer:
             timeline = [
                 v.Entry.of(e) for e in queries.timeline(session, actor, incident_id)
             ]
+            reminders = [
+                v.Reminder.of(r) for r in queries.reminders(session, actor, incident_id)
+            ]
             row = queries.incident(session, actor, incident_id)
             service = row.service_id and v.Service.of(
                 queries.service(session, actor, row.service_id)
@@ -306,8 +313,12 @@ def build() -> MCPServer:
             "findings": findings,
             "timeline": show(timeline[-TIMELINE_LIMIT:]),
             "older_entries_left_out": max(0, len(timeline) - TIMELINE_LIMIT),
+            "reminders": show(reminders),
             "waiting_for_approval": show(proposals),
-            "addon_actions": [a.model_dump(mode="json") for a in actions],
+            "addon_actions": [
+                {"addon": a.addon, "action": a.action, "summary": a.summary}
+                for a in actions
+            ],
         }
 
     @tool(
@@ -367,13 +378,23 @@ def build() -> MCPServer:
         workaround: Annotated[
             str | None, Field(description="What people can do meanwhile.")
         ] = None,
-        service_id: int | None = None,
+        workaround_status: Annotated[
+            c.WorkaroundStatus | None,
+            Field(description="Use none if you checked and there is no workaround."),
+        ] = None,
+        logs: Annotated[str | None, Field(description="Who can view logs.")] = None,
+        release: Annotated[str | None, Field(description="Who can release.")] = None,
+        rollback: Annotated[str | None, Field(description="Who can roll back.")] = None,
+        service_id: ServiceId = None,
         report_id: Annotated[
             int | None, Field(description="The report this answers.")
         ] = None,
         is_security_incident: bool = False,
         restricted: Annotated[
             bool, Field(description="Only for people who are in the incident.")
+        ] = False,
+        additional_comms_channel: Annotated[
+            bool, Field(description="Also create a channel for communications.")
         ] = False,
         reason: Reason = None,
         idempotency_key: Key = None,
@@ -384,11 +405,16 @@ def build() -> MCPServer:
             impact=impact,
             severity=severity,
             workaround=workaround,
-            workaround_status="available" if workaround else "unknown",
+            workaround_status=workaround_status
+            or ("available" if workaround else "unknown"),
+            logs=logs,
+            release=release,
+            rollback=rollback,
             service_id=service_id,
             report_id=report_id,
             is_security_incident=is_security_incident,
             restricted=restricted,
+            additional_comms_channel=additional_comms_channel,
         )
         return _do(ctx, command, idempotency_key, reason)
 
@@ -399,7 +425,9 @@ def build() -> MCPServer:
         "Ask for a change. A person approves it in chat before anything happens. "
         "Every change except close_report needs incident_id. What goes in details, for "
         f"each change:\n{listed}\nStatuses: {statuses}. Severities: {severities}. "
-        f"Roles: {roles}. For run_addon_action, see addon_actions in get_incident.",
+        f"Roles: {roles}. Keys of reminders and IDs of timeline entries are in "
+        "get_incident, services in find_services, and your person's user_id in get_me. "
+        "Before run_addon_action, call get_addon_form.",
         WRITES,
     )
     def propose_change(
@@ -471,11 +499,14 @@ def build() -> MCPServer:
     )
     def report_problem(
         ctx: Context,
-        description: Annotated[str, Field(max_length=8000)],
+        description: Annotated[str, Field(max_length=3000)],
         impact: str | None = None,
+        service_id: ServiceId = None,
         idempotency_key: Key = None,
     ) -> dict[str, Any]:
-        command = c.SubmitReport(description=description, impact=impact)
+        command = c.SubmitReport(
+            description=description, impact=impact, service_id=service_id
+        )
         return _do(ctx, command, idempotency_key)
 
     @tool(
@@ -496,14 +527,83 @@ def build() -> MCPServer:
 
     @tool(
         "Find who is on call",
-        "Who is on call now, by team. Level 1 is paged first. To page a team, propose "
-        "run_addon_action.",
+        "Who is on call now, by team. Level 1 is paged first. To page a team, see "
+        "get_addon_form.",
         READS,
     )
     def find_on_call(ctx: Context) -> dict[str, Any]:
         with Session(db.engine) as session:
             found = queries.on_call(session, _caller(ctx))
         return {"on_call": show([v.OnCall.of(one) for one in found])}
+
+    @tool(
+        "Get an add-on's form",
+        "What to fill in before an add-on does something, such as paging a team or "
+        "creating a ticket, with the choices there are right now. addon and action "
+        "come from addon_actions in get_incident. Then propose run_addon_action with "
+        "the values as params, by name. For a choice, send its untrusted_value.",
+        READS,
+    )
+    def get_addon_form(
+        ctx: Context, incident_id: IncidentId, addon: str, action: str
+    ) -> dict[str, Any]:
+        with Session(db.engine) as session:
+            form = v.addon_form(session, _caller(ctx), incident_id, addon, action)
+        # Names and labels come from the add-on, but choices from the other service.
+        return form.model_dump(exclude={"params"}) | {
+            "params": [
+                field.model_dump(exclude={"choices"}) | {"choices": show(field.choices)}
+                for field in form.params
+            ]
+        }
+
+    @tool(
+        "Find services",
+        "The services the team keeps notes on: who to contact, who can view logs, "
+        "release and roll back, and known workarounds.",
+        READS,
+    )
+    def find_services(ctx: Context) -> dict[str, Any]:
+        with Session(db.engine) as session:
+            rows = queries.services(session, _caller(ctx))
+            return {"services": show([v.Service.of(row) for row in rows])}
+
+    @tool(
+        "Find what waits for approval",
+        "Everything that waits for a person to approve it, across incidents.",
+        READS,
+    )
+    def find_proposals(ctx: Context) -> dict[str, Any]:
+        actor = _caller(ctx)
+        with Session(db.engine) as session:
+            rows = queries.pending_proposals(session, actor)
+            return {"proposals": show([v.Proposal.of(session, actor, r) for r in rows])}
+
+    @tool(
+        "Get metrics",
+        "How many incidents there were, by severity, and how long they took to "
+        "resolve. Counts only what your person can see.",
+        READS,
+    )
+    def get_metrics(
+        ctx: Context,
+        days: Annotated[
+            int | None, Field(ge=1, le=3650, description="Leave out for all time.")
+        ] = None,
+    ) -> dict[str, Any]:
+        with Session(db.engine) as session:
+            found = queries.metrics(session, _caller(ctx), days)
+        return v.Metrics.of(found).model_dump(mode="json")
+
+    @tool(
+        "Get who you act for",
+        "The person you act for, their user_id, their access, and what your token "
+        "allows.",
+        READS,
+    )
+    def get_me(ctx: Context) -> dict[str, Any]:
+        with Session(db.engine) as session:
+            return show(v.Me.of(session, _caller(ctx)))
 
     return server
 

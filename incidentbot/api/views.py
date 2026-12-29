@@ -7,10 +7,11 @@ from pydantic import BaseModel
 from sqlmodel import Session
 
 from incidentbot.addons import registry
+from incidentbot.addons.base import Action, Addon, Field
 from incidentbot.chat import views
 from incidentbot.core import access, extensions, queries
 from incidentbot.core.actor import Actor
-from incidentbot.core.errors import CoreError
+from incidentbot.core.errors import Conflict, CoreError
 from incidentbot.core.handlers import is_final
 from incidentbot.models import database as db
 
@@ -197,12 +198,18 @@ class Reminder(BaseModel):
         )
 
 
+class Choice(BaseModel):
+    value: str  # what to send
+    label: str
+
+
 class ActionField(BaseModel):
     name: str
     label: str
-    kind: str
+    kind: str  # text, long, choice, choices (several) or yes (true or false)
     required: bool
-    choices: list[str]
+    # Empty where the other service has to be asked. The form has them.
+    choices: list[Choice]
 
 
 class AddonAction(BaseModel):
@@ -211,10 +218,9 @@ class AddonAction(BaseModel):
     summary: str
     params: list[ActionField]
 
-
-def addon_actions(row: db.IncidentRecord) -> list[AddonAction]:
-    return [
-        AddonAction(
+    @classmethod
+    def of(cls, addon: Addon, action: Action, form: list[Field]) -> "AddonAction":
+        return cls(
             addon=addon.name,
             action=action.name,
             summary=action.summary,
@@ -224,13 +230,30 @@ def addon_actions(row: db.IncidentRecord) -> list[AddonAction]:
                     label=f.label,
                     kind=f.kind,
                     required=f.required and f.kind != "yes",
-                    choices=[value for value, _ in f.choices],
+                    choices=[Choice(value=v, label=label) for v, label in f.choices],
                 )
-                for f in addon.fields(action)
+                for f in form
             ],
         )
+
+
+def addon_actions(row: db.IncidentRecord) -> list[AddonAction]:
+    return [
+        AddonAction.of(addon, action, addon.fields(action))
         for addon, action in registry.current().offered(row)
     ]
+
+
+def addon_form(
+    session: Session, actor: Actor, incident_id: int, addon: str, action: str
+) -> AddonAction:
+    """One action with its choices filled in, which asks the other service."""
+    row = queries.incident(session, actor, incident_id)
+    found, wanted = registry.current().find(addon, action)
+    if wanted.hidden or not wanted.offered(row):
+        raise Conflict(f"{found.title} does not offer that for this incident now.")
+    form = registry.current().form(addon, action, row, actor.user_id)
+    return AddonAction.of(found, wanted, form)
 
 
 class Report(BaseModel):

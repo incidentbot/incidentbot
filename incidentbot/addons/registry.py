@@ -5,9 +5,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from incidentbot.addons.base import Action, Addon, Problem
+from incidentbot.addons.base import Action, Addon, Field, Problem
 from incidentbot.core import extensions, outbox
-from incidentbot.core.errors import NotFound, Unavailable
+from incidentbot.core.errors import CoreError, NotFound, Unavailable
 from incidentbot.core.proposals import explain
 from incidentbot.logging import logger
 from incidentbot.models.database import IncidentRecord
@@ -97,6 +97,22 @@ class Registry:
         if wanted is None:
             raise NotFound(f"{found.title} has no action called {action}.")
         return found, wanted
+
+    def form(
+        self, addon: str, action: str, incident: IncidentRecord, user_id: str | None
+    ) -> list[Field]:
+        """What to fill in, with the choices the other service has right now."""
+        found, wanted = self.find(addon, action)
+        found.refuse_unless_allowed(user_id)
+        try:
+            return wanted.form(incident)
+        except CoreError:
+            raise
+        except Exception as error:
+            logger.exception("could not build an add-on's form", error=error)
+            raise Unavailable(
+                f"{found.title} did not answer. The bot's logs say more."
+            ) from error
 
     # ── For the core (see core.extensions) ────────────────────────────────────
 
