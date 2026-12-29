@@ -69,6 +69,8 @@ DEP003 = ["starlette", "aiohttp"]
 [tool.coverage.run]
 source = ["incidentbot"]
 branch = true            # measure branch coverage, not just line coverage
+# The recorded Slack scenarios and the command line run in processes of their own.
+patch = ["subprocess"]
 omit = [
     "incidentbot/alembic/*",
 ]

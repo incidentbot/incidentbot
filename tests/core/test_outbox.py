@@ -1,5 +1,6 @@
 """What was saved gets announced: once, in order, and in spite of failures."""
 
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -181,3 +182,52 @@ def test_old_history_is_cleaned_up_but_unfinished_work_is_not(flaky, open_incide
     outbox.clean_up()
     with Session(db.engine) as session:
         assert len(session.exec(select(db.OutboxEvent)).all()) == 1
+
+
+def test_workers_deliver_in_the_background(flaky, open_incident, monkeypatch):
+    subscriber = flaky()
+    monkeypatch.setattr(outbox.dispatcher, "inline", False)
+    outbox.dispatcher.start(workers=2)
+    try:
+        open_incident()
+        until = time.monotonic() + 5
+        while "after" not in subscriber.calls and time.monotonic() < until:
+            time.sleep(0.01)
+    finally:
+        outbox.dispatcher.stop()
+    assert subscriber.calls == ["before", "call", "after"]
+
+
+def test_a_worker_survives_a_database_that_goes_away(monkeypatch):
+    dispatcher, tries = outbox.Dispatcher(), []
+
+    def run_one():
+        tries.append(1)
+        if len(tries) == 1:
+            raise ConnectionError("the database is away")
+        dispatcher._stopping = True
+        return False
+
+    monkeypatch.setattr(dispatcher, "run_one", run_one)
+    monkeypatch.setattr(dispatcher._wake, "wait", lambda timeout: None)
+    dispatcher._work()
+    assert len(tries) == 2
+
+
+def test_one_failing_part_does_not_stop_the_next(flaky, open_incident):
+    subscriber, done = flaky(), []
+
+    def handle(event, delivery):
+        with delivery.part("first"):
+            raise ValueError("try again")
+        with delivery.part("second"):
+            raise Permanent("never mind")
+        with delivery.part("third"):
+            done.append(event.name)
+
+    subscriber.handle = handle
+    open_incident()
+    assert done == ["incident.opened"]
+    # Only what may still work is tried again.
+    (delivery,) = deliveries()
+    assert delivery.status == "pending" and delivery.last_error == "try again"
