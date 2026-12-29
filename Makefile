@@ -4,7 +4,7 @@ SHELL := /bin/bash
 
 .PHONY: help clean bootstrap setup update run shell \
         db-bootstrap-local init-db-schema migrations \
-        ci lint format check-deps tests generate-openapi-client \
+        ci lint format check-deps tests \
         coverage coverage-report coverage-gaps \
         up down restart logs build build-all \
         venv-path doctor vscode-interpreter vscode-settings-line
@@ -159,9 +159,6 @@ check-deps: ## Check for unused, missing, or transitive dependencies
 
 format: ## Format code with ruff (writes changes)
 	@poetry run ruff format .
-
-generate-openapi-client: ## Generate OpenAPI client assets
-	@poetry run bash ./scripts/generate-openapi-client.sh
 
 lint: ## Lint with ruff (check only, no writes)
 	@poetry run ruff check

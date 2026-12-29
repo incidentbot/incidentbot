@@ -4,7 +4,7 @@ Incidents, timelines, participants, postmortem links and tickets carry over. Con
 
 The `latest` image stays on v2 until the maintainers move it. Choose v3 by its version.
 
-**The web console does not work with v3 yet.** If you depend on it, wait for its own update. With Helm, use version 4 of the [chart](https://github.com/incidentbot/charts), and read its README too.
+**The web console is retired** and does not work with v3. With Helm, use version 4 of the [chart](https://github.com/incidentbot/charts), and read its README too.
 
 ## What changes for people
 
