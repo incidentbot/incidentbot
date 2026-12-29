@@ -434,14 +434,19 @@ def _wall_clock(moment: datetime | None) -> datetime | None:
     return moment.astimezone(ZoneInfo(settings.options.timezone)).replace(tzinfo=None)
 
 
+@validates(c.AddTimelineEntry)
+def _check_new_entry(ctx: Context, command: c.AddTimelineEntry) -> None:
+    if command.certainty and command.kind != "finding":
+        raise Invalid("Only findings can be confirmed, suspected or ruled out.")
+
+
 @handles(c.AddTimelineEntry)
 def add_timeline_entry(ctx: Context, command: c.AddTimelineEntry) -> dict[str, Any]:
+    _check_new_entry(ctx, command)
     certainty = command.certainty
     if command.kind == "finding":
         # Nothing is a fact until someone says so.
         certainty = certainty or "suspected"
-    elif certainty:
-        raise Invalid("Only findings can be confirmed, suspected or ruled out.")
     entry = ctx.log(
         command.text,
         command.kind,

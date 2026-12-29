@@ -7,7 +7,8 @@ Whoever holds a token is treated as **a client acting for a person**, never as t
 | A client may | |
 | --- | --- |
 | Read incidents, reports and proposals | right away |
-| Add notes, findings and events to a timeline | right away |
+| Add notes, events and suspected findings to a timeline | right away |
+| Add a finding as confirmed or ruled out, or change how certain one is | once a person approves |
 | Report a problem | right away, to the team that reviews reports |
 | Open an incident, change it, assign roles, post an update, page someone, create a ticket or postmortem | once a person approves |
 | Approve anything, change settings or access, create tokens | never |

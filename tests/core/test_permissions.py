@@ -7,7 +7,7 @@ from incidentbot.core import access, policy, queries
 from incidentbot.core import commands as c
 from incidentbot.core.access import Level
 from incidentbot.core.actor import Actor
-from incidentbot.core.errors import CoreError, Denied, Invalid, NotFound
+from incidentbot.core.errors import CoreError, Denied, NotFound, Invalid
 from incidentbot.core.policy import Client
 from incidentbot.core.service import execute
 from incidentbot.models import database as db
@@ -109,6 +109,40 @@ def test_a_client_never_does_more_than_the_table_says(kind, workspace, open_inci
 def test_clients_may_only_note_and_report_without_approval():
     allowed = {k for k, r in policy.RULES.items() if r.client is Client.ALLOW}
     assert allowed == {c.AddTimelineEntry, c.SubmitReport}
+
+
+@pytest.mark.parametrize("certainty", ["confirmed", "ruled_out"])
+def test_only_a_person_can_say_that_a_finding_is_certain(
+    certainty, workspace, open_incident, session
+):
+    at = {"incident_id": open_incident(), "kind": "finding"}
+    bot = client("U0ALICE")
+    assert not execute(c.AddTimelineEntry(**at, text="A bad index?"), bot).proposed
+
+    sure = c.AddTimelineEntry(**at, text="It is the index", certainty=certainty)
+    asked = execute(sure, bot)
+    assert asked.proposed
+
+    def found():
+        session.expire_all()
+        entries = queries.timeline(session, ALICE, at["incident_id"])
+        return [(e.text, e.certainty) for e in entries if e.kind == "finding"]
+
+    assert found() == [("A bad index?", "suspected")]
+    number = int(asked.data["proposal_id"])
+    execute(c.ApproveProposal(proposal_id=number), ALICE)
+    assert found()[-1] == ("It is the index", certainty)
+    # A person needs nobody's approval.
+    assert not execute(sure, ALICE).proposed
+
+
+def test_a_note_cannot_be_certain(workspace, open_incident):
+    note = c.AddTimelineEntry(
+        incident_id=open_incident(), text="x", certainty="confirmed"
+    )
+    for actor in (ALICE, client("U0ALICE")):
+        with pytest.raises(Invalid, match="Only findings"):
+            execute(note, actor)
 
 
 @pytest.mark.parametrize("kind", EXAMPLES, ids=lambda k: k.__name__)

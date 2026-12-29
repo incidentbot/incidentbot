@@ -101,7 +101,16 @@ def decide(session: Session, actor: Actor, command: c.Command) -> Client:
         raise Denied("Only a person can do that, in chat.")
     if rule.scope not in actor.scopes:
         raise Denied(f"This token does not have the {rule.scope} scope.")
+    if _vouches(command):
+        return Client.PROPOSE
     return rule.client
+
+
+def _vouches(command: c.Command) -> bool:
+    """A client may say what it suspects. That something is sure, a person says."""
+    return isinstance(command, c.AddTimelineEntry) and (
+        command.certainty not in (None, "suspected")
+    )
 
 
 def _refusal(level: Level) -> str:

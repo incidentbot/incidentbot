@@ -51,7 +51,8 @@ v3 makes the bot equally useful to people who work through an AI client and peop
 | Action | Result |
 | --- | --- |
 | Read incidents its person can see | allowed |
-| Add notes, findings and timeline entries | allowed |
+| Add notes, events and suspected findings | allowed |
+| Call a finding confirmed or ruled out | becomes a proposal |
 | Report a problem | allowed. It only reaches the people who review reports, as a proposal would. |
 | Open an incident; change status, severity or details; assign roles; record a workaround; post an update; page; create tickets or postmortems | becomes a proposal |
 | Approve, edit or discard a proposal; owner settings; tokens | refused |

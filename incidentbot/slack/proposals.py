@@ -113,6 +113,7 @@ _FIXED = {
     "entry_id",
     "incident_id",
     "key",
+    "kind",
     "report_id",
     "service_id",
 }
