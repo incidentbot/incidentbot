@@ -1,0 +1,37 @@
+# Used by rehearse_upgrade.sh. Nothing in here can reach the internet or your own
+# database, and no port is opened.
+name: incidentbot-rehearsal
+services:
+  db:
+    image: postgres:${POSTGRES_TAG:-17}
+    environment:
+      POSTGRES_DB: incident_bot
+      POSTGRES_USER: incident_bot
+      POSTGRES_PASSWORD: rehearsal
+    healthcheck:
+      # Over TCP, because the server only listens there once it is really ready.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'incident_bot']
+      interval: 1s
+      retries: 60
+    networks: [rehearsal]
+  v3:
+    build:
+      context: ..
+      target: app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CONFIG_FILE_PATH: /nonexistent
+      POSTGRES_DB: incident_bot
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: rehearsal
+      POSTGRES_USER: incident_bot
+      PYTHONPATH: /app
+    volumes:
+      - ./rehearse_upgrade.py:/rehearse_upgrade.py:ro
+    command: ['python', '/rehearse_upgrade.py']
+    networks: [rehearsal]
+networks:
+  rehearsal:
+    internal: true

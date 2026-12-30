@@ -22,6 +22,20 @@ Back up the database. For example:
 pg_dump -Fc -h <host> -U <user> <database> > incidentbot-v2.dump
 ```
 
+If v2 runs from this repository's Compose file:
+
+```sh
+docker compose exec -T db pg_dump -Fc -U incident_bot incident_bot > incidentbot-v2.dump
+```
+
+Then try the upgrade on a copy. From a checkout of v3, with Docker:
+
+```sh
+make rehearse-upgrade DUMP=incidentbot-v2.dump
+```
+
+It restores the dump into a database of its own, upgrades it, goes back to v2 and upgrades again, checks after each step that no v2 data changed, and deletes the copy. It has no internet access and only reads the dump. It does not check your config or tokens.
+
 ## Steps
 
 1. **Stop v2.** Two versions must not run on one database.
@@ -52,7 +66,7 @@ pg_dump -Fc -h <host> -U <user> <database> > incidentbot-v2.dump
    | `SECRET_KEY` | Set to the output of `openssl rand -hex 32` if you use the API, MCP or widgets. |
 
 4. **Update the Slack app.** Under *App Manifest*, paste the new [`manifest.yaml`](../manifest.yaml), keeping your own name and command. Reinstall the app when Slack asks.
-5. **Start v3.** The image updates the database when it starts.
+5. **Start v3.** The image updates the database when it starts. With this repository's Compose file, run `docker compose up -d --build`, and not `docker compose down` first, because that leaves the incidents behind.
 6. **Check it.** `python -m incidentbot check` names each problem and its fix.
 7. **Finish setup in App Home,** or on Matrix with the [owner commands](matrix.md#commands). Choose who manages incidents and where reports go. Until you do, only owners can see incidents.
 
