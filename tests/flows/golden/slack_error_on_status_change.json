@@ -1,0 +1,34 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW041",
+   "topic": "Severity: SEV2 | Status: Identified"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": ":fire_extinguisher: Status Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "The incident status has changed to *Identified*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW041",
+   "text": "The incident status has been changed to identified.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

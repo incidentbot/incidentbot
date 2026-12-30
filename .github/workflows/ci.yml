@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]*']  # CalVer: YYYY.MM.DD
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']  # Semver, e.g. v3.0.0 or v3.0.0-rc.1
   pull_request:
 
 permissions:
@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
 
       - uses: snok/install-poetry@v1
         with:
@@ -31,7 +31,7 @@ jobs:
           installer-parallel: true
 
       - name: Cache venv
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .venv
           key: venv-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
@@ -44,9 +44,13 @@ jobs:
 
   # ── Test ────────────────────────────────────────────────────────────────────
   test:
-    name: Test
+    name: Test (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.15.3"]  # oldest and newest supported
     services:
       postgres:
         image: postgres:17
@@ -65,11 +69,11 @@ jobs:
       # threading mode is more stable than multiprocessing on GitHub Actions
       BOLT_PYTHON_MOCK_SERVER_MODE: threading
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.15.2"
+          python-version: ${{ matrix.python }}
 
       - uses: snok/install-poetry@v1
         with:
@@ -78,30 +82,31 @@ jobs:
           installer-parallel: true
 
       - name: Cache venv
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
+          key: venv-${{ runner.os }}-${{ matrix.python }}-all-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies
-        run: poetry install --no-interaction --no-root
+        run: poetry install --no-interaction --no-root --all-extras
 
       - name: Run tests with coverage
         env:
-          IS_TEST_ENVIRONMENT: "true"
+          # Fail, rather than skip, if the Postgres tests cannot run.
+          REQUIRE_POSTGRES: "true"
           POSTGRES_DB: postgres
           POSTGRES_HOST: localhost
           POSTGRES_PASSWORD: pytest
           POSTGRES_PORT: "5432"
           POSTGRES_USER: postgres
         run: |
-          poetry run pytest tests/ -q \
+          poetry run pytest tests/ -q -n auto \
             --cov=incidentbot \
             --cov-report=term-missing \
             --cov-report=xml
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
           fail_ci_if_error: false   # don't fail CI if Codecov is unreachable
@@ -109,11 +114,30 @@ jobs:
           # a more reliable upload on public repos:
           # token: ${{ secrets.CODECOV_TOKEN }}
 
-  # ── Build & Push ─────────────────────────────────────────────────────────────
-  # Runs on pushes to main and on CalVer tag pushes — not on PRs.
+  # ── Image check ─────────────────────────────────────────────────────────────
+  image:
+    name: Image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: app
+          push: false
+          cache-from: type=gha
+
+  # ── Build & Push ────────────────────────────────────────────────────────────
+  # push to main → edge, sha-<short>
+  # tag v3.1.2   → 3.1.2, 3.1, 3, sha-<short>
+  # tag v3.1.2-rc.1 → 3.1.2-rc.1, sha-<short>
   #
-  # main push → latest, sha-<short>
-  # tag push  → latest, YYYY.MM.DD, sha-<short>
+  # `latest` moves only for a stable tag, and only once a maintainer sets the
+  # repository variable PUBLISH_LATEST to "true". Until then everyone who runs
+  # `latest` stays on the last v2 image instead of getting v3 by surprise.
   build-and-push:
     name: Build & Push
     needs: [lint, test]
@@ -122,23 +146,17 @@ jobs:
     if: github.event_name == 'push'
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - name: Compute version tags
+      - name: Compute the version shown by the app
         id: version
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          # On a tag push, the tag name IS the CalVer date; derive it from there.
-          # On a branch push, compute today's date (used only for app_version label).
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            DATE="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "app_version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            DATE=$(date -u +%Y.%m.%d)
+            echo "app_version=edge-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           fi
-          echo "app_version=${DATE}-${SHORT_SHA}" >> $GITHUB_OUTPUT
-          echo "calver=${DATE}" >> $GITHUB_OUTPUT
-          echo "short_sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
-          echo "is_tag=${{ startsWith(github.ref, 'refs/tags/') }}" >> $GITHUB_OUTPUT
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -158,10 +176,14 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
           tags: |
-            type=raw,value=latest
-            type=raw,value=${{ steps.version.outputs.calver }},enable=${{ startsWith(github.ref, 'refs/tags/') }}
-            type=raw,value=sha-${{ steps.version.outputs.short_sha }}
+            type=edge,branch=main
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ vars.PUBLISH_LATEST == 'true' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
 
       - name: Build and push
         uses: docker/build-push-action@v7
@@ -177,9 +199,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # ── Release ───────────────────────────────────────────────────────────────────
-  # Runs only on CalVer tag pushes. Creates a GitHub Release with auto-generated
-  # notes (pulls in merged PRs and commits since the previous release).
+  # ── Release ─────────────────────────────────────────────────────────────────
+  # Creates a GitHub Release with generated notes for each version tag.
   release:
     name: Release
     needs: [build-and-push]
@@ -187,13 +208,15 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') }}
         run: |
-          gh release create "${{ github.ref_name }}" \
-            --title "${{ github.ref_name }}" \
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
             --generate-notes \
-            --verify-tag
+            --verify-tag \
+            --prerelease="${PRERELEASE}"

@@ -1,0 +1,201 @@
+[
+ {
+  "args": {
+   "user_id": "U0OWNER",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "Declare a new incident below or use `/incidentbot` anywhere in Slack.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "declare_incident_modal",
+        "style": "danger",
+        "text": {
+         "emoji": true,
+         "text": "Declare Incident",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "report.form",
+        "text": {
+         "emoji": true,
+         "text": "Report a Problem",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": ":fire: Open incidents",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "3"
+      },
+      "text": {
+       "text": "*INC-3* Leaked test key\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Identified* *|* *Workaround:* Not known yet <#C0NEW041>",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      },
+      "text": {
+       "text": "*INC-2* Billing job stuck\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW035>",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": "AI clients and tokens",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "accessory": {
+       "action_id": "token.create",
+       "text": {
+        "emoji": true,
+        "text": "Create a Token",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": "Let an AI client or script work with incidents for you. It can read and take notes. A person approves everything else.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": "Owner settings",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "fields": [
+       {
+        "text": "*Review channel:* <#C0REVIEW>",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*API:* on",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*MCP:* off",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*Add-ons:* none",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "setup.access",
+        "text": {
+         "emoji": true,
+         "text": "Who Has Access",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "setup.settings",
+        "text": {
+         "emoji": true,
+         "text": "Settings",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "service.list",
+        "text": {
+         "emoji": true,
+         "text": "Services",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "setup.check",
+        "text": {
+         "emoji": true,
+         "text": "Run the Check",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]

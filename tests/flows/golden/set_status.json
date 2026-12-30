@@ -1,0 +1,92 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "fields": [
+      {
+       "text": ":fire_extinguisher: *Status:*\nIdentified",
+       "type": "mrkdwn"
+      },
+      {
+       "text": ":rotating_light: *Severity:*\nSEV1",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "text": "Details are only shown to people with access to incidents.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    }
+   ],
+   "channel": "C0DIGEST",
+   "text": "A new incident has been declared!",
+   "ts": "1700000000.000004"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "topic": "Severity: SEV1 | Status: Identified | Incident Commander: <@U0ALICE>"
+  },
+  "method": "conversations.setTopic"
+ },
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": ":fire_extinguisher: Status Update",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "text": {
+      "text": "The incident status has changed to *Identified*.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "The incident status has been changed to identified.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

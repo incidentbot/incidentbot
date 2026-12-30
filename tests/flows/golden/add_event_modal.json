@@ -1,0 +1,76 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-23",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "date",
+      "element": {
+       "action_id": "date",
+       "initial_date": "<NOW>",
+       "type": "datepicker"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Date",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "time",
+      "element": {
+       "action_id": "time",
+       "initial_time": "<NOW>",
+       "type": "timepicker"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Time (UTC)",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "text",
+      "element": {
+       "action_id": "text",
+       "max_length": 3000,
+       "multiline": true,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Description",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     }
+    ],
+    "callback_id": "incident.add_event_modal",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{\"incident\": 1}",
+    "submit": {
+     "emoji": true,
+     "text": "Add",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Add Event",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

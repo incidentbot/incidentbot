@@ -1,0 +1,35 @@
+[
+ {
+  "args": {
+   "user": "U0GUEST"
+  },
+  "method": "users.info"
+ },
+ {
+  "args": {
+   "user_id": "U0GUEST",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "You cannot use Incident Bot in this workspace.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]

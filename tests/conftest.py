@@ -5,14 +5,6 @@ Shared pytest fixtures for incidentbot tests.
 Modules that import ``engine`` from ``incidentbot.models.database`` are
 patched to use this engine inside any test that requests ``patch_db_engine``.
 """
-import sys
-from unittest.mock import MagicMock
-
-# Permanently mock the scheduler before any incidentbot module that imports it
-# is collected.  Without this, test files that import action/reminder modules
-# would pull in the real APScheduler and attempt to start background threads.
-if "incidentbot.scheduler.core" not in sys.modules:
-    sys.modules["incidentbot.scheduler.core"] = MagicMock()
 
 import pytest
 from sqlalchemy.pool import StaticPool

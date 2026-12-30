@@ -1,34 +1,61 @@
+"""
+Settings, from three places: the environment, the optional config file, and .env.
+
+Secrets only ever come from the environment. Each add-on reads its own, and only when
+it is turned on. Choices owners make in the app live in the database instead, see
+``core.preferences``.
+"""
+
 import os
 import secrets
-from typing import Literal
-from uuid import UUID
+from difflib import get_close_matches
+from pathlib import Path
+from typing import Any, Literal
 
-from pydantic import computed_field, Field, model_validator
+import yaml
+from pydantic import Field, computed_field
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
     SettingsConfigDict,
     YamlConfigSettingsSource,
 )
-from typing import Self
+from sqlalchemy import URL
 
+from incidentbot.configuration.convert import leftovers
 from incidentbot.configuration.schema import (
     Automation,
-    Integrations,
+    Conditions,
     Jobs,
     Link,
-    MatrixSettings,
+    Matrix,
     Options,
     Reminder,
     ReminderAction,
-    Conditions,
     RoleDefinition,
     StatusDefinition,
 )
 
 
-pagerduty_logo_url = "https://i.imgur.com/IVvdFCV.png"
-statuspage_logo_url = "https://i.imgur.com/v4xmF6u.png"
+class OldConfig(Exception):
+    """The config file was written for v2."""
+
+
+def refuse_v2(path: str | None = None) -> None:
+    """Stop before anything else, above all before the database is migrated."""
+    file = Path(path or os.getenv("CONFIG_FILE_PATH", "config.yaml"))
+    if not file.is_file():
+        return
+    if found := leftovers(yaml.safe_load(file.read_text())):
+        raise OldConfig(
+            f"{file} was written for Incident Bot v2: it still has "
+            f"{', '.join(found)}. Nothing was changed. Convert it with "
+            f"`python -m incidentbot convert-config {file}` and read "
+            "docs/upgrading-to-v3.md."
+        )
+
+
+refuse_v2()
 
 
 _DEFAULT_REMINDERS: list[Reminder] = [
@@ -55,8 +82,10 @@ _DEFAULT_REMINDERS: list[Reminder] = [
 
 
 class Settings(BaseSettings):
-    # ── YAML config fields ────────────────────────────────────────────────────
+    # ── In the config file ────────────────────────────────────────────────────
 
+    # Each add-on checks its own section. See incidentbot/addons.
+    addons: dict[str, dict[str, Any] | None] = Field(default_factory=dict)
     digest_channel: str = "incidents"
     enable_pinned_images: bool = True
     icons: dict[str, dict[str, str]] = {
@@ -75,13 +104,12 @@ class Settings(BaseSettings):
             "update": ":incoming_envelope:",
         },
     }
-    integrations: Integrations | None = None
     jobs: Jobs = Field(default_factory=Jobs)
-    matrix: MatrixSettings | None = None
     reminders: list[Reminder] = Field(default_factory=lambda: list(_DEFAULT_REMINDERS))
     automations: list[Automation] = Field(default_factory=list)
     links: list[Link] | None = None
-    options: Options | None = Options()
+    matrix: Matrix = Field(default_factory=Matrix)
+    options: Options = Field(default_factory=Options)
     pin_content_reacji: str = "pushpin"
     platform: Literal["slack", "matrix"] = "slack"
     roles: dict[str, RoleDefinition] = {
@@ -113,61 +141,75 @@ class Settings(BaseSettings):
         "resolved": {"final": True},
     }
 
-    # ── Environment variable fields ───────────────────────────────────────────
+    @property
+    def config_file(self) -> str | None:
+        file = Path(self.model_config["yaml_file"])
+        return str(file) if file.is_file() else None
 
-    SECRET_KEY: str = secrets.token_urlsafe(32)
+    # ── In the environment ────────────────────────────────────────────────────
+
+    # Signs widget links and sign-in state. Set it, or both stop working on restart.
+    SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
 
     POSTGRES_DB: str
     POSTGRES_HOST: str
     POSTGRES_PASSWORD: str
-    POSTGRES_PORT: int
+    POSTGRES_PORT: int = 5432
     POSTGRES_USER: str
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def DATABASE_URI(self) -> str:
-        return f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-
-    ATLASSIAN_API_URL: str | None = None
-    ATLASSIAN_API_USERNAME: str | None = None
-    ATLASSIAN_API_TOKEN: str | None = None
-    ATLASSIAN_CLOUD_ID: UUID | None = None
-    ATLASSIAN_CLIENT_ID: str | None = None
-    ATLASSIAN_CLIENT_SECRET: str | None = None
-
-    PAGERDUTY_API_TOKEN: str | None = None
-    PAGERDUTY_API_USERNAME: str | None = None
+        # Built from parts, so that any character may be in the password.
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_HOST,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        ).render_as_string(hide_password=False)
 
     SLACK_APP_TOKEN: str | None = None
     SLACK_BOT_TOKEN: str | None = None
-    SLACK_USER_TOKEN: str | None = None
 
-    MATRIX_HOMESERVER: str | None = None
-    MATRIX_USER_ID: str | None = None
-    MATRIX_ACCESS_TOKEN: str | None = None
-    MATRIX_DEVICE_ID: str | None = None
-    MATRIX_DIGEST_ROOM_ID: str | None = None
-    MATRIX_WIDGET_BASE_URL: str | None = None
+    # Chat user IDs that always own the bot, separated by commas. For first setup
+    # and for recovery when an owner leaves.
+    OWNER_USER_IDS: str = ""
 
-    PHARE_API_KEY: str | None = None
-    PHARE_PROJECT_ID: int | None = None
+    @property
+    def owner_user_ids(self) -> frozenset[str]:
+        return frozenset(i.strip() for i in self.OWNER_USER_IDS.split(",") if i.strip())
 
-    STATUSPAGE_API_KEY: str | None = None
-    STATUSPAGE_PAGE_ID: str | None = None
+    # Where people reach the bot over HTTPS, for signing in to the API and MCP. Not
+    # needed for Slack itself.
+    PUBLIC_URL: str | None = None
+    # From the Slack app's Basic Information page, for Sign in with Slack.
+    SLACK_CLIENT_ID: str | None = None
+    SLACK_CLIENT_SECRET: str | None = None
 
-    ZOOM_ACCOUNT_ID: str | None = None
-    ZOOM_CLIENT_ID: str | None = None
-    ZOOM_CLIENT_SECRET: str | None = None
+    @property
+    def can_sign_in(self) -> bool:
+        """Whether clients can sign people in, rather than only take tokens."""
+        ready = self.PUBLIC_URL and self.SLACK_CLIENT_ID and self.SLACK_CLIENT_SECRET
+        return self.platform == "slack" and bool(ready)
 
-    GITLAB_URL: str | None = None
-    GITLAB_API_TOKEN: str | None = None
+    # Websites that may call the API from a browser, separated by commas.
+    CORS_ORIGINS: str = ""
 
-    API_KEY: str | None = None
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()
+        ]
+
+    TRUSTED_PROXIES: str = ""
+
+    @property
+    def trusted_proxies(self) -> list[str]:
+        return [p.strip() for p in self.TRUSTED_PROXIES.split(",") if p.strip()]
+
     ENABLE_API_DOCS: bool = False
-
-    IS_MIGRATION: bool | None = False
-    IS_TEST_ENVIRONMENT: bool | None = False
-
     LOG_LEVEL: str = "INFO"
 
     model_config = SettingsConfigDict(
@@ -177,155 +219,6 @@ class Settings(BaseSettings):
         extra="ignore",
         yaml_file=os.getenv("CONFIG_FILE_PATH", "config.yaml"),
     )
-
-    def _check_required_var(self, var_name: str, value: str | None) -> None:
-        if not value:
-            raise ValueError(f"The value of {var_name} cannot be empty.")
-
-    def _check_required_integration_var(
-        self, var_name: str, value: str | UUID | None, integration: str
-    ) -> None:
-        if not value:
-            raise ValueError(
-                f"The value of {var_name} cannot be empty when enabling the {integration} integration."
-            )
-
-    def _check_atlassian_auth(self, integration: str) -> None:
-        fields = (
-            ("ATLASSIAN_CLIENT_ID", "ATLASSIAN_CLIENT_SECRET", "ATLASSIAN_CLOUD_ID")
-            if self.ATLASSIAN_CLIENT_ID or self.ATLASSIAN_CLIENT_SECRET
-            else ("ATLASSIAN_API_USERNAME", "ATLASSIAN_API_TOKEN")
-        )
-        for field in fields:
-            self._check_required_integration_var(field, getattr(self, field), integration)
-
-    def _resolve_matrix_settings(self) -> MatrixSettings | None:
-        matrix_env_values = {
-            "homeserver": self.MATRIX_HOMESERVER,
-            "user_id": self.MATRIX_USER_ID,
-            "access_token": self.MATRIX_ACCESS_TOKEN,
-            "device_id": self.MATRIX_DEVICE_ID,
-            "digest_room_id": self.MATRIX_DIGEST_ROOM_ID,
-            "widget_base_url": self.MATRIX_WIDGET_BASE_URL,
-        }
-
-        if not self.matrix and not any(matrix_env_values.values()):
-            return None
-
-        matrix_values = self.matrix.model_dump() if self.matrix else {}
-        for key, value in matrix_env_values.items():
-            if value is not None:
-                matrix_values[key] = value
-
-        return MatrixSettings(**matrix_values)
-
-    @model_validator(mode="after")
-    def _check_required_vars(self) -> Self:
-        self._check_required_var("POSTGRES_DB", self.POSTGRES_DB)
-        self._check_required_var("POSTGRES_HOST", self.POSTGRES_HOST)
-        self._check_required_var("POSTGRES_PASSWORD", self.POSTGRES_PASSWORD)
-        self._check_required_var("POSTGRES_PORT", str(self.POSTGRES_PORT))
-        self._check_required_var("POSTGRES_USER", self.POSTGRES_USER)
-
-        if self.platform == "matrix":
-            self.matrix = self._resolve_matrix_settings()
-
-        from pydantic import TypeAdapter
-
-        skip_platform_check = TypeAdapter(bool).validate_python(
-            self.IS_MIGRATION
-        ) or TypeAdapter(bool).validate_python(self.IS_TEST_ENVIRONMENT)
-
-        if not skip_platform_check:
-            if self.platform == "slack":
-                self._check_required_var("SLACK_APP_TOKEN", self.SLACK_APP_TOKEN)
-                self._check_required_var("SLACK_BOT_TOKEN", self.SLACK_BOT_TOKEN)
-                self._check_required_var("SLACK_USER_TOKEN", self.SLACK_USER_TOKEN)
-            elif self.platform == "matrix":
-                if not self.matrix:
-                    raise ValueError(
-                        "Matrix configuration is required when platform = 'matrix'."
-                    )
-                self._check_required_var("matrix.homeserver", self.matrix.homeserver)
-                self._check_required_var("matrix.user_id", self.matrix.user_id)
-                self._check_required_var(
-                    "matrix.access_token", self.matrix.access_token
-                )
-                self._check_required_var(
-                    "matrix.digest_room_id", self.matrix.digest_room_id
-                )
-
-            atlassian = self.integrations and self.integrations.atlassian
-
-            if atlassian and atlassian.confluence and atlassian.confluence.enabled:
-                self._check_required_integration_var(
-                    "ATLASSIAN_API_URL", self.ATLASSIAN_API_URL, "Confluence"
-                )
-                self._check_atlassian_auth("Confluence")
-
-            if atlassian and atlassian.jira and atlassian.jira.enabled:
-                self._check_required_integration_var(
-                    "ATLASSIAN_API_URL", self.ATLASSIAN_API_URL, "Jira"
-                )
-                self._check_atlassian_auth("Jira")
-
-            if atlassian and atlassian.statuspage and atlassian.statuspage.enabled:
-                self._check_required_integration_var(
-                    "STATUSPAGE_API_KEY", self.STATUSPAGE_API_KEY, "Statuspage"
-                )
-                self._check_required_integration_var(
-                    "STATUSPAGE_PAGE_ID", self.STATUSPAGE_PAGE_ID, "Statuspage"
-                )
-
-            if (
-                self.integrations
-                and self.integrations.pagerduty
-                and self.integrations.pagerduty.enabled
-            ):
-                self._check_required_integration_var(
-                    "PAGERDUTY_API_USERNAME", self.PAGERDUTY_API_USERNAME, "PagerDuty"
-                )
-                self._check_required_integration_var(
-                    "PAGERDUTY_API_TOKEN", self.PAGERDUTY_API_TOKEN, "PagerDuty"
-                )
-
-            if (
-                self.integrations
-                and self.integrations.zoom
-                and self.integrations.zoom.enabled
-            ):
-                self._check_required_integration_var(
-                    "ZOOM_ACCOUNT_ID", self.ZOOM_ACCOUNT_ID, "Zoom"
-                )
-                self._check_required_integration_var(
-                    "ZOOM_CLIENT_ID", self.ZOOM_CLIENT_ID, "Zoom"
-                )
-                self._check_required_integration_var(
-                    "ZOOM_CLIENT_SECRET", self.ZOOM_CLIENT_SECRET, "Zoom"
-                )
-
-            if (
-                self.integrations
-                and self.integrations.gitlab
-                and self.integrations.gitlab.enabled
-            ):
-                self._check_required_integration_var(
-                    "GITLAB_URL", self.GITLAB_URL, "Gitlab"
-                )
-                self._check_required_integration_var(
-                    "GITLAB_API_TOKEN", self.GITLAB_API_TOKEN, "Gitlab"
-                )
-
-            if (
-                self.integrations
-                and self.integrations.phare
-                and self.integrations.phare.enabled
-            ):
-                self._check_required_integration_var(
-                    "PHARE_API_KEY", self.PHARE_API_KEY, "Phare"
-                )
-
-        return self
 
     @classmethod
     def settings_customise_sources(
@@ -343,4 +236,25 @@ class Settings(BaseSettings):
         )
 
 
+class UnknownSetting(Exception):
+    """The config file has something in it that means nothing."""
+
+
+def refuse_unknown(path: str | None = None) -> None:
+    """Ignoring a misspelled section would quietly run on the defaults."""
+    file = Path(path or os.getenv("CONFIG_FILE_PATH", "config.yaml"))
+    if not file.is_file():
+        return
+    known = {name for name in Settings.model_fields if name.islower()}
+    for name in yaml.safe_load(file.read_text()) or {}:
+        if name in known:
+            continue
+        near = get_close_matches(str(name), known, 1)
+        hint = f" Did you mean {near[0]}?" if near else ""
+        if str(name).isupper():
+            hint = " Secrets and connections go in the environment or .env."
+        raise UnknownSetting(f"{file} has an unknown setting: {name}.{hint}")
+
+
+refuse_unknown()
 settings = Settings()

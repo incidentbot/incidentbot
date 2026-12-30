@@ -1,0 +1,78 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udcdd Test client for <@U0ALICE> wants to post an update on *INC-5*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Message:* Most cards work again.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Why:* The error rate is zero",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "proposal.approve",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Approve",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2:2:"
+      },
+      {
+       "action_id": "proposal.edit",
+       "text": {
+        "emoji": true,
+        "text": "Edit",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      },
+      {
+       "action_id": "proposal.discard",
+       "text": {
+        "emoji": true,
+        "text": "Discard",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "text": "Edited by <@U0ALICE>",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Test client for <@U0ALICE> wants to post an update on *INC-5*",
+   "ts": "1700000000.000089"
+  },
+  "method": "chat.update"
+ }
+]

@@ -1,0 +1,520 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-49",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "One moment\u2026",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     }
+    ],
+    "callback_id": "notice",
+    "close": {
+     "emoji": true,
+     "text": "Close",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "title": {
+     "emoji": true,
+     "text": "Settings",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ },
+ {
+  "args": {
+   "view": {
+    "blocks": [
+     {
+      "block_id": "review_channel",
+      "element": {
+       "action_id": "review_channel",
+       "filter": {
+        "exclude_bot_users": true,
+        "exclude_external_shared_channels": true,
+        "include": [
+         "private"
+        ]
+       },
+       "type": "conversations_select"
+      },
+      "hint": {
+       "emoji": true,
+       "text": "Where your team sees reports. Invite Incident Bot to it first.",
+       "type": "plain_text"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Review channel",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "digest_channel",
+      "element": {
+       "action_id": "digest_channel",
+       "filter": {
+        "exclude_bot_users": true,
+        "exclude_external_shared_channels": true,
+        "include": [
+         "public",
+         "private"
+        ]
+       },
+       "initial_conversation": "C0DIGEST",
+       "type": "conversations_select"
+      },
+      "hint": {
+       "emoji": true,
+       "text": "Where incidents are announced. Private and security incidents never are.",
+       "type": "plain_text"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Digest channel",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "switches",
+      "element": {
+       "action_id": "switches",
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Show details of incidents in a public digest channel",
+          "type": "plain_text"
+         },
+         "value": "public_digest_details"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Make channels for ordinary incidents public",
+          "type": "plain_text"
+         },
+         "value": "public_incident_channels"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Let guests report problems",
+          "type": "plain_text"
+         },
+         "value": "guests_can_report"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Turn on the API",
+          "type": "plain_text"
+         },
+         "value": "api_enabled"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Turn on MCP, for AI clients",
+          "type": "plain_text"
+         },
+         "value": "mcp_enabled"
+        }
+       ],
+       "type": "checkboxes"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Options",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     }
+    ],
+    "callback_id": "setup.settings",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "submit": {
+     "emoji": true,
+     "text": "Save",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Settings",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   },
+   "view_id": "V049"
+  },
+  "method": "views.update"
+ },
+ {
+  "args": {
+   "channel": "C0REVIEW"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "channel": "C0DIGEST"
+  },
+  "method": "conversations.info"
+ },
+ {
+  "args": {
+   "exclude_archived": true,
+   "limit": 1000,
+   "types": "public_channel,private_channel"
+  },
+  "method": "conversations.list"
+ },
+ {
+  "args": {
+   "user_id": "U0OWNER",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "emoji": true,
+       "text": "Set up Incident Bot",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.access",
+       "text": {
+        "emoji": true,
+        "text": "Change",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_check_mark: *An owner.* That's you.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.access",
+       "text": {
+        "emoji": true,
+        "text": "Choose",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_check_mark: *Who can see and manage incidents?* Everyone else can only report problems.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.settings",
+       "text": {
+        "emoji": true,
+        "text": "Choose",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_check_mark: *Where does your team review reports?* It has to be a private channel.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.settings",
+       "text": {
+        "emoji": true,
+        "text": "Choose",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_check_mark: *Where are incidents announced?* Details stay out of a public channel unless you allow them.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.check",
+       "text": {
+        "emoji": true,
+        "text": "Run the Check",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_large_square: *Does everything work?* The check says what is wrong and how to fix it.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "setup.test",
+       "text": {
+        "emoji": true,
+        "text": "Open a Test Incident",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": ":white_large_square: *Try it out.* Open a test incident, then resolve it.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "setup.settings",
+        "text": {
+         "emoji": true,
+         "text": "Other Settings",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "setup.finish",
+        "style": "primary",
+        "text": {
+         "emoji": true,
+         "text": "Finish Setup",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "text": "Declare a new incident below or use `/incidentbot` anywhere in Slack.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "declare_incident_modal",
+        "style": "danger",
+        "text": {
+         "emoji": true,
+         "text": "Declare Incident",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "report.form",
+        "text": {
+         "emoji": true,
+         "text": "Report a Problem",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": ":fire: Open incidents",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "3"
+      },
+      "text": {
+       "text": "*INC-3* Leaked test key\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Identified* *|* *Workaround:* Not known yet <#C0NEW041>",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      },
+      "text": {
+       "text": "*INC-2* Billing job stuck\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW035>",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": "AI clients and tokens",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "accessory": {
+       "action_id": "token.create",
+       "text": {
+        "emoji": true,
+        "text": "Create a Token",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      "text": {
+       "text": "Let an AI client or script work with incidents for you. It can read and take notes. A person approves everything else.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": "Owner settings",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "fields": [
+       {
+        "text": "*Review channel:* <#C0REVIEW>",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*API:* on",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*MCP:* off",
+        "type": "mrkdwn"
+       },
+       {
+        "text": "*Add-ons:* none",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "setup.access",
+        "text": {
+         "emoji": true,
+         "text": "Who Has Access",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "setup.settings",
+        "text": {
+         "emoji": true,
+         "text": "Settings",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "service.list",
+        "text": {
+         "emoji": true,
+         "text": "Services",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "setup.check",
+        "text": {
+         "emoji": true,
+         "text": "Run the Check",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]

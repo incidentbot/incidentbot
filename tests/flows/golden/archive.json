@@ -1,0 +1,8 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003"
+  },
+  "method": "conversations.archive"
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "args": {
+   "channel": "C0GENERAL",
+   "text": "I only answer to my slash command. Try `/incidentbot help`.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

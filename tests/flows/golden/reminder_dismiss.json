@@ -1,0 +1,17 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "text": ":white_check_mark: Got it. I've stopped this reminder.",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ },
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "ts": "1700000000.000001"
+  },
+  "method": "chat.delete"
+ }
+]

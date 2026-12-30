@@ -1,0 +1,84 @@
+[
+ {
+  "args": {
+   "user_id": "U0ALICE",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "Declare a new incident below or use `/incidentbot` anywhere in Slack.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "declare_incident_modal",
+        "style": "danger",
+        "text": {
+         "emoji": true,
+         "text": "Declare Incident",
+         "type": "plain_text"
+        },
+        "type": "button"
+       },
+       {
+        "action_id": "report.form",
+        "text": {
+         "emoji": true,
+         "text": "Report a Problem",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "text": {
+       "emoji": true,
+       "text": ":fire: Open incidents",
+       "type": "plain_text"
+      },
+      "type": "header"
+     },
+     {
+      "type": "divider"
+     },
+     {
+      "accessory": {
+       "action_id": "incident.join_channel",
+       "text": {
+        "emoji": true,
+        "text": "Join Channel",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      },
+      "text": {
+       "text": "*INC-1* Checkout is slow\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW003>",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]

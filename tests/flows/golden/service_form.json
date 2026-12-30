@@ -1,0 +1,65 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-55",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "For each service or customer, note who to call, who can release, and workarounds that helped before. It is shown when an incident opens.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "service.edit",
+        "style": "primary",
+        "text": {
+         "emoji": true,
+         "text": "Add a Service",
+         "type": "plain_text"
+        },
+        "type": "button",
+        "value": "new"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "accessory": {
+       "action_id": "service.edit",
+       "text": {
+        "emoji": true,
+        "text": "Edit",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "1"
+      },
+      "text": {
+       "text": "*Checkout*",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     }
+    ],
+    "callback_id": "notice",
+    "close": {
+     "emoji": true,
+     "text": "Close",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "title": {
+     "emoji": true,
+     "text": "Services",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

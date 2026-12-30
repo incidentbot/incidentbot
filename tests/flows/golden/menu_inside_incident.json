@@ -1,0 +1,184 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "elements": [
+      {
+       "action_id": "incident.describe_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Describe",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.set_this_severity_modal",
+       "text": {
+        "emoji": true,
+        "text": "Set Severity",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.set_this_status_modal",
+       "text": {
+        "emoji": true,
+        "text": "Set Status",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.view_responders",
+       "text": {
+        "emoji": true,
+        "text": "Responders",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.assign_role",
+       "text": {
+        "emoji": true,
+        "text": "Assign Role",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.workaround",
+       "text": {
+        "emoji": true,
+        "text": "Record Workaround",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.add_finding",
+       "text": {
+        "emoji": true,
+        "text": "Add Finding",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.release_contacts",
+       "text": {
+        "emoji": true,
+        "text": "Release Contacts",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident_update_modal",
+       "text": {
+        "emoji": true,
+        "text": "Send Update",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.set_reminder",
+       "text": {
+        "emoji": true,
+        "text": "Set Reminder",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.view_events",
+       "text": {
+        "emoji": true,
+        "text": "Events",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.sync_or_create_postmortem",
+       "text": {
+        "emoji": true,
+        "text": "Postmortem",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.get_help_for_this_incident",
+       "text": {
+        "emoji": true,
+        "text": "Get Help",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.archive_incident_channel",
+       "confirm": {
+        "confirm": {
+         "emoji": true,
+         "text": "Archive",
+         "type": "plain_text"
+        },
+        "deny": {
+         "emoji": true,
+         "text": "Cancel",
+         "type": "plain_text"
+        },
+        "style": "danger",
+        "text": {
+         "text": "This will archive the incident channel. Make sure the incident is resolved and a postmortem has been created if needed.",
+         "type": "mrkdwn"
+        },
+        "title": {
+         "emoji": true,
+         "text": "Archive this channel?",
+         "type": "plain_text"
+        }
+       },
+       "style": "danger",
+       "text": {
+        "emoji": true,
+        "text": "Archive Channel",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Options for managing this incident.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

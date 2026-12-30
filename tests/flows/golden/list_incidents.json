@@ -1,0 +1,40 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": ":fire: Incidents",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.join_channel",
+      "text": {
+       "emoji": true,
+       "text": "Join Channel",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "1"
+     },
+     "text": {
+      "text": "*INC-1* Checkout is slow\n:rotating_light: *SEV2* *|* :fire_extinguisher: *Investigating* *|* *Workaround:* Not known yet <#C0NEW003>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0GENERAL",
+   "text": "Open incidents.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

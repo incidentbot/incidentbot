@@ -1,0 +1,36 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW003",
+   "limit": 200
+  },
+  "method": "conversations.history"
+ },
+ {
+  "args": {
+   "user": "U0BOT"
+  },
+  "method": "users.info"
+ },
+ {
+  "args": {
+   "filename": "inc-1-checkout-is-slow Chat Transcript.txt",
+   "length": 1300
+  },
+  "method": "files.getUploadURLExternal"
+ },
+ {
+  "args": {
+   "channel_id": "C0NEW003",
+   "files": "[{\"id\": \"F0FILE\", \"title\": \"inc-1-checkout-is-slow Chat Transcript\"}]",
+   "initial_comment": "As requested, here is the chat transcript. Remember - while this is useful, it will likely need cultivation before being added to a postmortem."
+  },
+  "method": "files.completeUploadExternal"
+ },
+ {
+  "args": {
+   "file": "F0FILE"
+  },
+  "method": "files.info"
+ }
+]

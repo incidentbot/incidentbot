@@ -1,0 +1,10 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "text": "You do not have access to incidents. You can report a problem with `/incidentbot report`.",
+   "user": "U0CAROL"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

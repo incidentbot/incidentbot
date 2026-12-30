@@ -1,0 +1,146 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-91",
+   "view": {
+    "blocks": [
+     {
+      "block_id": "client_name",
+      "element": {
+       "action_id": "client_name",
+       "max_length": 100,
+       "multiline": false,
+       "type": "plain_text_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "What will use it?",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "kind",
+      "element": {
+       "action_id": "kind",
+       "initial_option": {
+        "text": {
+         "emoji": true,
+         "text": "For me, or an AI client of mine",
+         "type": "plain_text"
+        },
+        "value": "personal"
+       },
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "For me, or an AI client of mine",
+          "type": "plain_text"
+         },
+         "value": "personal"
+        }
+       ],
+       "type": "static_select"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Kind",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     },
+     {
+      "block_id": "scopes",
+      "element": {
+       "action_id": "scopes",
+       "initial_options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Read incidents and their timelines",
+          "type": "plain_text"
+         },
+         "value": "incidents:read"
+        }
+       ],
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Read incidents and their timelines",
+          "type": "plain_text"
+         },
+         "value": "incidents:read"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Add notes and findings, and ask for changes",
+          "type": "plain_text"
+         },
+         "value": "incidents:write"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Report a problem",
+          "type": "plain_text"
+         },
+         "value": "reports:write"
+        }
+       ],
+       "type": "checkboxes"
+      },
+      "label": {
+       "emoji": true,
+       "text": "It may",
+       "type": "plain_text"
+      },
+      "optional": true,
+      "type": "input"
+     },
+     {
+      "block_id": "days",
+      "element": {
+       "action_id": "days",
+       "initial_value": "90",
+       "is_decimal_allowed": false,
+       "max_value": "366",
+       "min_value": "1",
+       "type": "number_input"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Days until it expires",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     }
+    ],
+    "callback_id": "token.create",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{}",
+    "submit": {
+     "emoji": true,
+     "text": "Create",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Create a token",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

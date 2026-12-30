@@ -1,0 +1,19 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "> *<TIME> UTC* Note: Errors began at &lt;noon&gt;\n_Added by Test client for Alice Ash_",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Note added: Errors began at &lt;noon&gt;",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

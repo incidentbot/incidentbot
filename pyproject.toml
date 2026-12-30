@@ -7,39 +7,47 @@ license = "MIT"
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.15.2"
-alembic = "^1.17.2"
-apscheduler = "^3.11.2"
-atlassian-python-api = "^4.0.7"
-fastapi = "^0.165.0"
-jinja2 = "^3.1.6"
-pagerduty = "^7.2.0"
-psycopg2-binary = "^2.9.11"
+python = "^3.13"
+alembic = "^1.20.1"
+apscheduler = "^3.11.4"
+fastapi = "^0.170.4"
+granian = "^3.0.0"
+psycopg = {extras = ["binary"], version = "^3.3.11"}
 pydantic = {extras = ["email"], version = "^2.12.5"}
-pydantic-settings = {extras = ["yaml"], version = "^2.12.0"}
+pydantic-settings = "^2.16.4"
 pyjwt = "^2.15.1"
 python-dotenv = "^1.2.1"
-python-gitlab = {extras = ["graphql"], version = "^9.0.0"}
+pyyaml = "^6.0.3"
 requests = "^2.33.0"
-matrix-nio = "^0.26"
-slack-bolt = "^1.27.0"
-slack-sdk = "^3.39.0"
-sqlmodel = "^0.0.50"
+slack-bolt = "^1.31.2"
+slack-sdk = "^3.53.0"
+sqlalchemy = "^2.1.10"
+sqlmodel = "^0.0.63"
 structlog = "^26.1.0"
-granian = "^2.0"
-sqlalchemy = "^2.0.50"
 
+# Only needed by the add-on or feature named in [tool.poetry.extras].
+atlassian-python-api = {version = "^5.0.10", optional = true}
+matrix-nio = {version = "^0.26.0", optional = true}
+mcp = {version = "^2.4.1", optional = true}
+pagerduty = {version = "^7.2.0", optional = true}
+python-gitlab = {extras = ["graphql"], version = "^9.1.0", optional = true}
+
+[tool.poetry.extras]
+atlassian = ["atlassian-python-api"]
+gitlab = ["python-gitlab"]
+matrix = ["matrix-nio"]
+mcp = ["mcp"]
+pagerduty = ["pagerduty"]
 
 [tool.poetry.group.dev.dependencies]
 deptry = "^0.25.1"
 pytest = "^9.0.3"
 pytest-asyncio = "^1.4.0"
-pytest-env = "^1.6.0"
-pytest-mock = "^3.15.1"
-pytest-sqlalchemy-mock = "^0.1.7"
-requests-mock = "^1.12.1"
-ruff = "^0.17.6"
 pytest-cov = "^7.1.0"
+pytest-env = "^1.6.0"
+pytest-xdist = "^3.9.0"
+requests-mock = "^1.12.1"
+ruff = "^0.17.8"
 
 [build-system]
 requires = ["poetry-core"]
@@ -52,16 +60,17 @@ extend_exclude = ["alembic"]
 [tool.deptry.per_rule_ignores]
 # Runtime deps with no direct import:
 #   alembic       — used via CLI (`alembic upgrade head`) and excluded migration dir
-#   psycopg2-binary — loaded by SQLAlchemy from the connection URL at runtime
-#   python-dotenv — loaded by pydantic-settings automatically
-#   jinja2        — required by FastAPI's Jinja2Templates used in widget.py
-DEP002 = ["alembic", "psycopg2-binary", "python-dotenv", "jinja2"]
-# typing_extensions is a transitive dep used directly in schema/settings
-DEP003 = ["typing_extensions"]
+#   psycopg       — loaded by SQLAlchemy from the connection URL at runtime
+DEP002 = ["alembic", "psycopg"]
+# Always there with the package we do name: starlette with fastapi, aiohttp with
+# matrix-nio.
+DEP003 = ["starlette", "aiohttp"]
 
 [tool.coverage.run]
 source = ["incidentbot"]
 branch = true            # measure branch coverage, not just line coverage
+# The recorded Slack scenarios and the command line run in processes of their own.
+patch = ["subprocess"]
 omit = [
     "incidentbot/alembic/*",
 ]
@@ -83,6 +92,3 @@ title = "incidentbot coverage"
 
 [tool.coverage.xml]
 output = "coverage.xml"
-
-[tool.black]
-line-length = 79

@@ -1,0 +1,157 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "emoji": true,
+      "text": "Events - INC-1",
+      "type": "plain_text"
+     },
+     "type": "header"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident.add_event_modal",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Add Entry",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "type": "divider"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Alice Ash [event]\nThe incident was reported by Alice Ash",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Alice Ash [event]\nAlice Ash joined the incident as Incident Commander",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Bob Birch [event]\nBob Birch joined the incident as Scribe",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Bob Birch [event]\nBob Birch left the incident as Scribe",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Alice Ash [event]\nThe incident severity was changed to SEV1",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Alice Ash [event]\nThe incident status was changed to identified",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "accessory": {
+      "action_id": "incident.change_event",
+      "text": {
+       "emoji": true,
+       "text": "Change",
+       "type": "plain_text"
+      },
+      "type": "button",
+      "value": "<UUID>"
+     },
+     "text": {
+      "text": "*<TIME> UTC* by Alice Ash [event]\nTurned off the new cache",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Incident events.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

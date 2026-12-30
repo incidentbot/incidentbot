@@ -1,0 +1,38 @@
+[
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "limit": 200
+  },
+  "method": "conversations.history"
+ },
+ {
+  "args": {
+   "filename": "inc-5-postmortem.md",
+   "length": 1073
+  },
+  "method": "files.getUploadURLExternal"
+ },
+ {
+  "args": {
+   "channel_id": "C0NEW069",
+   "files": "[{\"id\": \"F0FILE\", \"title\": \"INC-5 postmortem\"}]",
+   "initial_comment": "Here is a draft postmortem, built from the timeline."
+  },
+  "method": "files.completeUploadExternal"
+ },
+ {
+  "args": {
+   "file": "F0FILE"
+  },
+  "method": "files.info"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "text": "I'm writing the postmortem and will post it in the channel.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

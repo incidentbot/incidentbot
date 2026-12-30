@@ -1,0 +1,74 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "Time to send a status update?",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "incident_update_modal",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Send Update",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "reminder.snooze.comms_reminder.30",
+       "text": {
+        "emoji": true,
+        "text": "Snooze 30m",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "30"
+      },
+      {
+       "action_id": "reminder.snooze.comms_reminder.60",
+       "text": {
+        "emoji": true,
+        "text": "Snooze 1h",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "60"
+      },
+      {
+       "action_id": "reminder.snooze.comms_reminder.90",
+       "text": {
+        "emoji": true,
+        "text": "Snooze 1h30m",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "90"
+      },
+      {
+       "action_id": "reminder.dismiss.comms_reminder",
+       "text": {
+        "emoji": true,
+        "text": "Stop Reminders",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "dismiss"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW003",
+   "text": "Time to send a status update?",
+   "unfurl_links": false
+  },
+  "method": "chat.postMessage"
+ }
+]

@@ -1,0 +1,93 @@
+[
+ {
+  "args": {
+   "trigger_id": "trigger-20",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "*INC-1*\nCheckout is slow\n:jigsaw: *Components:* Checkout API\n:chart_with_upwards_trend: *Impact:* Some orders fail",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "block_id": "status",
+      "element": {
+       "action_id": "status",
+       "initial_option": {
+        "text": {
+         "emoji": true,
+         "text": "Investigating",
+         "type": "plain_text"
+        },
+        "value": "investigating"
+       },
+       "options": [
+        {
+         "text": {
+          "emoji": true,
+          "text": "Investigating",
+          "type": "plain_text"
+         },
+         "value": "investigating"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Identified",
+          "type": "plain_text"
+         },
+         "value": "identified"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Monitoring",
+          "type": "plain_text"
+         },
+         "value": "monitoring"
+        },
+        {
+         "text": {
+          "emoji": true,
+          "text": "Resolved",
+          "type": "plain_text"
+         },
+         "value": "resolved"
+        }
+       ],
+       "type": "static_select"
+      },
+      "label": {
+       "emoji": true,
+       "text": "Status",
+       "type": "plain_text"
+      },
+      "optional": false,
+      "type": "input"
+     }
+    ],
+    "callback_id": "incident.set_this_status_modal",
+    "close": {
+     "emoji": true,
+     "text": "Cancel",
+     "type": "plain_text"
+    },
+    "private_metadata": "{\"incident\": 1}",
+    "submit": {
+     "emoji": true,
+     "text": "Done",
+     "type": "plain_text"
+    },
+    "title": {
+     "emoji": true,
+     "text": "Set status",
+     "type": "plain_text"
+    },
+    "type": "modal"
+   }
+  },
+  "method": "views.open"
+ }
+]

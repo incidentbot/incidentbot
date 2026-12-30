@@ -1,179 +1,79 @@
-import os
-import sys
+"""Puts the pieces together, and takes them apart again."""
 
+from incidentbot import checks, jobs
+from incidentbot.addons import registry
+from incidentbot.chat.automations import Automations
+from incidentbot.chat.subscriber import ChatSubscriber
 from incidentbot.configuration.settings import settings
+from incidentbot.core import handlers, outbox
 from incidentbot.logging import logger
-from incidentbot.models.database import db_verify
 from incidentbot.version import APP_VERSION
 
 
-def db_check() -> None:
-    if not db_verify():
-        logger.fatal("cannot connect to the database - check settings and try again")
-        sys.exit(1)
+class CannotStart(RuntimeError):
+    """What is wrong has been logged, with how to fix it."""
 
 
-def startup_tasks() -> None:
-    match settings.platform:
-        case "slack":
-            from incidentbot.scheduler.core import (
-                update_slack_channel_list,
-                update_slack_user_list,
-            )
+def load() -> None:
+    """Load the add-ons, and say who hears about what happens."""
+    outbox.unsubscribe_all()
+    outbox.subscribe(ChatSubscriber())
+    outbox.subscribe(Automations())
+    if settings.platform == "matrix":
+        from incidentbot.matrix.widgets import WidgetSubscriber
 
-            update_slack_channel_list()
-            update_slack_user_list()
-
-    if (
-        settings.integrations
-        and settings.integrations.atlassian
-        and settings.integrations.atlassian.confluence
-        and settings.integrations.atlassian.confluence.enabled
-    ):
-        from incidentbot.confluence.api import ConfluenceApi
-
-        if not ConfluenceApi().test():
-            logger.fatal(
-                "could not verify confluence parent page exists",
-                space=settings.integrations.atlassian.confluence.space,
-                parent=settings.integrations.atlassian.confluence.parent,
-            )
-            sys.exit(1)
-
-    if (
-        settings.integrations
-        and settings.integrations.atlassian
-        and settings.integrations.atlassian.jira
-        and settings.integrations.atlassian.jira.enabled
-    ):
-        from incidentbot.jira.api import JiraApi
-
-        if not JiraApi().test():
-            logger.fatal(
-                "could not verify jira project exists",
-                project=settings.integrations.atlassian.jira.project,
-            )
-            sys.exit(1)
-
-    if (
-        settings.integrations
-        and settings.integrations.pagerduty
-        and settings.integrations.pagerduty.enabled
-    ):
-        from incidentbot.models.database import engine, ApplicationData
-        from incidentbot.pagerduty.api import PagerDutyInterface
-        from incidentbot.scheduler.core import update_pagerduty_oc_data
-        from sqlmodel import Session, select
-
-        pagerduty_interface = PagerDutyInterface()
-        if len(pagerduty_interface.test()) == 0:
-            logger.fatal(
-                "pagerduty test failed: unable to retrieve oncall iterable — "
-                "either no schedules exist or none were returned"
-            )
-            sys.exit(1)
-
-        update_pagerduty_oc_data()
-
-        try:
-            with Session(engine) as session:
-                if not session.exec(
-                    select(ApplicationData).filter(
-                        ApplicationData.name == "auto_page_teams"
-                    )
-                ).first():
-                    session.add(
-                        ApplicationData(name="auto_page_teams", json_data={"teams": []})
-                    )
-                    session.commit()
-        except Exception as error:
-            logger.error("error storing auto_page_teams", error=error)
-
-    if (
-        settings.integrations
-        and settings.integrations.gitlab
-        and settings.integrations.gitlab.enabled
-    ):
-        from incidentbot.gitlab.api import GitLabApi
-
-        if not GitLabApi().test():
-            logger.fatal(
-                "could not verify gitlab project exists",
-                project_id=settings.integrations.gitlab.project_id,
-            )
-            sys.exit(1)
+        outbox.subscribe(WidgetSubscriber())
+    registry.start(settings.addons)
 
 
-def init_platform() -> None:
-    match settings.platform:
-        case "slack":
-            from incidentbot.platform import init_adapter
-            from incidentbot.platform.slack import SlackAdapter
-
-            init_adapter(SlackAdapter())
-        case "matrix":
-            from incidentbot.platform import init_adapter
-            from incidentbot.platform.matrix import MatrixAdapter
-
-            init_adapter(MatrixAdapter(settings.matrix))
+def stop_if_broken() -> None:
+    """Say everything that is wrong at once, rather than one thing per restart."""
+    _stop_for([p for p in checks.needed() if p.stops] or checks.database())
 
 
-def connect_platform() -> None:
-    """Start the platform event listener in a background thread (non-blocking)."""
-    match settings.platform:
-        case "slack":
-            from incidentbot.slack.handler import app as slack_app
-            from slack_bolt.adapter.socket_mode import SocketModeHandler
-
-            SocketModeHandler(slack_app, settings.SLACK_APP_TOKEN).connect()
-        case "matrix":
-            from incidentbot.matrix.handler import MatrixHandler
-            from incidentbot.platform import get_adapter
-
-            MatrixHandler(
-                get_adapter().client,
-                digest_room_id=settings.matrix.digest_room_id,
-                widget_base_url=settings.matrix.widget_base_url,
-            ).start()
+def _stop_for(problems: list[checks.Problem]) -> None:
+    for problem in problems:
+        logger.fatal(problem.what, fix=problem.fix)
+    if problems:
+        # Not sys.exit: in the server's start-up thread, that would hang it.
+        raise CannotStart
 
 
-def post_startup_checks() -> None:
-    match settings.platform:
-        case "slack":
-            from incidentbot.slack.client import check_bot_user_in_digest_channel
+def _platform():
+    if settings.platform == "matrix":
+        from incidentbot import matrix
 
-            check_bot_user_in_digest_channel()
+        return matrix
+    from incidentbot.slack import run
+
+    return run
 
 
-def emit_startup_log() -> None:
-    match settings.platform:
-        case "slack":
-            from incidentbot.slack.client import slack_workspace_id
-
-            workspace = slack_workspace_id
-        case "matrix":
-            workspace = settings.matrix.homeserver
-        case _:
-            workspace = "unknown"
-
-    if not os.getenv("SECRET_KEY"):
-        logger.warning(
-            "SECRET_KEY is not set — widget tokens will be invalidated on every restart; "
-            "set SECRET_KEY to a stable value in your environment"
-        )
-
-    extra = {}
-    if settings.ENABLE_API_DOCS:
-        extra["api_docs"] = "http://localhost:3000/api/v1/docs"
-
+def start() -> None:
+    load()
+    stop_if_broken()
+    try:
+        _platform().start()
+    except Exception:
+        # Usually a wrong token. The check can say which one.
+        _stop_for([p for p in checks.platform() if p.stops])
+        raise
+    handlers.adopt_open_incidents()
+    outbox.dispatcher.start()
+    jobs.start()
+    for problem in checks.ownership():
+        logger.warning(problem.what, fix=problem.fix)
     logger.info(
         "started",
         version=APP_VERSION,
         platform=settings.platform,
-        workspace=workspace,
-        digest_channel=settings.digest_channel,
-        database_host=settings.POSTGRES_HOST,
-        log_level=settings.LOG_LEVEL,
+        addons=sorted(registry.current().addons),
         timezone=settings.options.timezone,
-        **extra,
+        config_file=settings.config_file or "none, using the defaults",
     )
+
+
+def stop() -> None:
+    _platform().stop()
+    jobs.stop()
+    outbox.dispatcher.stop()

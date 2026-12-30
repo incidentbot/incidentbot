@@ -1,0 +1,84 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "\ud83d\udcdd Test client for <@U0ALICE> wants to post an update on *INC-5*",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Message:* Cards work again.",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": "*Why:* The error rate is zero",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "text": {
+      "text": ":warning: *This changed since it was written:*\n\u2022 The incident severity was changed to SEV1",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "proposal.approve",
+       "style": "primary",
+       "text": {
+        "emoji": true,
+        "text": "Approve anyway",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2:1:10"
+      },
+      {
+       "action_id": "proposal.edit",
+       "text": {
+        "emoji": true,
+        "text": "Edit",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      },
+      {
+       "action_id": "proposal.discard",
+       "text": {
+        "emoji": true,
+        "text": "Discard",
+        "type": "plain_text"
+       },
+       "type": "button",
+       "value": "2"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0NEW069",
+   "text": "Test client for <@U0ALICE> wants to post an update on *INC-5*",
+   "ts": "1700000000.000001"
+  },
+  "method": "chat.update"
+ },
+ {
+  "args": {
+   "channel": "C0NEW069",
+   "text": "The incident has changed since this was written. So nothing was done. Check what is new, then approve, edit or discard it.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

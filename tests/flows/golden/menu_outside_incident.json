@@ -1,0 +1,70 @@
+[
+ {
+  "args": {
+   "blocks": [
+    {
+     "text": {
+      "text": "What would you like to do?",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "elements": [
+      {
+       "action_id": "declare_incident_modal",
+       "style": "danger",
+       "text": {
+        "emoji": true,
+        "text": "Declare Incident",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident.list_incidents",
+       "text": {
+        "emoji": true,
+        "text": "List Incidents",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "incident_update_modal",
+       "text": {
+        "emoji": true,
+        "text": "Send Incident Update",
+        "type": "plain_text"
+       },
+       "type": "button"
+      },
+      {
+       "action_id": "report.form",
+       "text": {
+        "emoji": true,
+        "text": "Report a Problem",
+        "type": "plain_text"
+       },
+       "type": "button"
+      }
+     ],
+     "type": "actions"
+    },
+    {
+     "elements": [
+      {
+       "text": "Tip: Run `/incidentbot this` from inside an incident channel for incident-specific options, or `/incidentbot help` for all commands.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    }
+   ],
+   "channel": "C0GENERAL",
+   "text": "Application main menu.",
+   "user": "U0ALICE"
+  },
+  "method": "chat.postEphemeral"
+ }
+]

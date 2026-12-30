@@ -1,0 +1,50 @@
+[
+ {
+  "args": {
+   "user": "U0CAROL"
+  },
+  "method": "users.info"
+ },
+ {
+  "args": {
+   "user_id": "U0CAROL",
+   "view": {
+    "blocks": [
+     {
+      "text": {
+       "text": "Is something not working? Tell the team. You can also use `/incidentbot report` anywhere in Slack.",
+       "type": "mrkdwn"
+      },
+      "type": "section"
+     },
+     {
+      "elements": [
+       {
+        "action_id": "report.form",
+        "style": "primary",
+        "text": {
+         "emoji": true,
+         "text": "Report a Problem",
+         "type": "plain_text"
+        },
+        "type": "button"
+       }
+      ],
+      "type": "actions"
+     },
+     {
+      "elements": [
+       {
+        "text": "Version <VERSION>  \u00b7  <https://docs.incidentbot.io/|Documentation>",
+        "type": "mrkdwn"
+       }
+      ],
+      "type": "context"
+     }
+    ],
+    "type": "home"
+   }
+  },
+  "method": "views.publish"
+ }
+]
