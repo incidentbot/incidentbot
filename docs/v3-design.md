@@ -85,12 +85,12 @@ Both are off until an owner turns them on, and both call the core.
 class Addon(Subscriber):
     name: str
     title: str
-    Env: type[AddonEnv]            # secrets, read only when it is on
-    events: frozenset[str]         # handled by on_<event>(event, incident, delivery)
+    Env: type[AddonEnv]  # secrets, read only when it is on
+    events: frozenset[str]  # handled by on_<event>(event, incident, delivery)
 
-    def missing(self) -> list[str]: ...       # secrets that are not set
-    def check(self) -> list[Problem]: ...     # tries the connection
-    def actions(self) -> list[Action]: ...    # forms and buttons, for chat, API and MCP
+    def missing(self) -> list[str]: ...  # secrets that are not set
+    def check(self) -> list[Problem]: ...  # tries the connection
+    def actions(self) -> list[Action]: ...  # forms and buttons, for chat, API and MCP
 ```
 
 Each module has an `addon(section)` function that checks its own part of the config. [Add-ons](addons.md) shows how to write one.

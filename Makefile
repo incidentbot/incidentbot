@@ -1,9 +1,9 @@
 SHELL := /bin/bash
-.ONESHELL:
 .DEFAULT_GOAL := help
 
 .PHONY: help clean bootstrap setup update run shell \
-        db-bootstrap-local init-db-schema migrations \
+        ensure-poetry-config ensure-python ensure-venv \
+        db-bootstrap-local migration migrations rehearse-upgrade \
         ci lint format check-deps tests \
         coverage coverage-report coverage-gaps \
         up down restart logs build build-all \
@@ -19,7 +19,7 @@ help: ## Show this help
 		     {if (plain=="1") printf "%-26s %s\n", $$1, $$2; \
 		      else            printf "\033[36m%-26s\033[0m %s\n", $$1, $$2}'
 
-clean: ## Remove caches / compiled files (safe even without .venv)
+clean: ## Remove the virtualenv, caches and compiled files
 	@rm -rf .venv
 	@find . -type f -name '*.pyc' -delete
 	@find . -type d -name '__pycache__' -prune -exec rm -rf {} +
@@ -37,15 +37,6 @@ ensure-poetry-config:
 	if [ "$$cur_inproj" != "true" ]; then \
 		echo "🔧  enabling in-project venv (virtualenvs.in-project=true)"; \
 		poetry config virtualenvs.in-project true --local; \
-	fi; \
-	if poetry config virtualenvs.prefer-active-python --local >/dev/null 2>&1; then \
-		cur_prefpy="$$(poetry config virtualenvs.prefer-active-python --local)"; \
-		if [ "$$cur_prefpy" != "true" ]; then \
-			echo "🔧  prefer active Python (virtualenvs.prefer-active-python=true)"; \
-			poetry config virtualenvs.prefer-active-python true --local >/dev/null 2>&1 || true; \
-		fi; \
-	else \
-		echo "ℹ️  poetry: virtualenvs.prefer-active-python not supported; skipping."; \
 	fi
 
 # Internal: install the pinned Python version via pyenv/asdf if .python-version exists
@@ -83,9 +74,11 @@ bootstrap: ensure-venv ## One-shot: configure Poetry, pin Python version, create
 setup: ## Install / sync project dependencies into existing venv
 	@poetry install --no-root --all-extras
 
-update: ## Update all dependencies to latest versions and rewrite pyproject.toml constraints
-	@poetry self show plugins 2>/dev/null | grep -q poetry-plugin-up || poetry self add poetry-plugin-up
-	@poetry up --latest
+update: ## Update dependencies as far as pyproject.toml allows, then list what is still behind
+	@poetry update --lock
+	@poetry install --no-root --all-extras
+	@echo "Still behind (raise these in pyproject.toml by hand):"
+	@poetry show --outdated --top-level
 
 # ---------------------------------------------------------------------------
 # Application
@@ -94,8 +87,8 @@ update: ## Update all dependencies to latest versions and rewrite pyproject.toml
 run: ## Run the main application
 	@poetry run python main.py
 
-shell: ## Spawn an interactive Poetry shell
-	@poetry shell
+shell: ## Start a shell with the virtualenv on its PATH
+	@poetry run $${SHELL:-/bin/sh}
 
 # ---------------------------------------------------------------------------
 # Database
@@ -127,16 +120,17 @@ db-bootstrap-local: ## Create local dev role+db on $(PGHOST):$(PGPORT) (role/db:
 	}
 	@echo "🚀 running bootstrap SQL from $(PG_BOOTSTRAP_SQL)…"
 	@PGHOST="$(PGHOST)" PGPORT="$(PGPORT)" PGUSER="$(PGUSER)" PGPASSWORD="$(PGPASSWORD)" \
-	psql -X -v ON_ERROR_STOP=1 -v PW="$(PGPASSWORD)" -d postgres -q -f "$(PG_BOOTSTRAP_SQL)"
+	psql -X -v ON_ERROR_STOP=1 -d postgres -q -f "$(PG_BOOTSTRAP_SQL)"
 	@echo "☑️  local postgres bootstrap complete"
 
-init-db-schema: ## Autogenerate an Alembic revision (uses POSTGRES_* vars, defaults match make up)
+migration: ## Write a migration for changed models, on a migrated db: make migration M="what changed"
+	@[ -n "$(M)" ] || { echo 'usage: make migration M="what changed"'; exit 2; }
 	@POSTGRES_HOST=$(POSTGRES_HOST) \
 	POSTGRES_PORT=$(POSTGRES_PORT) \
 	POSTGRES_USER=$(POSTGRES_USER) \
 	POSTGRES_PASSWORD=$(POSTGRES_PASSWORD) \
 	POSTGRES_DB=$(POSTGRES_DB) \
-	poetry run alembic revision --autogenerate -m "Initial commit"
+	poetry run alembic revision --autogenerate -m "$(M)"
 
 migrations: ## Apply Alembic migrations to head (uses POSTGRES_* vars, defaults match make up)
 	@POSTGRES_HOST=$(POSTGRES_HOST) \
@@ -146,11 +140,14 @@ migrations: ## Apply Alembic migrations to head (uses POSTGRES_* vars, defaults 
 	POSTGRES_DB=$(POSTGRES_DB) \
 	poetry run alembic upgrade head
 
+rehearse-upgrade: ## Try the v3 upgrade on a copy of a v2 database: make rehearse-upgrade DUMP=v2.dump
+	@scripts/rehearse_upgrade.sh "$(DUMP)"
+
 # ---------------------------------------------------------------------------
 # Code quality
 # ---------------------------------------------------------------------------
 
-ci: ## Mirror PR CI: lint then tests (matches GitHub Actions jobs exactly)
+ci: ## Lint, then run the tests, as CI does (Postgres tests are skipped without a database)
 	@$(MAKE) lint
 	@poetry run pytest tests/ -q -n auto
 
@@ -189,7 +186,7 @@ coverage-gaps: ## List files below COVERAGE_MIN% (default 80). Run 'make coverag
 	@poetry run coverage report --sort=cover | \
 		awk -v min=$(COVERAGE_MIN) \
 		'NR==1{print; next} /^[-]+$$/{next} /TOTAL/{next} \
-		 {pct=$$NF; sub(/%/,"",pct); if (pct+0 < min) print}'
+		 {for (i=NF; i>1; i--) if ($$i ~ /%$$/) {if ($$i+0 < min) print; next}}'
 	@echo "─────────────────────────────────────────────────────────────────"
 
 # ---------------------------------------------------------------------------
@@ -201,10 +198,10 @@ COMPOSE_FILE ?= docker-compose.yml
 up: ## Start local dev stack (db + bot), rebuilding the image if needed
 	@docker compose -f $(COMPOSE_FILE) up -d --build
 
-down: ## Stop and remove local dev stack containers
+down: ## Remove the local dev stack. The next make up starts with an empty database
 	@docker compose -f $(COMPOSE_FILE) down
 
-restart: ## Restart the bot container (picks up code changes without a full rebuild)
+restart: ## Restart the bot container (for changed code or .env, use make up)
 	@docker compose -f $(COMPOSE_FILE) restart bot
 
 logs: ## Tail bot logs
@@ -227,9 +224,9 @@ build: ## Build app image for the local platform
 		--load \
 		.
 
-build-all: ## Build app image for linux/amd64 + linux/arm64 (requires buildx)
-	@docker buildx create --use --name incidentbot-builder 2>/dev/null || true
-	@docker buildx build \
+build-all: ## Check that the image builds for linux/amd64 and linux/arm64 (it is not kept)
+	@docker buildx create --name incidentbot-builder 2>/dev/null || true
+	@docker buildx build --builder incidentbot-builder \
 		--platform linux/amd64,linux/arm64 \
 		--target app \
 		--build-arg APP_VERSION=$(IMAGE_TAG) \
