@@ -184,6 +184,9 @@ def test_old_history_is_cleaned_up_but_unfinished_work_is_not(flaky, open_incide
         assert len(session.exec(select(db.OutboxEvent)).all()) == 1
 
 
+# The SQLite tests share one connection, which two workers cannot.
+@pytest.mark.postgres
+@pytest.mark.parametrize("engine", ["postgres"], indirect=True)
 def test_workers_deliver_in_the_background(flaky, open_incident, monkeypatch):
     subscriber = flaky()
     monkeypatch.setattr(outbox.dispatcher, "inline", False)
@@ -196,6 +199,25 @@ def test_workers_deliver_in_the_background(flaky, open_incident, monkeypatch):
     finally:
         outbox.dispatcher.stop()
     assert subscriber.calls == ["before", "call", "after"]
+
+
+def test_an_event_that_arrives_as_a_worker_goes_to_sleep_is_not_missed(monkeypatch):
+    dispatcher, tries = outbox.Dispatcher(), []
+
+    def run_one():
+        tries.append(1)
+        if len(tries) == 1:
+            dispatcher.notify()  # just after this worker found nothing
+        else:
+            dispatcher._stopping = True
+        return False
+
+    monkeypatch.setattr(dispatcher, "run_one", run_one)
+    monkeypatch.setattr(
+        dispatcher._wake, "wait", lambda timeout: pytest.fail("it went to sleep")
+    )
+    dispatcher._work()
+    assert len(tries) == 2
 
 
 def test_a_worker_survives_a_database_that_goes_away(monkeypatch):

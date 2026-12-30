@@ -218,6 +218,7 @@ class Dispatcher:
         # Tests set this, so everything has happened when execute() returns.
         self.inline = False
         self._wake = threading.Condition()
+        self._notified = 0
         self._stopping = False
         self._threads: list[threading.Thread] = []
         self._draining = threading.local()
@@ -245,17 +246,21 @@ class Dispatcher:
             self.drain()
             return
         with self._wake:
+            self._notified += 1
             self._wake.notify_all()
 
     def _work(self) -> None:
         while not self._stopping:
+            seen = self._notified
             try:
                 if self.run_one():
                     continue
             except Exception as error:
                 logger.exception("could not read the outbox", error=error)
             with self._wake:
-                self._wake.wait(timeout=5)
+                # Something may have arrived since this worker looked.
+                if self._notified == seen and not self._stopping:
+                    self._wake.wait(timeout=5)
 
     def drain(self) -> None:
         """Run everything that is due. Safe to call from inside a handler."""
