@@ -22,7 +22,7 @@ requests = "^2.33.0"
 slack-bolt = "^1.31.2"
 slack-sdk = "^3.53.0"
 sqlalchemy = "^2.1.10"
-sqlmodel = "^0.0.59"
+sqlmodel = "^0.0.63"
 structlog = "^26.1.0"
 
 # Only needed by the add-on or feature named in [tool.poetry.extras].

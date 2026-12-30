@@ -1044,14 +1044,14 @@ testing = ["hatch", "pre-commit", "pytest", "tox"]
 
 [[package]]
 name = "fastapi"
-version = "0.170.4"
+version = "0.170.6"
 description = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "fastapi-0.170.4-py3-none-any.whl", hash = "sha256:6d5cb79937df7b60aebc79b1907a8f17e7785dbd1f54e5607db0ba10238b6a9f"},
-    {file = "fastapi-0.170.4.tar.gz", hash = "sha256:76f7a726ad6cfebdf7bee17c546533c9af961db5b24beef91238f221bfdfe5ee"},
+    {file = "fastapi-0.170.6-py3-none-any.whl", hash = "sha256:ed75e50994ae9d19e11f4fddca64efd312dd84affd20a36f3ee7a2d764ff6089"},
+    {file = "fastapi-0.170.6.tar.gz", hash = "sha256:4e13cb03347e26fa480586cc5c88c7f5af56ac2bf0191246c589750b8d01309a"},
 ]
 
 [package.dependencies]
@@ -3360,14 +3360,14 @@ sqlcipher = ["sqlcipher3_binary"]
 
 [[package]]
 name = "sqlmodel"
-version = "0.0.59"
+version = "0.0.63"
 description = "SQLModel, SQL databases in Python, designed for simplicity, compatibility, and robustness."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "sqlmodel-0.0.59-py3-none-any.whl", hash = "sha256:b5d3eaddf1bf2137544e060c041b171953ef93e1a2381eb012d627975dd5731d"},
-    {file = "sqlmodel-0.0.59.tar.gz", hash = "sha256:210ee82a6eea8bd918312f3b3cb583dc5ebbecdfb430229de6f1cc6ef6830f44"},
+    {file = "sqlmodel-0.0.63-py3-none-any.whl", hash = "sha256:3d7a3452c4383f48ad50fe11cc1b1b82c436eba229813e666b836ae012b5dfe1"},
+    {file = "sqlmodel-0.0.63.tar.gz", hash = "sha256:ddabc4535c43a377cb3d01b4c1fdb6454c797bed19c57bba2aeb3d5f720a77c2"},
 ]
 
 [package.dependencies]
@@ -3380,15 +3380,15 @@ asyncio = ["SQLAlchemy[asyncio]"]
 
 [[package]]
 name = "sse-starlette"
-version = "5.0.0"
+version = "5.0.1"
 description = "SSE plugin for Starlette"
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"mcp\""
 files = [
-    {file = "sse_starlette-5.0.0-py3-none-any.whl", hash = "sha256:b661fdea3bca44a2f5e3c0bfdcdab74437ae2562351e65dd14322acbe27608fd"},
-    {file = "sse_starlette-5.0.0.tar.gz", hash = "sha256:de880ef8eb8e4385ef5eac4f45a6a017096635e50a18853d4b14cbf8de205695"},
+    {file = "sse_starlette-5.0.1-py3-none-any.whl", hash = "sha256:1304e33a72c74c4f226f8dd14a4954906689d0e634c56d9a047f53b0096e3dd3"},
+    {file = "sse_starlette-5.0.1.tar.gz", hash = "sha256:78e5b6f2924cc1a2879421048b418fad44e67ed3a099f27154a2ba3628976990"},
 ]
 
 [package.dependencies]
@@ -3927,4 +3927,4 @@ pagerduty = ["pagerduty"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.13"
-content-hash = "ffd56077d37494b8c4b3901219fbc238331c23849c6a6bc3894c91ce6ec2c458"
+content-hash = "42cdd1f7b2f7c70f9c631e4c41930c86227435a763c05875de402d9069b47d4d"
